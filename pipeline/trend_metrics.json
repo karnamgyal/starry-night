@@ -3,8 +3,8 @@
     "method": "per-cell OLS on log radiance",
     "fit_years": "2012-2021",
     "target_year": 2024,
-    "r2": 0.9996,
-    "mae": 0.1801,
+    "r2": 0.9443,
+    "mae": 3.9932,
     "n_cells": 5124
   },
   "global": {

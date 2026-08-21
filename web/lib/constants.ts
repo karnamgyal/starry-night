@@ -66,14 +66,15 @@ export const GROWTH_RAMP: Array<[number, string]> = [
 ];
 
 // Radiance ramp for the year time-lapse: same hues as the severity ramp,
-// applied to per-year values. Stops are [radiance value, color].
+// applied to per-year values (VIIRS nW/cm²/sr; downtown Toronto peaks ~135).
+// Stops are [radiance value, color].
 export const RADIANCE_RAMP: Array<[number, string]> = [
   [0, "#171934"],
-  [5, "#2F3F8F"],
-  [15, "#4C6FC2"],
-  [30, "#C7A24A"],
-  [45, "#E8A33D"],
-  [60, "#E2715C"],
+  [10, "#2F3F8F"],
+  [30, "#4C6FC2"],
+  [60, "#C7A24A"],
+  [95, "#E8A33D"],
+  [135, "#E2715C"],
 ];
 
 export const FIXTURE_COLORS: Record<FixtureLabel, string> = {
