@@ -16,7 +16,12 @@ import {
   TIER_MAX,
   TIER_MIN,
 } from "@/lib/constants";
-import { loadCells, loadCities, loadTopZones } from "@/lib/data";
+import {
+  loadCells,
+  loadCities,
+  loadGlobalCells,
+  loadTopZones,
+} from "@/lib/data";
 import type {
   CellProperties,
   CellsGeoJSON,
@@ -32,6 +37,7 @@ export default function Home() {
   const [flying, setFlying] = useState(false);
 
   const [cities, setCities] = useState<City[]>([]);
+  const [globalCells, setGlobalCells] = useState<CellsGeoJSON | null>(null);
   const [cityId, setCityId] = useState(DEFAULT_CITY_ID);
   const [cells, setCells] = useState<CellsGeoJSON | null>(null);
   const [topZones, setTopZones] = useState<ZoneSummary[]>([]);
@@ -50,6 +56,8 @@ export default function Home() {
       .catch((err: unknown) =>
         setLoadError(err instanceof Error ? err.message : "failed to load cities"),
       );
+    // Globe hotspot overlay is progressive enhancement — absence is fine.
+    loadGlobalCells().then(setGlobalCells).catch(() => setGlobalCells(null));
   }, []);
 
   // Pre-load the city's data while the globe is still up, so the cross-fade
@@ -84,7 +92,7 @@ export default function Home() {
           view === "globe" ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <Globe ref={globeRef} />
+        <Globe ref={globeRef} globalCells={globalCells} />
         <div className="absolute left-6 top-6 max-w-sm space-y-3">
           <h1 className="text-3xl">Starry Night</h1>
           <p className="text-sm text-muted-foreground">

@@ -33,6 +33,8 @@ export const zoneDir = (cityId: string, zoneId: string) =>
 
 // ── Demo defaults ───────────────────────────────────────────────────────────
 export const DEFAULT_CITY_ID = "toronto";
+// The worldwide coarse grid lives alongside the city folders (SPEC §4).
+export const GLOBAL_ID = "global";
 // Rank-1 cell whose folder is fully populated. Not special-cased anywhere:
 // every top-10 zone gets the same treatment (SPEC §5 rule 2).
 export const DEMO_ZONE_ID = "toronto-049";
@@ -89,6 +91,10 @@ export const GLOBE_FLY_MS = 1500;
 export const GLOBE_ATMOSPHERE_ALTITUDE = 0.12;
 export const GLOBE_BACKGROUND = "rgba(0,0,0,0)"; // transparent, page ground shows
 export const MAX_DEVICE_PIXEL_RATIO = 1.5; // keep recording smooth (SPEC §14)
+// Global hotspot cells drawn on the globe, colored by tier.
+export const GLOBE_CELL_OPACITY = 0.6;
+export const GLOBE_CELL_ALTITUDE = 0.006; // just above the texture
+export const GLOBE_MAX_CELLS = 5000; // display cap by rank; real global file is large
 
 // ── City map (SPEC §8 state 2) ──────────────────────────────────────────────
 export const BASEMAP_STYLE_URL =

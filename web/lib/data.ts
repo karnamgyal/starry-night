@@ -1,7 +1,13 @@
 // The one place the site reads data. Everything comes from committed static
 // files under /public/data and is parsed through zod before components see it
 // (SPEC §5 rule 3). No external APIs.
-import { CITIES_PATH, cityCellsPath, cityTopPath, zoneDir } from "./constants";
+import {
+  CITIES_PATH,
+  GLOBAL_ID,
+  cityCellsPath,
+  cityTopPath,
+  zoneDir,
+} from "./constants";
 import {
   CellsGeoJSONSchema,
   CitiesSchema,
@@ -51,6 +57,16 @@ export function loadCities(): Promise<City[]> {
 
 export function loadCells(cityId: string): Promise<CellsGeoJSON> {
   return loadJson(cityCellsPath(cityId), CellsGeoJSONSchema);
+}
+
+/** Coarse worldwide grid for the globe; null when the file isn't built yet. */
+export async function loadGlobalCells(): Promise<CellsGeoJSON | null> {
+  const res = await fetch(cityCellsPath(GLOBAL_ID));
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`failed to load global cells: ${res.status} ${res.statusText}`);
+  }
+  return CellsGeoJSONSchema.parse(await res.json());
 }
 
 export function loadTopZones(cityId: string): Promise<ZoneSummary[]> {
