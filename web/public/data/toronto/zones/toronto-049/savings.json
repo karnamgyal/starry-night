@@ -1,0 +1,11 @@
+{
+  "fixtures_est": 198,
+  "unshielded_est": 118.8,
+  "wasted_kwh_yr": 14612,
+  "dollars_yr": 1900,
+  "co2_t_yr": 0.44,
+  "retrofit_cost": 41580,
+  "payback_years": 21.9,
+  "stars_before": 35,
+  "stars_after": 200
+}

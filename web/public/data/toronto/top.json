@@ -1,0 +1,142 @@
+[
+  {
+    "id": "toronto-049",
+    "name": "Entertainment District",
+    "rank": 1,
+    "tier": 1,
+    "severity": 50.499,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.39054,
+      43.64963
+    ],
+    "growth_pct_yr": 6.94
+  },
+  {
+    "id": "toronto-050",
+    "name": "Financial District",
+    "rank": 2,
+    "tier": 1,
+    "severity": 45.46,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.36436,
+      43.64963
+    ],
+    "growth_pct_yr": 5.37
+  },
+  {
+    "id": "toronto-069",
+    "name": "Yonge–Dundas",
+    "rank": 3,
+    "tier": 1,
+    "severity": 44.604,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.39054,
+      43.67708
+    ],
+    "growth_pct_yr": 5.13
+  },
+  {
+    "id": "toronto-048",
+    "name": "Bay Street Corridor",
+    "rank": 4,
+    "tier": 1,
+    "severity": 40.122,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.41673,
+      43.64963
+    ],
+    "growth_pct_yr": 4.86
+  },
+  {
+    "id": "toronto-030",
+    "name": "Fashion District",
+    "rank": 5,
+    "tier": 1,
+    "severity": 39.75,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.36436,
+      43.62218
+    ],
+    "growth_pct_yr": 6.22
+  },
+  {
+    "id": "toronto-070",
+    "name": "Harbourfront",
+    "rank": 6,
+    "tier": 1,
+    "severity": 39.305,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.36436,
+      43.67708
+    ],
+    "growth_pct_yr": 4.39
+  },
+  {
+    "id": "toronto-029",
+    "name": "Church–Wellesley",
+    "rank": 7,
+    "tier": 1,
+    "severity": 35.639,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.39054,
+      43.62218
+    ],
+    "growth_pct_yr": 4.72
+  },
+  {
+    "id": "toronto-068",
+    "name": "Kensington–Chinatown",
+    "rank": 8,
+    "tier": 1,
+    "severity": 35.6,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.41673,
+      43.67708
+    ],
+    "growth_pct_yr": 4.55
+  },
+  {
+    "id": "toronto-051",
+    "name": "St. Lawrence",
+    "rank": 9,
+    "tier": 1,
+    "severity": 35.5,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.33817,
+      43.64963
+    ],
+    "growth_pct_yr": 4.12
+  },
+  {
+    "id": "toronto-028",
+    "name": "Liberty Village",
+    "rank": 10,
+    "tier": 1,
+    "severity": 32.519,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.41673,
+      43.62218
+    ],
+    "growth_pct_yr": 5.5
+  }
+]
