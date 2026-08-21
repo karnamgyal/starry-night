@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "Starry Night",
+    "slug": "starry-night",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "starrynight",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#04070d",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.starrynight.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Starry Night shows the real stars over your live camera view.",
+        "NSMicrophoneUsageDescription": "Talk to the sky guide about the star you are pointing at.",
+        "NSLocationWhenInUseUsageDescription": "Your location determines which stars are above you and how much light pollution is overhead.",
+        "NSMotionUsageDescription": "Device motion is used to anchor the stars to the real sky as you move your phone.",
+        "UIRequiresPersistentWiFi": false
+      }
+    },
+    "android": {
+      "package": "com.starrynight.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#04070d",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.INTERNET"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Starry Night shows the real stars over your live camera view.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Your location determines which stars are above you and how much light pollution is overhead."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": { "deploymentTarget": "16.4" },
+          "android": { "minSdkVersion": 24 }
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}
