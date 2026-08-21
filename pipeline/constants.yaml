@@ -12,6 +12,38 @@ city:
 grid:
   cell_size_m: 500        # "Cell ~ 500 m" (SPEC section 7, 10_grid.py)
   top_zone_count: 10      # top.json length (SPEC section 7)
+  global_cell_size_m: 5000   # coarse worldwide grid for the globe view
+  global_min_severity: 1.0   # keep only cells with ratio >= 1 (Bortle >= 5);
+                             # caps global/cells.geojson at lit urban areas
+
+# Zone display names: each top zone is named after the nearest (unused)
+# neighbourhood centroid. Approximate centroids from the City of Toronto
+# neighbourhood profiles open dataset.
+# https://open.toronto.ca/dataset/neighbourhoods/
+neighbourhoods:
+  toronto:
+    - { name: Entertainment District, lng: -79.3892, lat: 43.6465 }
+    - { name: Financial District, lng: -79.3799, lat: 43.6484 }
+    - { name: Bay Street Corridor, lng: -79.3853, lat: 43.6570 }
+    - { name: Yonge–Dundas, lng: -79.3804, lat: 43.6561 }
+    - { name: Church–Wellesley, lng: -79.3800, lat: 43.6650 }
+    - { name: Kensington–Chinatown, lng: -79.3988, lat: 43.6532 }
+    - { name: Fashion District, lng: -79.3946, lat: 43.6449 }
+    - { name: St. Lawrence, lng: -79.3716, lat: 43.6490 }
+    - { name: Harbourfront, lng: -79.3800, lat: 43.6390 }
+    - { name: Distillery District, lng: -79.3597, lat: 43.6503 }
+    - { name: Liberty Village, lng: -79.4198, lat: 43.6376 }
+    - { name: Parkdale, lng: -79.4360, lat: 43.6400 }
+    - { name: The Annex, lng: -79.4040, lat: 43.6700 }
+    - { name: Yorkville, lng: -79.3900, lat: 43.6710 }
+    - { name: Leslieville, lng: -79.3390, lat: 43.6626 }
+    - { name: High Park, lng: -79.4650, lat: 43.6465 }
+    - { name: Yonge–Eglinton, lng: -79.3985, lat: 43.7076 }
+    - { name: North York Centre, lng: -79.4141, lat: 43.7679 }
+    - { name: Scarborough Centre, lng: -79.2577, lat: 43.7764 }
+    - { name: Islington–Etobicoke Centre, lng: -79.5350, lat: 43.6450 }
+    - { name: Downsview, lng: -79.4900, lat: 43.7370 }
+    - { name: Weston, lng: -79.5180, lat: 43.7000 }
 
 # Severity is the Falchi atlas value: artificial/natural sky-brightness ratio.
 # Bortle class from that ratio, per the World Atlas classification bins.

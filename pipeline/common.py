@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import rasterio
 import yaml
+from rasterio.enums import Resampling
 from rasterio.windows import from_bounds
 
 from schemas import City
@@ -18,6 +19,8 @@ PIPELINE_DIR = Path(__file__).resolve().parent
 REPO_DIR = PIPELINE_DIR.parent
 DATA_DIR = REPO_DIR / "web" / "public" / "data"
 CITIES_JSON = DATA_DIR / "cities.json"
+
+M_PER_DEG_LAT = 111_320.0  # metres per degree of latitude (spherical earth)
 
 
 def load_constants() -> dict:
@@ -50,45 +53,43 @@ def pick_raster(constants: dict, kind: str, year: int | None = None) -> Path:
              f"(run make_synthetic_raster.py or 00_download.py)")
 
 
-def read_bbox(raster_path: Path, bbox: tuple[float, float, float, float]):
-    """Read the raster window covering bbox. Returns (masked array, window transform).
-    Exits with a clear message if the raster does not cover the bbox."""
+def raster_bounds(raster_path: Path) -> tuple[float, float, float, float]:
+    with rasterio.open(raster_path) as src:
+        b = src.bounds
+    return (b.left, b.bottom, b.right, b.top)
+
+
+def read_cell_grid(
+    raster_path: Path,
+    bbox: tuple[float, float, float, float],
+    n_rows: int,
+    n_cols: int,
+) -> np.ma.MaskedArray:
+    """Block-average the raster window covering bbox onto an n_rows x n_cols
+    cell grid (row 0 = north). Exits clearly if the raster misses the bbox.
+    Note: with average resampling, nodata at native resolution is treated as
+    masked only if the whole cell is nodata; ocean/no-coverage cells come back
+    masked or ~0 and are filtered by callers."""
     west, south, east, north = bbox
     with rasterio.open(raster_path) as src:
         rb = src.bounds
-        if east < rb.left or west > rb.right or north < rb.bottom or south > rb.top:
+        if east <= rb.left or west >= rb.right or north <= rb.bottom or south >= rb.top:
             sys.exit(f"{raster_path.name} does not cover bbox {bbox} "
                      f"(raster bounds: {tuple(rb)})")
         window = from_bounds(west, south, east, north, src.transform)
-        arr = src.read(1, window=window, masked=True)
-        return arr, src.window_transform(window)
+        return src.read(
+            1, window=window, out_shape=(n_rows, n_cols),
+            resampling=Resampling.average, masked=True, boundless=True,
+        )
 
 
-def cell_means(
-    arr: np.ma.MaskedArray, transform, bbox, d_lng: float, d_lat: float
-) -> "np.ma.MaskedArray":
-    """Aggregate raster pixels to a regular cell grid over bbox.
-    Returns a masked (n_rows, n_cols) array of per-cell means; row 0 = south."""
+def cell_grid_shape(
+    bbox: tuple[float, float, float, float], d_lng: float, d_lat: float
+) -> tuple[int, int]:
     west, south, east, north = bbox
     n_cols = max(1, int(round((east - west) / d_lng)))
     n_rows = max(1, int(round((north - south) / d_lat)))
-    h, w = arr.shape
-    # Pixel-center coordinates from the affine transform.
-    xs = transform.c + transform.a * (np.arange(w) + 0.5)
-    ys = transform.f + transform.e * (np.arange(h) + 0.5)
-    col_idx = np.clip(((xs - west) / (east - west) * n_cols).astype(int), 0, n_cols - 1)
-    row_idx = np.clip(((ys - south) / (north - south) * n_rows).astype(int), 0, n_rows - 1)
-    sums = np.zeros((n_rows, n_cols))
-    counts = np.zeros((n_rows, n_cols))
-    valid = ~np.ma.getmaskarray(arr)
-    data = np.ma.filled(arr, 0.0)
-    rr = np.repeat(row_idx, w).reshape(h, w)
-    cc = np.tile(col_idx, (h, 1))
-    np.add.at(sums, (rr[valid], cc[valid]), data[valid])
-    np.add.at(counts, (rr[valid], cc[valid]), 1)
-    with np.errstate(invalid="ignore"):
-        means = sums / counts
-    return np.ma.masked_invalid(means)
+    return n_rows, n_cols
 
 
 def write_json(path: Path, payload) -> None:
