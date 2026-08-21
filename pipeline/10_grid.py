@@ -113,7 +113,7 @@ def main() -> None:
 
     constants = load_constants()
     grid = constants["grid"]
-    atlas = pick_raster(constants, "atlas")
+    atlas = pick_raster(constants, "atlas", city_id=None if args.global_ else args.city)
 
     if args.global_:
         out_dir, id_prefix = DATA_DIR / "global", "global"

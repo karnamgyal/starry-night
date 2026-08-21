@@ -70,7 +70,10 @@ def main() -> None:
     # Rebuild the same deterministic grid as 10_grid; cell ids encode row*cols+col.
     n_rows, n_cols = cell_grid_shape(bbox, d_lng, d_lat)
     stack = np.ma.stack([
-        read_cell_grid(pick_raster(constants, "viirs", year=y), bbox, n_rows, n_cols)
+        read_cell_grid(
+            pick_raster(constants, "viirs", year=y,
+                        city_id=None if args.global_ else args.city),
+            bbox, n_rows, n_cols)
         for y in OBS_YEARS
     ])  # (n_years, n_rows, n_cols)
 

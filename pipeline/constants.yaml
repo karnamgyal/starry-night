@@ -102,10 +102,46 @@ classifier:
   confidence_threshold: 0.45   # drop predictions below this (SPEC section 7, 40_classify.py)
 
 # Where scripts look for rasters under pipeline/raw/ (gitignored).
-# Real files first; if absent, the synthetic set from make_synthetic_raster.py
-# is used and a loud warning is printed.
+# Priority: real file -> tile fallback (atlas, per city) -> synthetic (loud
+# warning; testing only).
 rasters:
   atlas_real: raw/atlas/World_Atlas_2015.tif
-  viirs_real: raw/viirs/VNL_{year}.tif
+  atlas_fallback: raw/atlas/fallback_{city}.tif
+  # Global VNL composites are ~3 GB/year, so 00_download.py crops each year to
+  # the city bboxes and discards the global file (disk peak ~5 GB).
+  viirs_real: raw/viirs/{city}/VNL_{year}.tif
   atlas_synthetic: raw/synthetic/atlas.tif
   viirs_synthetic: raw/synthetic/viirs_{year}.tif
+
+# SPEC section 6 fallback: lightpollutionmap.info serves the same Falchi 2015
+# atlas as colored XYZ tiles. 00_download.py --fallback fetches the tiles for
+# a city bbox and inverts colors back to brightness ratios. City bboxes only —
+# a worldwide mosaic would hammer their free tile server.
+fallback:
+  tile_url: "https://www.lightpollutionmap.info/geoserver/gwc/service/tms/1.0.0/PostGIS%3AWA_2015@EPSG%3A900913@png/{z}/{x}/{y}.png"
+  tile_scheme: tms          # y axis flipped vs XYZ
+  zoom: 11                  # ~76 m/px at Toronto latitude; ~40 px per 500 m cell
+  # Color ramp -> artificial/natural ratio. Anchors follow the atlas legend
+  # (https://www.lightpollutionmap.info legend for "World Atlas 2015", bins per
+  # Falchi et al. 2016, Table 1); values are geometric bin midpoints, and
+  # observed anchors were sampled from the tiles themselves. The fallback is
+  # therefore coarser than the real GeoTIFF — replace with 00_download.py's
+  # real atlas when possible.
+  color_ramp:
+    - { rgb: [0, 0, 0], ratio: 0.005 }
+    - { rgb: [47, 47, 47], ratio: 0.02 }
+    - { rgb: [90, 90, 90], ratio: 0.06 }
+    - { rgb: [0, 0, 160], ratio: 0.13 }
+    - { rgb: [0, 80, 220], ratio: 0.22 }
+    - { rgb: [46, 138, 0], ratio: 0.45 }
+    - { rgb: [111, 154, 0], ratio: 0.75 }
+    - { rgb: [170, 169, 0], ratio: 1.2 }
+    - { rgb: [255, 255, 0], ratio: 2.0 }
+    - { rgb: [255, 200, 0], ratio: 3.5 }
+    - { rgb: [255, 150, 0], ratio: 6.0 }
+    - { rgb: [255, 80, 0], ratio: 10.0 }
+    - { rgb: [230, 0, 0], ratio: 16.0 }
+    - { rgb: [255, 0, 120], ratio: 25.0 }
+    - { rgb: [255, 100, 255], ratio: 33.0 }
+    - { rgb: [231, 203, 255], ratio: 45.0 }
+    - { rgb: [255, 255, 255], ratio: 90.0 }

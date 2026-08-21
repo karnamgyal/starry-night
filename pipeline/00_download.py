@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import html
 import os
 import re
 import shutil
@@ -29,15 +30,13 @@ from common import PIPELINE_DIR
 RAW = PIPELINE_DIR / "raw"
 TEXTURE_URL = "https://eoimages.gsfc.nasa.gov/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg"
 ATLAS_DOI_PAGE = "https://doi.org/10.5880/GFZ.1.4.2016.001"
-EOG_TOKEN_URL = "https://eogdata.mines.edu/oauth/token"
-EOG_CLIENT_ID = "eogdata_oauth"
-EOG_CLIENT_SECRET = "2677ad81-521b-4869-8480-6d05b9e57d48"  # public, from EOG's own docs
 EOG_ANNUAL_URL = "https://eogdata.mines.edu/nighttime_light/annual/v22/{year}/"
 
 
-def fetch(url: str, dest: Path, headers: dict | None = None) -> None:
+def fetch(url: str, dest: Path, session: requests.Session | None = None) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with requests.get(url, headers=headers, stream=True, timeout=120) as r:
+    client = session or requests
+    with client.get(url, stream=True, timeout=120) as r:
         r.raise_for_status()
         tmp = dest.with_suffix(dest.suffix + ".part")
         with open(tmp, "wb") as f:
@@ -68,7 +67,9 @@ def atlas() -> None:
   same atlas as XYZ tiles — decide by hour 6.""")
 
 
-def eog_token() -> str | None:
+def eog_session() -> requests.Session | None:
+    """Log in to EOG by scripting the Keycloak form (the old public
+    password-grant OAuth client no longer exists)."""
     user, pw = os.environ.get("EOG_USERNAME"), os.environ.get("EOG_PASSWORD")
     if not user or not pw:
         print("""viirs: EOG_USERNAME / EOG_PASSWORD missing from pipeline/.env
@@ -76,52 +77,119 @@ def eog_token() -> str | None:
   2. put the credentials in pipeline/.env (see .env.example)
   3. rerun: python 00_download.py""")
         return None
-    resp = requests.post(EOG_TOKEN_URL, data={
-        "client_id": EOG_CLIENT_ID, "client_secret": EOG_CLIENT_SECRET,
-        "username": user, "password": pw, "grant_type": "password",
-    }, timeout=60)
-    if resp.status_code != 200:
-        print(f"viirs: EOG login failed ({resp.status_code}) — check the credentials in "
-              "pipeline/.env; the account must be activated via the confirmation email.")
+    session = requests.Session()
+    session.headers["User-Agent"] = "starry-night-hackathon/1.0"
+    resp = session.get(EOG_ANNUAL_URL.format(year=2024), timeout=60)
+    form = re.search(r'<form[^>]*id="kc-form-login"[^>]*action="([^"]+)"', resp.text)
+    if form:
+        resp = session.post(html.unescape(form.group(1)),
+                            data={"username": user, "password": pw, "credentialId": ""},
+                            timeout=60)
+    if resp.status_code != 200 or "kc-form-login" in resp.text:
+        print("viirs: EOG login failed — check credentials in pipeline/.env; the "
+              "account must be activated via the confirmation email.")
         return None
-    return resp.json()["access_token"]
+    return session
+
+
+def crop_cities(global_tif: Path, year: int) -> None:
+    """Save a small per-city window of the global composite; the global file
+    (~3 GB) is deleted by the caller."""
+    import json as _json
+
+    import rasterio
+    from rasterio.windows import from_bounds
+
+    from common import CITIES_JSON
+    cities = _json.loads(CITIES_JSON.read_text())
+    with rasterio.open(global_tif) as src:
+        for city in cities:
+            out = RAW / "viirs" / city["id"] / f"VNL_{year}.tif"
+            if out.exists():
+                continue
+            west, south, east, north = city["bbox"]
+            pad = 0.05  # margin so edge cells are fully covered
+            window = from_bounds(west - pad, south - pad, east + pad, north + pad,
+                                 src.transform)
+            data = src.read(1, window=window)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with rasterio.open(out, "w", driver="GTiff", height=data.shape[0],
+                               width=data.shape[1], count=1, dtype=data.dtype,
+                               crs=src.crs,
+                               transform=src.window_transform(window)) as dst:
+                dst.write(data, 1)
+            print(f"  {year}: cropped raw/viirs/{city['id']}/VNL_{year}.tif")
 
 
 def viirs(years: list[int]) -> None:
-    missing = [y for y in years if not (RAW / "viirs" / f"VNL_{y}.tif").exists()]
+    """Per year: download the global composite, crop every city bbox out of it,
+    delete the global file. Peak disk ~5 GB regardless of year count."""
+    import json as _json
+
+    from common import CITIES_JSON
+    city_ids = [c["id"] for c in _json.loads(CITIES_JSON.read_text())]
+    missing = [y for y in years
+               if not all((RAW / "viirs" / c / f"VNL_{y}.tif").exists() for c in city_ids)]
     if not missing:
-        return print("viirs: all requested years already present")
-    token = eog_token()
-    if token is None:
+        return print("viirs: all requested years already cropped for every city")
+    session = eog_session()
+    if session is None:
         return
-    headers = {"Authorization": f"Bearer {token}"}
-    print(f"viirs: {len(missing)} year(s) to fetch — global composites are 1-2 GB each; "
-          "10_grid/20_trend read only the city window, so disk is the only cost.")
+    print(f"viirs: {len(missing)} year(s) to fetch (~1 GB down + ~3 GB temp each, "
+          "cropped to city windows then deleted)")
     for year in missing:
         listing_url = EOG_ANNUAL_URL.format(year=year)
+        gz = RAW / "viirs" / f"VNL_{year}_global.tif.gz"
+        global_tif = RAW / "viirs" / f"VNL_{year}_global.tif"
         try:
-            listing = requests.get(listing_url, headers=headers, timeout=60)
+            listing = session.get(listing_url, timeout=60)
             listing.raise_for_status()
             names = re.findall(r'href="([^"]+average_masked[^"]*\.tif\.gz)"', listing.text)
             if not names:
                 raise RuntimeError("no *average_masked*.tif.gz link in listing")
-            gz = RAW / "viirs" / f"VNL_{year}.tif.gz"
-            print(f"  {year}: {names[0]}")
-            fetch(listing_url + names[0], gz, headers)
-            with gzip.open(gz, "rb") as src, open(gz.with_suffix(""), "wb") as dst:
+            print(f"  {year}: downloading {names[0]}")
+            fetch(listing_url + names[0], gz, session=session)
+            with gzip.open(gz, "rb") as src, open(global_tif, "wb") as dst:
                 shutil.copyfileobj(src, dst, length=1 << 20)
-            gz.unlink()
-            print(f"  {year}: ready at raw/viirs/VNL_{year}.tif")
-        except Exception as err:  # keep going; report at the end
-            print(f"  {year}: FAILED ({err}) — browse {listing_url} manually, download the "
-                  f"*.average_masked.dat.tif.gz file, gunzip, save as raw/viirs/VNL_{year}.tif")
+            crop_cities(global_tif, year)
+        except Exception as err:  # keep going; report per year
+            print(f"  {year}: FAILED ({err}) — browse {listing_url} manually, download "
+                  "the *.average_masked.dat.tif.gz, gunzip, and run crop_cities() or "
+                  f"place city crops at raw/viirs/<city>/VNL_{year}.tif")
+        finally:
+            gz.unlink(missing_ok=True)
+            global_tif.unlink(missing_ok=True)
+
+
+def fallback(city_ids: list[str], force: bool) -> None:
+    """SPEC section 6 fallback: rebuild the atlas per city from the
+    lightpollutionmap.info XYZ tiles (real values, color-quantized)."""
+    from common import load_city, load_constants
+    from fallback_tiles import build_fallback
+
+    constants = load_constants()
+    for city_id in city_ids:
+        city = load_city(city_id)
+        try:
+            build_fallback(constants, city.id, city.bbox, force=force)
+        except Exception as err:
+            print(f"fallback: {city_id} FAILED ({err}) — the tile server may be "
+                  "down; retry later or get the real GeoTIFF (see atlas step).")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--years", nargs="*", type=int, default=list(range(2012, 2025)))
+    parser.add_argument("--fallback", nargs="*", metavar="CITY",
+                        help="build the atlas from lightpollutionmap.info XYZ tiles "
+                             "for these city ids (default: toronto) instead of "
+                             "downloading sources")
+    parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     load_dotenv(PIPELINE_DIR / ".env")
+    if args.fallback is not None:
+        fallback(args.fallback or ["toronto"], args.force)
+        return
     texture()
     atlas()
     viirs(args.years)

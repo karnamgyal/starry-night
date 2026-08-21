@@ -38,12 +38,21 @@ def load_city(city_id: str) -> City:
     sys.exit(f"unknown city {city_id!r} — cities.json has: {known}")
 
 
-def pick_raster(constants: dict, kind: str, year: int | None = None) -> Path:
-    """Real raster if present, else the synthetic one with a loud warning."""
+def pick_raster(
+    constants: dict, kind: str, year: int | None = None, city_id: str | None = None
+) -> Path:
+    """Priority: real raster -> tile fallback (atlas, city runs only) ->
+    synthetic with a loud warning."""
     paths = constants["rasters"]
-    real = PIPELINE_DIR / paths[f"{kind}_real"].format(year=year)
+    real = PIPELINE_DIR / paths[f"{kind}_real"].format(year=year, city=city_id or "global")
     if real.exists():
         return real
+    if kind == "atlas" and city_id is not None:
+        fallback = PIPELINE_DIR / paths["atlas_fallback"].format(city=city_id)
+        if fallback.exists():
+            print(f"note: using tile fallback {fallback.relative_to(PIPELINE_DIR)} "
+                  "(real atlas values, color-quantized to the legend — SPEC section 6)")
+            return fallback
     synth = PIPELINE_DIR / paths[f"{kind}_synthetic"].format(year=year)
     if synth.exists():
         print(f"WARNING: {real.relative_to(PIPELINE_DIR)} not found — using "
