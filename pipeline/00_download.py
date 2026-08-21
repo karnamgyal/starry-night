@@ -30,7 +30,11 @@ from common import PIPELINE_DIR
 RAW = PIPELINE_DIR / "raw"
 TEXTURE_URL = "https://eoimages.gsfc.nasa.gov/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg"
 ATLAS_DOI_PAGE = "https://doi.org/10.5880/GFZ.1.4.2016.001"
-EOG_ANNUAL_URL = "https://eogdata.mines.edu/nighttime_light/annual/v22/{year}/"
+# Newest processing version first; EOG keeps 2022+ in v22 and 2012-2021 in v21.
+EOG_ANNUAL_URLS = [
+    "https://eogdata.mines.edu/nighttime_light/annual/v22/{year}/",
+    "https://eogdata.mines.edu/nighttime_light/annual/v21/{year}/",
+]
 
 
 def fetch(url: str, dest: Path, session: requests.Session | None = None) -> None:
@@ -79,7 +83,7 @@ def eog_session() -> requests.Session | None:
         return None
     session = requests.Session()
     session.headers["User-Agent"] = "starry-night-hackathon/1.0"
-    resp = session.get(EOG_ANNUAL_URL.format(year=2024), timeout=60)
+    resp = session.get(EOG_ANNUAL_URLS[0].format(year=2024), timeout=60)
     form = re.search(r'<form[^>]*id="kc-form-login"[^>]*action="([^"]+)"', resp.text)
     if form:
         resp = session.post(html.unescape(form.group(1)),
@@ -138,17 +142,27 @@ def viirs(years: list[int]) -> None:
     print(f"viirs: {len(missing)} year(s) to fetch (~1 GB down + ~3 GB temp each, "
           "cropped to city windows then deleted)")
     for year in missing:
-        listing_url = EOG_ANNUAL_URL.format(year=year)
         gz = RAW / "viirs" / f"VNL_{year}_global.tif.gz"
         global_tif = RAW / "viirs" / f"VNL_{year}_global.tif"
+        listing_url = EOG_ANNUAL_URLS[-1].format(year=year)  # for the error message
         try:
-            listing = session.get(listing_url, timeout=60)
-            listing.raise_for_status()
-            names = re.findall(r'href="([^"]+average_masked[^"]*\.tif\.gz)"', listing.text)
+            names: list[str] = []
+            for base in EOG_ANNUAL_URLS:
+                listing_url = base.format(year=year)
+                listing = session.get(listing_url, timeout=60)
+                if listing.status_code == 404:
+                    continue
+                listing.raise_for_status()
+                names = re.findall(r'href="([^"]+average_masked[^"]*\.tif\.gz)"', listing.text)
+                if names:
+                    break
             if not names:
-                raise RuntimeError("no *average_masked*.tif.gz link in listing")
-            print(f"  {year}: downloading {names[0]}")
-            fetch(listing_url + names[0], gz, session=session)
+                raise RuntimeError("no *average_masked*.tif.gz link in any version listing")
+            # Prefer the plain calendar-year composite over multi-year spans
+            # (2012 only exists as 201204-201212, an Apr-Dec partial year).
+            name = next((n for n in names if f"_{year}_" in n), names[0])
+            print(f"  {year}: downloading {name}")
+            fetch(listing_url + name, gz, session=session)
             with gzip.open(gz, "rb") as src, open(global_tif, "wb") as dst:
                 shutil.copyfileobj(src, dst, length=1 << 20)
             crop_cities(global_tif, year)
