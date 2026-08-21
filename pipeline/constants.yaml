@@ -1,29 +1,79 @@
 # Every constant a judge could ask about lives here, with a source URL.
-# Used by 50_savings.py. No numerics in React components or prompts.
+# No numerics in React components or prompts (SPEC section 5).
+
+city:
+  toronto:
+    # [west, south, east, north] — City of Toronto extent, matches
+    # web/lib data (open data boundary rounded to the grid).
+    # https://open.toronto.ca/dataset/regional-municipal-boundary/
+    bbox: [-79.6393, 43.5810, -79.1156, 43.8555]
+    center: [-79.3832, 43.6532]   # City Hall / downtown core
+
+grid:
+  cell_size_m: 500        # "Cell ~ 500 m" (SPEC section 7, 10_grid.py)
+  top_zone_count: 10      # top.json length (SPEC section 7)
+
+# Severity is the Falchi atlas value: artificial/natural sky-brightness ratio.
+# Bortle class from that ratio, per the World Atlas classification bins.
+# https://doi.org/10.1126/sciadv.1600377 (Falchi et al. 2016, Table 1)
+bortle:
+  # [max_ratio, bortle_class]; first bin whose max >= value wins.
+  ratio_to_class:
+    - [0.01, 1]
+    - [0.11, 2]
+    - [0.33, 3]
+    - [1.0, 4]
+    - [3.0, 5]
+    - [9.0, 6]
+    - [27.0, 7]
+    - [87.0, 8]
+    - [.inf, 9]
+  # Approximate naked-eye stars visible per Bortle class.
+  # https://darksky.org/resources/what-is-light-pollution/night-sky-brightness/
+  # https://skyandtelescope.org/astronomy-resources/light-pollution-and-astronomy-the-bortle-dark-sky-scale/
+  stars_visible:
+    1: 5000
+    2: 3500
+    3: 2400
+    4: 1500
+    5: 1200
+    6: 500
+    7: 200
+    8: 80
+    9: 35
 
 fixtures:
-  watts_hps: 100          # typical high-pressure sodium cobra head
+  watts_hps: 100          # typical high-pressure sodium cobra head (SPEC section 9)
                           # https://www.torontohydro.com (streetlight conversion program)
   watts_led: 60           # typical LED replacement head
                           # https://www.toronto.ca (LED conversion reports)
   hours_per_year: 4100    # dusk-to-dawn operating hours, Toronto latitude
                           # https://www.nrcan.gc.ca
-  waste_fraction: 0.30    # share of emitted light wasted upward/glare by unshielded fixtures
+  waste_fraction: 0.30    # share of light wasted upward/glare by unshielded fixtures
                           # https://darksky.org/resources/what-is-light-pollution/
   fixtures_per_km_road: 33  # ~160k streetlights / ~4,900 km road network, Toronto
                             # https://www.toronto.ca/services-payments/streets-parking-transportation/
 
 energy:
-  price_per_kwh_cad: 0.13   # Toronto Hydro average commercial rate
+  price_per_kwh_cad: 0.13   # Toronto Hydro average rate (SPEC section 9)
                             # https://www.torontohydro.com/for-business/rates
   grid_g_co2_per_kwh: 30    # Ontario grid carbon intensity
                             # https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/provincial-territorial-energy-profiles/
 
 retrofit:
-  cost_shield_kit_cad: 40      # retrofit shield for existing head
+  cost_shield_kit_cad: 40      # retrofit shield for an existing head
                                # https://darksky.org/what-we-do/international-dark-sky-places/
   cost_led_full_cutoff_cad: 350  # full-cutoff LED fixture replacement, installed
                                  # https://www.toronto.ca (LED conversion reports)
 
 classifier:
-  confidence_threshold: 0.45   # drop predictions below this (SPEC §7, 40_classify.py)
+  confidence_threshold: 0.45   # drop predictions below this (SPEC section 7, 40_classify.py)
+
+# Where scripts look for rasters under pipeline/raw/ (gitignored).
+# Real files first; if absent, the synthetic set from make_synthetic_raster.py
+# is used and a loud warning is printed.
+rasters:
+  atlas_real: raw/atlas/World_Atlas_2015.tif
+  viirs_real: raw/viirs/VNL_{year}.tif
+  atlas_synthetic: raw/synthetic/atlas.tif
+  viirs_synthetic: raw/synthetic/viirs_{year}.tif
