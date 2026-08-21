@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "validate:data": "tsx scripts/validate-data.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

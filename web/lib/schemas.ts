@@ -1,0 +1,164 @@
+// Shared data contracts between pipeline/ (writer) and web/ (reader).
+// Mirrors pipeline/schemas.py — keep the two in sync by hand.
+// Validate committed data with `npm run validate:data`.
+import { z } from "zod";
+import {
+  BORTLE_MAX,
+  BORTLE_MIN,
+  FIXTURE_LABELS,
+  OBSERVED_YEAR_END,
+  OBSERVED_YEAR_START,
+  PROJECTED_YEAR_END,
+  PROJECTED_YEAR_START,
+  TIER_MAX,
+  TIER_MIN,
+} from "./constants";
+
+// ── Shared scalars ──────────────────────────────────────────────────────────
+
+const LngLat = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]);
+
+// [west, south, east, north]
+const Bbox = z.tuple([
+  z.number().min(-180).max(180),
+  z.number().min(-90).max(90),
+  z.number().min(-180).max(180),
+  z.number().min(-90).max(90),
+]);
+
+const Tier = z.number().int().min(TIER_MIN).max(TIER_MAX);
+const Bortle = z.number().int().min(BORTLE_MIN).max(BORTLE_MAX);
+
+const yearRecord = (start: number, end: number) =>
+  z
+    .record(z.string().regex(/^\d{4}$/), z.number().nonnegative())
+    .refine(
+      (rec) =>
+        Object.keys(rec).every((y) => Number(y) >= start && Number(y) <= end),
+      { message: `year keys must be within ${start}..${end}` },
+    );
+
+// ── cities.json ─────────────────────────────────────────────────────────────
+
+export const CitySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  center: LngLat,
+  bbox: Bbox,
+});
+export const CitiesSchema = z.array(CitySchema);
+export type City = z.infer<typeof CitySchema>;
+
+// ── cells.geojson (SPEC §7: 10_grid.py + 20_trend.py) ───────────────────────
+
+export const CellPropertiesSchema = z.object({
+  id: z.string().min(1),
+  severity: z.number().nonnegative(), // artificial/natural sky-brightness ratio
+  tier: Tier, // 1 = worst (quantiles)
+  rank: z.number().int().positive(),
+  bortle: Bortle,
+  stars_visible: z.number().int().nonnegative(),
+  center: LngLat,
+  // Added by 20_trend.py — optional so 10_grid.py output alone still validates.
+  growth_pct_yr: z.number().optional(),
+  years: yearRecord(OBSERVED_YEAR_START, OBSERVED_YEAR_END).optional(),
+  proj: yearRecord(PROJECTED_YEAR_START, PROJECTED_YEAR_END).optional(),
+});
+export type CellProperties = z.infer<typeof CellPropertiesSchema>;
+
+export const CellFeatureSchema = z.object({
+  type: z.literal("Feature"),
+  geometry: z.object({
+    type: z.literal("Polygon"),
+    coordinates: z.array(z.array(LngLat)),
+  }),
+  properties: CellPropertiesSchema,
+});
+export type Cell = z.infer<typeof CellFeatureSchema>;
+
+export const CellsGeoJSONSchema = z.object({
+  type: z.literal("FeatureCollection"),
+  features: z.array(CellFeatureSchema),
+});
+export type CellsGeoJSON = z.infer<typeof CellsGeoJSONSchema>;
+
+// ── top.json (SPEC §7: top 10 zone ids with summary) ────────────────────────
+
+export const ZoneSummarySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  rank: z.number().int().positive(),
+  tier: Tier,
+  severity: z.number().nonnegative(),
+  bortle: Bortle,
+  stars_visible: z.number().int().nonnegative(),
+  center: LngLat,
+  growth_pct_yr: z.number().optional(),
+});
+export const TopZonesSchema = z.array(ZoneSummarySchema);
+export type ZoneSummary = z.infer<typeof ZoneSummarySchema>;
+
+// ── zones/<id>/fixtures.json (SPEC §7: 40_classify.py) ──────────────────────
+
+export const FixturesSchema = z.object({
+  n_images: z.number().int().nonnegative(),
+  counts: z.object({
+    shielded: z.number().int().nonnegative(),
+    partial: z.number().int().nonnegative(),
+    unshielded: z.number().int().nonnegative(),
+  }),
+  pct_unshielded: z.number().min(0).max(1),
+  per_image: z.array(
+    z.object({
+      file: z.string().min(1),
+      label: z.enum(FIXTURE_LABELS),
+      confidence: z.number().min(0).max(1),
+    }),
+  ),
+});
+export type Fixtures = z.infer<typeof FixturesSchema>;
+
+// ── zones/<id>/savings.json (SPEC §9: all intermediate terms) ───────────────
+
+export const SavingsSchema = z.object({
+  fixtures_est: z.number().nonnegative(),
+  unshielded_est: z.number().nonnegative(),
+  wasted_kwh_yr: z.number().nonnegative(),
+  dollars_yr: z.number().nonnegative(),
+  co2_t_yr: z.number().nonnegative(),
+  retrofit_cost: z.number().nonnegative(),
+  payback_years: z.number().nonnegative(),
+  stars_before: z.number().int().nonnegative(),
+  stars_after: z.number().int().nonnegative(),
+});
+export type Savings = z.infer<typeof SavingsSchema>;
+
+// ── zones/<id>/diagnosis.json (SPEC §7: 60_diagnose.py) ─────────────────────
+
+export const DiagnosisSchema = z.object({
+  headline: z.string().min(1),
+  cause: z.string().min(1),
+  fix: z.string().min(1),
+  caveat: z.string().min(1),
+});
+export type Diagnosis = z.infer<typeof DiagnosisSchema>;
+
+// ── Zone (assembled by loadZone(), not a file on disk) ──────────────────────
+// Media fields are optional: the panel hides what's missing (SPEC §5 rule 6).
+
+export const ZoneMediaSchema = z.object({
+  streetview: z.array(z.string()), // urls of sv_*.jpg thumbs
+  before: z.string().nullable(),
+  after: z.string().nullable(),
+  timelapse: z.string().nullable(),
+});
+export type ZoneMedia = z.infer<typeof ZoneMediaSchema>;
+
+export const ZoneSchema = z.object({
+  summary: ZoneSummarySchema,
+  fixtures: FixturesSchema,
+  savings: SavingsSchema,
+  diagnosis: DiagnosisSchema,
+  media: ZoneMediaSchema,
+});
+export type Zone = z.infer<typeof ZoneSchema>;
