@@ -30,8 +30,8 @@ npm run dev
 ```
 
 Works with no API keys because data is committed. See
-[web/public/data/README.md](web/public/data/README.md) for what is currently placeholder
-vs. real.
+[web/public/data/PLACEHOLDER.md](web/public/data/PLACEHOLDER.md) for what is currently
+placeholder vs. real.
 
 ## Validate data contracts
 

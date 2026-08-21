@@ -27,7 +27,7 @@ const RULES: Array<{ pattern: RegExp; schema: ZodType | "media" | "docs" }> = [
   { pattern: /^[^/]+\/zones\/[^/]+\/diagnosis\.json$/, schema: DiagnosisSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/(sv_\d+|before|after)\.jpg$/, schema: "media" },
   { pattern: /^[^/]+\/zones\/[^/]+\/timelapse\.mp4$/, schema: "media" },
-  { pattern: /^README\.md$/, schema: "docs" },
+  { pattern: /^(README|PLACEHOLDER)\.md$/, schema: "docs" },
 ];
 
 function walk(dir: string): string[] {
