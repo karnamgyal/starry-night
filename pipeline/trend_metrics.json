@@ -1,0 +1,18 @@
+{
+  "toronto": {
+    "method": "per-cell OLS on log radiance",
+    "fit_years": "2012-2021",
+    "target_year": 2024,
+    "r2": 0.9996,
+    "mae": 0.1801,
+    "n_cells": 5124
+  },
+  "global": {
+    "method": "per-cell OLS on log radiance",
+    "fit_years": "2012-2021",
+    "target_year": 2024,
+    "r2": 0.9998,
+    "mae": 0.1291,
+    "n_cells": 72
+  }
+}
