@@ -1,0 +1,39 @@
+"use client";
+
+// Savings tiles: kWh/yr, $/yr, t CO2/yr, payback years (SPEC §8, §9).
+import type { Savings } from "@/lib/schemas";
+
+interface SavingsCardProps {
+  savings: Savings;
+}
+
+const fmt = (n: number) => n.toLocaleString("en-CA", { maximumFractionDigits: 1 });
+
+export default function SavingsCard({ savings }: SavingsCardProps) {
+  const tiles: Array<{ label: string; value: string }> = [
+    { label: "kWh / yr", value: fmt(savings.wasted_kwh_yr) },
+    { label: "CAD / yr", value: `$${fmt(savings.dollars_yr)}` },
+    { label: "t CO2 / yr", value: fmt(savings.co2_t_yr) },
+    { label: "payback yrs", value: fmt(savings.payback_years) },
+  ];
+
+  return (
+    <div className="space-y-3">
+      <h3 className="text-sm font-medium">Savings if retrofitted</h3>
+      <div className="grid grid-cols-2 gap-3">
+        {tiles.map((tile) => (
+          <div key={tile.label} className="rounded-lg bg-secondary p-3">
+            <div className="num text-lg text-foreground">{tile.value}</div>
+            <div className="num text-[10px] uppercase tracking-wide text-muted-foreground">
+              {tile.label}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="num text-xs text-muted-foreground">
+        {fmt(savings.unshielded_est)} of ~{fmt(savings.fixtures_est)} fixtures
+        unshielded · retrofit ${fmt(savings.retrofit_cost)}
+      </p>
+    </div>
+  );
+}

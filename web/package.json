@@ -14,7 +14,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.33.0",
-    "maplibre-gl": "^6.5.0",
+    "maplibre-gl": "^5.24.0",
     "next": "15.5.23",
     "react": "19.1.0",
     "react-compare-image": "^3.5.21",

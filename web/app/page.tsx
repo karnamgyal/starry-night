@@ -1,103 +1,257 @@
-import Image from "next/image";
+"use client";
+
+// One page, three states, no routing (SPEC §8):
+// 1 Globe (auto-rotating night lights) → 2 City (MapLibre grid) → 3 Zone (panel).
+import { useEffect, useRef, useState } from "react";
+import CityMap, { type MapLayer } from "@/components/CityMap";
+import Globe, { type GlobeHandle } from "@/components/Globe";
+import LayerToggle from "@/components/LayerToggle";
+import YearScrubber from "@/components/YearScrubber";
+import ZonePanel from "@/components/ZonePanel";
+import { Badge } from "@/components/ui/badge";
+import {
+  DEFAULT_CITY_ID,
+  GROWTH_RAMP,
+  TIER_COLORS,
+  TIER_MAX,
+  TIER_MIN,
+} from "@/lib/constants";
+import { loadCells, loadCities, loadTopZones } from "@/lib/data";
+import type {
+  CellProperties,
+  CellsGeoJSON,
+  City,
+  ZoneSummary,
+} from "@/lib/schemas";
+
+type View = "globe" | "city";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const globeRef = useRef<GlobeHandle>(null);
+  const [view, setView] = useState<View>("globe");
+  const [flying, setFlying] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const [cities, setCities] = useState<City[]>([]);
+  const [cityId, setCityId] = useState(DEFAULT_CITY_ID);
+  const [cells, setCells] = useState<CellsGeoJSON | null>(null);
+  const [topZones, setTopZones] = useState<ZoneSummary[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [layer, setLayer] = useState<MapLayer>("severity");
+  const [year, setYear] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [selectedCell, setSelectedCell] = useState<CellProperties | null>(null);
+
+  const city = cities.find((c) => c.id === cityId) ?? null;
+
+  useEffect(() => {
+    loadCities()
+      .then(setCities)
+      .catch((err: unknown) =>
+        setLoadError(err instanceof Error ? err.message : "failed to load cities"),
+      );
+  }, []);
+
+  // Pre-load the city's data while the globe is still up, so the cross-fade
+  // lands on a ready map.
+  useEffect(() => {
+    setCells(null);
+    setTopZones([]);
+    Promise.all([loadCells(cityId), loadTopZones(cityId)])
+      .then(([loadedCells, loadedTop]) => {
+        setCells(loadedCells);
+        setTopZones(loadedTop);
+      })
+      .catch((err: unknown) =>
+        setLoadError(err instanceof Error ? err.message : "failed to load city data"),
+      );
+  }, [cityId]);
+
+  const explore = () => {
+    if (!city || flying) return;
+    setFlying(true);
+    globeRef.current?.flyTo(city, () => {
+      setView("city");
+      setFlying(false);
+    });
+  };
+
+  return (
+    <main className="relative h-dvh w-dvw overflow-hidden">
+      {/* State 1: Globe (kept mounted underneath for instant zoom-out later) */}
+      <div
+        className={`absolute inset-0 transition-opacity duration-700 ${
+          view === "globe" ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        <Globe ref={globeRef} />
+        <div className="absolute left-6 top-6 max-w-sm space-y-3">
+          <h1 className="text-3xl">Starry Night</h1>
+          <p className="text-sm text-muted-foreground">
+            Where the night is disappearing, measured from orbit — and what
+            fixing it saves.
+          </p>
+          <div className="flex items-center gap-3">
+            <select
+              value={cityId}
+              onChange={(e) => setCityId(e.target.value)}
+              className="rounded-lg border bg-card px-3 py-2 text-sm"
+            >
+              {cities.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={explore}
+              disabled={!city || flying}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+            >
+              {flying ? "Flying…" : "Explore"}
+            </button>
+          </div>
+          {loadError && <p className="text-xs text-destructive">{loadError}</p>}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+      </div>
+
+      {/* State 2: City map + left rail; State 3 adds the zone panel */}
+      {view === "city" && city && cells && (
+        <div className="absolute inset-0 animate-in fade-in duration-700">
+          <CityMap
+            city={city}
+            cells={cells}
+            layer={layer}
+            year={year}
+            selectedId={selectedCell?.id ?? null}
+            onSelectCell={setSelectedCell}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+
+          <div className="absolute inset-y-0 left-0 z-10 flex w-72 flex-col gap-3 overflow-y-auto p-3">
+            <div className="rounded-lg border bg-card p-3">
+              <div className="mb-3 flex items-baseline justify-between">
+                <h1 className="text-lg">{city.name}</h1>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCell(null);
+                    setPlaying(false);
+                    setYear(null);
+                    setView("globe");
+                  }}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  ← Globe
+                </button>
+              </div>
+              <LayerToggle layer={layer} onLayerChange={setLayer} />
+              <div className="mt-3 space-y-1">
+                <div className="num text-[10px] uppercase tracking-wide text-muted-foreground">
+                  {layer === "severity" ? "Severity (tier 1 = worst)" : "Growth %/yr"}
+                </div>
+                {layer === "severity" ? (
+                  <>
+                    <div className="flex h-2 overflow-hidden rounded-lg">
+                      {tierRange().map((tier) => (
+                        <div
+                          key={tier}
+                          className="flex-1"
+                          style={{ backgroundColor: TIER_COLORS[tier] }}
+                        />
+                      ))}
+                    </div>
+                    <div className="num flex justify-between text-[10px] text-muted-foreground">
+                      <span>worst</span>
+                      <span>least</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div
+                      className="h-2 rounded-lg"
+                      style={{
+                        background: `linear-gradient(to right, ${GROWTH_RAMP.map(([, c]) => c).join(", ")})`,
+                      }}
+                    />
+                    <div className="num flex justify-between text-[10px] text-muted-foreground">
+                      <span>+{GROWTH_RAMP[0][0]}%/yr</span>
+                      <span>+{GROWTH_RAMP[GROWTH_RAMP.length - 1][0]}%/yr</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-lg border bg-card p-3">
+              <YearScrubber
+                year={year}
+                playing={playing}
+                onYearChange={setYear}
+                onPlayingChange={setPlaying}
+              />
+            </div>
+
+            <div className="rounded-lg border bg-card p-3">
+              <h2 className="mb-2 text-sm">Top {topZones.length} zones</h2>
+              <ol className="space-y-1">
+                {topZones.map((zone) => {
+                  const cell = cells.features.find(
+                    (f) => f.properties.id === zone.id,
+                  );
+                  return (
+                    <li key={zone.id}>
+                      <button
+                        type="button"
+                        onClick={() => cell && setSelectedCell(cell.properties)}
+                        className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-sm hover:bg-secondary ${
+                          selectedCell?.id === zone.id ? "bg-secondary" : ""
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="num w-5 text-muted-foreground">
+                            {zone.rank}
+                          </span>
+                          {zone.name}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Badge
+                            className="num"
+                            style={{
+                              backgroundColor: TIER_COLORS[zone.tier],
+                              color: "var(--background)",
+                            }}
+                          >
+                            T{zone.tier}
+                          </Badge>
+                          {zone.growth_pct_yr !== undefined && (
+                            <span className="num text-xs text-muted-foreground">
+                              {zone.growth_pct_yr > 0 ? "▲" : "▼"}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
+
+          {selectedCell && (
+            <ZonePanel
+              cityId={cityId}
+              cell={selectedCell}
+              topZones={topZones}
+              onClose={() => setSelectedCell(null)}
+            />
+          )}
+        </div>
+      )}
+    </main>
   );
+}
+
+function tierRange(): number[] {
+  return Array.from({ length: TIER_MAX - TIER_MIN + 1 }, (_, i) => TIER_MIN + i);
 }
