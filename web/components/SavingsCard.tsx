@@ -1,13 +1,15 @@
 "use client";
 
 // Savings tiles: kWh/yr, $/yr, t CO2/yr, payback years (SPEC §8, §9).
+import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS } from "@/lib/constants";
 import type { Savings } from "@/lib/schemas";
 
 interface SavingsCardProps {
   savings: Savings;
 }
 
-const fmt = (n: number) => n.toLocaleString("en-CA", { maximumFractionDigits: 1 });
+const fmt = (n: number) =>
+  n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: NUMBER_MAX_DECIMALS });
 
 export default function SavingsCard({ savings }: SavingsCardProps) {
   const tiles: Array<{ label: string; value: string }> = [

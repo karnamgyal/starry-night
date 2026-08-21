@@ -86,6 +86,8 @@ export const GLOBE_AUTO_ROTATE_SPEED = 0.35;
 export const GLOBE_INITIAL_ALTITUDE = 2.2;
 export const GLOBE_CITY_ALTITUDE = 0.25; // where the fly-to ends before crossfade
 export const GLOBE_FLY_MS = 1500;
+export const GLOBE_ATMOSPHERE_ALTITUDE = 0.12;
+export const GLOBE_BACKGROUND = "rgba(0,0,0,0)"; // transparent, page ground shows
 export const MAX_DEVICE_PIXEL_RATIO = 1.5; // keep recording smooth (SPEC §14)
 
 // ── City map (SPEC §8 state 2) ──────────────────────────────────────────────
@@ -96,6 +98,7 @@ export const ZONE_ZOOM = 15;
 export const MAP_FLY_MS = 1200;
 export const CELL_FILL_OPACITY = 0.55;
 export const CELL_SELECTED_LINE_WIDTH = 2.5;
+export const TOOLTIP_OFFSET_PX = 12; // 12 px spacing grid (SPEC §8)
 
 // ── Time-lapse playback (SPEC §10.3) ────────────────────────────────────────
 export const YEAR_FRAME_MS = 300;
@@ -103,6 +106,11 @@ export const YEAR_FRAME_MS = 300;
 // ── Zone panel (SPEC §8 state 3) ────────────────────────────────────────────
 export const PANEL_WIDTH_PX = 420;
 export const STARS_COUNTER_MS = 1800;
+export const STARS_EASE_EXPONENT = 3; // ease-out cubic
+
+// ── Formatting ──────────────────────────────────────────────────────────────
+export const NUMBER_LOCALE = "en-CA";
+export const NUMBER_MAX_DECIMALS = 1;
 
 function range(start: number, end: number): number[] {
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);

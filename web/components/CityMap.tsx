@@ -20,6 +20,7 @@ import {
   TIER_COLORS,
   TIER_MAX,
   TIER_MIN,
+  TOOLTIP_OFFSET_PX,
   ZONE_ZOOM,
 } from "@/lib/constants";
 import type { CellProperties, CellsGeoJSON, City } from "@/lib/schemas";
@@ -216,7 +217,10 @@ export default function CityMap({
       {hovered && (
         <div
           className="pointer-events-none absolute z-10 rounded-lg border bg-popover px-3 py-2 text-popover-foreground shadow-md"
-          style={{ left: hovered.x, top: hovered.y, transform: "translate(12px, 12px)" }}
+          style={{
+            left: hovered.x + TOOLTIP_OFFSET_PX,
+            top: hovered.y + TOOLTIP_OFFSET_PX,
+          }}
         >
           <div className="num text-xs text-muted-foreground">
             tier {hovered.cell.tier} · Bortle {hovered.cell.bortle}

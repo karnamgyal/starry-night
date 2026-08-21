@@ -2,7 +2,7 @@
 
 // Animated stars-visible counter, e.g. 38 → 2,400 (SPEC §8).
 import { useEffect, useState } from "react";
-import { STARS_COUNTER_MS } from "@/lib/constants";
+import { STARS_COUNTER_MS, STARS_EASE_EXPONENT } from "@/lib/constants";
 
 interface StarsCounterProps {
   before: number;
@@ -17,7 +17,7 @@ export default function StarsCounter({ before, after }: StarsCounterProps) {
     const start = performance.now();
     const tick = (now: number) => {
       const t = Math.min((now - start) / STARS_COUNTER_MS, 1);
-      const eased = 1 - (1 - t) ** 3;
+      const eased = 1 - (1 - t) ** STARS_EASE_EXPONENT;
       setValue(Math.round(before + (after - before) * eased));
       if (t < 1) frame = requestAnimationFrame(tick);
     };

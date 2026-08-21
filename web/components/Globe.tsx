@@ -14,7 +14,9 @@ import {
 } from "react";
 import type { GlobeMethods } from "react-globe.gl";
 import {
+  GLOBE_ATMOSPHERE_ALTITUDE,
   GLOBE_AUTO_ROTATE_SPEED,
+  GLOBE_BACKGROUND,
   GLOBE_CITY_ALTITUDE,
   GLOBE_FLY_MS,
   GLOBE_INITIAL_ALTITUDE,
@@ -74,8 +76,8 @@ const Globe = forwardRef<GlobeHandle>(function Globe(_props, ref) {
       width={size.width}
       height={size.height}
       globeImageUrl={GLOBE_TEXTURE_PATH}
-      backgroundColor="rgba(0,0,0,0)"
-      atmosphereAltitude={0.12}
+      backgroundColor={GLOBE_BACKGROUND}
+      atmosphereAltitude={GLOBE_ATMOSPHERE_ALTITUDE}
       onGlobeReady={handleGlobeReady}
     />
   );
