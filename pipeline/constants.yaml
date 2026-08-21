@@ -1,0 +1,29 @@
+# Every constant a judge could ask about lives here, with a source URL.
+# Used by 50_savings.py. No numerics in React components or prompts.
+
+fixtures:
+  watts_hps: 100          # typical high-pressure sodium cobra head
+                          # https://www.torontohydro.com (streetlight conversion program)
+  watts_led: 60           # typical LED replacement head
+                          # https://www.toronto.ca (LED conversion reports)
+  hours_per_year: 4100    # dusk-to-dawn operating hours, Toronto latitude
+                          # https://www.nrcan.gc.ca
+  waste_fraction: 0.30    # share of emitted light wasted upward/glare by unshielded fixtures
+                          # https://darksky.org/resources/what-is-light-pollution/
+  fixtures_per_km_road: 33  # ~160k streetlights / ~4,900 km road network, Toronto
+                            # https://www.toronto.ca/services-payments/streets-parking-transportation/
+
+energy:
+  price_per_kwh_cad: 0.13   # Toronto Hydro average commercial rate
+                            # https://www.torontohydro.com/for-business/rates
+  grid_g_co2_per_kwh: 30    # Ontario grid carbon intensity
+                            # https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/provincial-territorial-energy-profiles/
+
+retrofit:
+  cost_shield_kit_cad: 40      # retrofit shield for existing head
+                               # https://darksky.org/what-we-do/international-dark-sky-places/
+  cost_led_full_cutoff_cad: 350  # full-cutoff LED fixture replacement, installed
+                                 # https://www.toronto.ca (LED conversion reports)
+
+classifier:
+  confidence_threshold: 0.45   # drop predictions below this (SPEC §7, 40_classify.py)
