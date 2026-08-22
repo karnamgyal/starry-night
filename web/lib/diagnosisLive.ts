@@ -24,8 +24,10 @@ export function liveDiagnosisCopy(args: {
   const { unshielded, partial } = fixtures.counts;
   const mode = savings.wasteMode ?? "none";
 
+  // Deliberately NOT the ALR/NELM figures: those are in the sky-glow block a
+  // few centimetres up the same panel. Say what they amount to instead.
   const sky = skyglow
-    ? `ALR ${fmt(skyglow.alr, 2)} · NELM ${fmt(skyglow.nelm_crumey, 2)}`
+    ? `Man-made light is ${fmt(skyglow.alr, 0)}x the natural sky here`
     : "Sky glow is high";
 
   let why: string;
@@ -42,9 +44,8 @@ export function liveDiagnosisCopy(args: {
 
   let fix: string;
   if (mode === "survey" && savings.unshielded_est > 0) {
-    fix =
-      `Shield ~${fmt(savings.unshielded_est)} heads — save $${fmt(savings.dollars_yr)}/yr` +
-      (savings.payback_years != null ? ` · ${fmt(savings.payback_years)} yr payback.` : ".");
+    // The dollars and the payback are already two of the four savings tiles.
+    fix = `Shield ~${fmt(savings.unshielded_est)} heads on this block.`;
   } else if (mode === "skyglow-spill" && savings.dollars_yr > 0) {
     const pct = Math.round((savings.wasteShare ?? 0) * 100);
     fix =

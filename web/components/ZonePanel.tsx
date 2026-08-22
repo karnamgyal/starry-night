@@ -165,19 +165,13 @@ export default function ZonePanel({
             </span>
           </div>
           <div className="num mt-1 text-sm text-muted-foreground">
-            {skyglow.status === "loaded" ? (
-              <>
-                Duriscoe ALR {fmt(skyglow.skyglow.alr, 2)}
-                {" · "}Bortle {skyglow.skyglow.bortle_class}
-                {" · "}NELM {fmt(skyglow.skyglow.nelm_crumey, 2)}
-              </>
-            ) : (
-              <>
-                {vnl.label} {fmt(vnl.value)} nW
-                {cell.growth_pct_yr !== undefined &&
-                  ` · ${cell.growth_pct_yr > 0 ? "▲" : "▼"} ${Math.abs(cell.growth_pct_yr)}%/yr`}
-              </>
-            )}
+            {/* Radiance and trend only. ALR, Bortle and NELM live in the
+                sky-glow block directly below, labelled and with units —
+                repeating them here just made the header a second, worse copy
+                of the panel underneath it. */}
+            {vnl.label} {fmt(vnl.value)} nW
+            {cell.growth_pct_yr !== undefined &&
+              ` · ${cell.growth_pct_yr > 0 ? "▲" : "▼"} ${Math.abs(cell.growth_pct_yr)}%/yr`}
           </div>
         </div>
         <div className="flex items-center gap-1 print:hidden">

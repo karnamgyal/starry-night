@@ -26,7 +26,7 @@ export default function FixtureBreakdown({ fixtures, poleCount }: FixtureBreakdo
       </div>
       {poleCount != null && (
         <p className="num text-sm text-muted-foreground">
-          {poleCount.toLocaleString(NUMBER_LOCALE)} poles in this cell
+          {poleCount.toLocaleString(NUMBER_LOCALE)} street lights in this cell (census)
         </p>
       )}
       {total > 0 && (
@@ -42,6 +42,7 @@ export default function FixtureBreakdown({ fixtures, poleCount }: FixtureBreakdo
           ))}
         </div>
       )}
+      <p className="meta">In {total} sampled photo{total === 1 ? "" : "s"}</p>
       <div className="flex gap-3 text-sm text-muted-foreground">
         {FIXTURE_LABELS.map((label) => (
           <span key={label} className="flex items-center gap-1">

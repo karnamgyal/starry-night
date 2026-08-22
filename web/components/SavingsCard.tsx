@@ -17,8 +17,6 @@ export default function SavingsCard({ savings }: SavingsCardProps) {
     mode === "skyglow-spill"
       ? "Savings if spill cut"
       : "Savings if retrofitted";
-  const unitLabel =
-    mode === "skyglow-spill" ? "spill heads" : "unshielded";
 
   // Show the working. A retrofit figure with no arithmetic behind it is a
   // number to be taken on trust, and this project's whole position is that
@@ -62,8 +60,7 @@ export default function SavingsCard({ savings }: SavingsCardProps) {
         ))}
       </div>
       <p className="num text-sm text-muted-foreground">
-        {fmt(savings.unshielded_est)} {unitLabel} of ~{fmt(savings.fixtures_est)} ·
-        cost ${fmt(savings.retrofit_cost)}
+        Retrofit cost ${fmt(savings.retrofit_cost)}
       </p>
 
       {mode !== "none" && (
