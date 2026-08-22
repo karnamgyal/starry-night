@@ -10,6 +10,7 @@ import {
   DiagnosisSchema,
   FixturesSchema,
   SavingsSchema,
+  CoverageGeoJSONSchema,
   StreetlightsGeoJSONSchema,
   TopZonesSchema,
 } from "../lib/schemas";
@@ -23,11 +24,21 @@ const RULES: Array<{ pattern: RegExp; schema: ZodType | "media" | "docs" }> = [
   { pattern: /^[^/]+\/cells\.geojson$/, schema: CellsGeoJSONSchema },
   { pattern: /^[^/]+\/top\.json$/, schema: TopZonesSchema },
   { pattern: /^[^/]+\/streetlights\.geojson$/, schema: StreetlightsGeoJSONSchema },
+  { pattern: /^[^/]+\/coverage\.geojson$/, schema: CoverageGeoJSONSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/fixtures\.json$/, schema: FixturesSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/savings\.json$/, schema: SavingsSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/diagnosis\.json$/, schema: DiagnosisSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/(sv_\d+|before|after)\.jpg$/, schema: "media" },
   { pattern: /^[^/]+\/zones\/[^/]+\/timelapse\.mp4$/, schema: "media" },
+  { pattern: /^stars\/catalog\.json$/, schema: "media" },
+  // Street-sky renders: the stitched panorama, its geometry manifest, the
+  // relit night frame, and the two skies composited from it.
+  { pattern: /^[^/]+\/zones\/[^/]+\/(pano|night|starry_now|starry_restored)\.jpg$/, schema: "media" },
+  { pattern: /^[^/]+\/zones\/[^/]+\/(pano|starfield)\.json$/, schema: "media" },
+  // On-demand renders for arbitrary map points. This is a runtime CACHE, not
+  // shipped data: it is gitignored and rebuilt on demand, so it is skipped
+  // rather than schema-checked.
+  { pattern: /^[^/]+\/live\//, schema: "media" },
   { pattern: /^(README|PLACEHOLDER)\.md$/, schema: "docs" },
 ];
 

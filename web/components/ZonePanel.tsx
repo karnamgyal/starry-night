@@ -4,7 +4,7 @@
 // analysis still comes from loadZone(); Duriscoe metrics are computed live
 // from the cell center via viirs_duriscoe.server.
 import { useEffect, useState } from "react";
-import BeforeAfter from "@/components/BeforeAfter";
+import StreetSky from "@/components/StreetSky";
 import FixtureBreakdown from "@/components/FixtureBreakdown";
 import SavingsCard from "@/components/SavingsCard";
 import Timelapse from "@/components/Timelapse";
@@ -171,6 +171,12 @@ export default function ZonePanel({
 
       <SkyglowBlock state={skyglow} year={year} />
 
+      {/* Available for ANY clicked point, not just the pre-rendered zones:
+          the panorama and the star field are generated on demand. */}
+      <div className="mt-6">
+        <StreetSky lat={lat} lng={lng} cityId={cityId} label={summary.name} />
+      </div>
+
       {state.status === "loading" && (
         <p className="mt-6 text-sm text-muted-foreground">Loading zone…</p>
       )}
@@ -332,9 +338,6 @@ function ZoneContent({
 
   return (
     <div className="mt-6 space-y-6">
-      {media.before && media.after && (
-        <BeforeAfter beforeUrl={media.before} afterUrl={media.after} />
-      )}
 
       {media.streetview.length > 0 && (
         <div className="space-y-2">

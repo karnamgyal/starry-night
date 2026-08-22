@@ -30,6 +30,14 @@ import {
   CELL_FILL_OPACITY,
   CELL_SELECTED_LINE_WIDTH,
   CELL_SLOT,
+  COVERAGE_BOUNDS_PAD_DEG,
+  STAR_DEFAULT_LIMIT_MAG,
+  STAR_MIN_PITCH,
+  COVERAGE_MASK_COLOR,
+  COVERAGE_MASK_OPACITY,
+  COVERAGE_OUTLINE_COLOR,
+  COVERAGE_OUTLINE_OPACITY,
+  COVERAGE_OUTLINE_WIDTH,
   CELL_STREET_OPACITY,
   CITY_CELLS_FADE_ZOOM,
   CITY_PITCH,
@@ -51,6 +59,7 @@ import {
   STREETLIGHT_HALO_OPACITY,
   STREETLIGHT_HALO_RADIUS_PX,
   STREETLIGHT_INTENSITY_FLOOR,
+  STREETLIGHT_HANDOFF_ZOOM,
   STREETLIGHT_MODEL_MIN_ZOOM,
   STREETLIGHT_SIZE_ZOOM,
   MAPBOX_BASEMAP_CONFIG,
@@ -85,9 +94,12 @@ import type {
   CellProperties,
   CellsGeoJSON,
   City,
+  CoverageGeoJSON,
   StreetlightsGeoJSON,
 } from "@/lib/schemas";
 import { buildNightLut } from "@/lib/nightLut";
+import { createStarfieldLayer, type StarfieldLayer } from "@/lib/starfield/layer";
+import { loadStarCatalog } from "@/lib/data";
 import {
   createStreetlightModelLayer,
   type StreetlightModelLayer,
@@ -105,6 +117,7 @@ interface WorldMapProps {
   globalCells: CellsGeoJSON | null;
   cells: CellsGeoJSON | null; // current city's cells (may still be loading)
   streetlights: StreetlightsGeoJSON | null; // OSM lamps, null until loaded
+  coverage: CoverageGeoJSON | null; // outline of the analysed grid, null until loaded
   layer: MapLayer;
   year: number | null;
   selectedId: string | null;
@@ -120,6 +133,10 @@ const GLOBAL_LAYER = "global-cells-fill";
 const LIGHTS_SOURCE = "streetlights";
 const LIGHTS_GLOW_LAYER = "streetlights-glow";
 const LIGHTS_CORE_LAYER = "streetlights-core";
+const STARFIELD_LAYER = "starfield";
+const COVERAGE_SOURCE = "coverage";
+const COVERAGE_MASK_LAYER = "coverage-mask";
+const COVERAGE_OUTLINE_LAYER = "coverage-outline";
 const CELLS_SOURCE = "cells";
 const FILL_LAYER = "cells-fill";
 const OUTLINE_LAYER = "cells-selected-outline";
@@ -164,12 +181,24 @@ function zoomScale(range: [number, number], px: [number, number]): Expression {
  * The ["zoom"] interpolation must be outermost, so the per-lamp term rides in
  * the stop value.
  */
-function lampFadeOpacity(max: number): Expression {
+function lampFadeOpacity(max: number, handOff = false): Expression {
   const scale = ["+", STREETLIGHT_INTENSITY_FLOOR,
     ["*", 1 - STREETLIGHT_INTENSITY_FLOOR, ["coalesce", ["get", "i"], 1]]];
+  const full = ["*", max, scale];
+  // One top-level zoom interpolation with the data-driven term in the stop
+  // VALUES. A ["zoom"] expression is only legal as the outermost expression —
+  // nesting it inside a multiply throws at addLayer.
+  if (!handOff) {
+    return ["interpolate", ["linear"], ["zoom"],
+      STREETLIGHT_FADE_ZOOM[0], 0,
+      STREETLIGHT_FADE_ZOOM[1], full,
+    ] as unknown as Expression;
+  }
   return ["interpolate", ["linear"], ["zoom"],
     STREETLIGHT_FADE_ZOOM[0], 0,
-    STREETLIGHT_FADE_ZOOM[1], ["*", max, scale],
+    STREETLIGHT_FADE_ZOOM[1], full,
+    STREETLIGHT_HANDOFF_ZOOM[0], full,
+    STREETLIGHT_HANDOFF_ZOOM[1], 0,
   ] as unknown as Expression;
 }
 
@@ -191,7 +220,7 @@ function fillColorExpression(layer: MapLayer, year: number | null): Expression {
 
 const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
   {
-    city, globalCells, cells, streetlights, layer, year, selectedId, showCells,
+    city, globalCells, cells, streetlights, coverage, layer, year, selectedId, showCells,
     interactive, onSelectCell,
   },
   ref,
@@ -205,6 +234,12 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
   const onSelectCellRef = useRef(onSelectCell);
   onSelectCellRef.current = onSelectCell;
   const [mapReady, setMapReady] = useState(false);
+  const starfieldRef = useRef<StarfieldLayer | null>(null);
+  // State, not just the ref: the layer is created inside an async catalog fetch
+  // that resolves AFTER mapReady flips, and assigning a ref does not re-render.
+  // Without this flag the effects below run once against a null ref and never
+  // run again, so the sky stays empty with no error anywhere.
+  const [starfieldReady, setStarfieldReady] = useState(false);
   const [hovered, setHovered] = useState<{ cell: CellProperties; x: number; y: number } | null>(null);
 
   // Glow tracks the same VNL (and scrubber year) as the cell fill.
@@ -341,6 +376,36 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         filter: ["==", ["get", "id"], ""],
       });
 
+      // Coverage mask. Sits ABOVE the cell grid but below the lamps, so the
+      // dimmed area covers the basemap and any stray cells outside the traced
+      // outline, while the lights still read on top.
+      map.addSource(COVERAGE_SOURCE, { type: "geojson", data: EMPTY_FC });
+      map.addLayer({
+        id: COVERAGE_MASK_LAYER,
+        type: "fill",
+        source: COVERAGE_SOURCE,
+        slot: CELL_SLOT,
+        filter: ["==", ["get", "role"], "mask"],
+        paint: {
+          "fill-color": COVERAGE_MASK_COLOR,
+          "fill-color-use-theme": "none",
+          "fill-opacity": COVERAGE_MASK_OPACITY,
+        },
+      });
+      map.addLayer({
+        id: COVERAGE_OUTLINE_LAYER,
+        type: "line",
+        source: COVERAGE_SOURCE,
+        slot: CELL_SLOT,
+        filter: ["==", ["get", "role"], "outline"],
+        paint: {
+          "line-color": COVERAGE_OUTLINE_COLOR,
+          "line-color-use-theme": "none",
+          "line-width": COVERAGE_OUTLINE_WIDTH,
+          "line-opacity": COVERAGE_OUTLINE_OPACITY,
+        },
+      });
+
       // Street lamps last so they sit above the cell grid: the grid is the
       // measurement, the lamps are what produced it.
       map.addSource(LIGHTS_SOURCE, { type: "geojson", data: EMPTY_FC });
@@ -351,12 +416,15 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
       for (const lamp of [
         { id: LIGHTS_GLOW_LAYER, radius: STREETLIGHT_HALO_RADIUS_PX,
           color: STREETLIGHT_HALO_COLOR, blur: STREETLIGHT_HALO_BLUR,
-          opacity: STREETLIGHT_HALO_OPACITY, maxzoom: null },
+          // Hands off to the 3D lamp posts like the core does. Left running,
+          // this 2D halo draws through buildings at street zoom.
+          opacity: STREETLIGHT_HALO_OPACITY,
+          maxzoom: STREETLIGHT_MODEL_MIN_ZOOM, handOff: true },
         // Core dots hand off to the 3D lamp posts at street zoom.
         { id: LIGHTS_CORE_LAYER, radius: STREETLIGHT_CORE_RADIUS_PX,
           color: STREETLIGHT_CORE_COLOR, blur: 0,
           opacity: STREETLIGHT_CORE_OPACITY,
-          maxzoom: STREETLIGHT_MODEL_MIN_ZOOM },
+          maxzoom: STREETLIGHT_MODEL_MIN_ZOOM, handOff: true },
       ]) {
         map.addLayer({
           id: lamp.id,
@@ -369,7 +437,7 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
             "circle-color": lamp.color,
             "circle-radius": zoomScale(STREETLIGHT_SIZE_ZOOM, lamp.radius),
             "circle-blur": lamp.blur,
-            "circle-opacity": lampFadeOpacity(lamp.opacity),
+            "circle-opacity": lampFadeOpacity(lamp.opacity, lamp.handOff),
             "circle-emissive-strength": OVERLAY_EMISSIVE_STRENGTH,
             // Glow lies on the ground rather than billboarding, so it stays
             // anchored to the street when the camera tilts.
@@ -388,6 +456,24 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
       const modelLayer = createStreetlightModelLayer("streetlights-3d");
       modelLayerRef.current = modelLayer;
       map.addLayer(modelLayer);
+
+      // The real sky. Added last so it composites over the city, but it depth
+      // TESTS against it, so buildings still occlude stars near the horizon.
+      loadStarCatalog()
+        .then((catalog) => {
+          if (!mapRef.current) return;
+          const layer = createStarfieldLayer(catalog, {
+            id: STARFIELD_LAYER,
+            limitingMag: 4,
+          });
+          starfieldRef.current = layer;
+          map.addLayer(layer);
+          setStarfieldReady(true);
+          if (process.env.NODE_ENV === "development") {
+            (window as unknown as { __starfield?: StarfieldLayer }).__starfield = layer;
+          }
+        })
+        .catch((err) => console.warn("[starfield] catalog unavailable", err));
 
       setMapReady(true);
       startSpin();
@@ -469,6 +555,46 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
     if (!map || !mapReady || !globalCells) return;
     (map.getSource(GLOBAL_SOURCE) as GeoJSONSource).setData(globalCells as GeoJSON.FeatureCollection);
   }, [mapReady, globalCells]);
+
+  // Point the sky at this city, now. One rotation matrix for the whole
+  // catalog, so this is cheap enough to redo as the night advances.
+  useEffect(() => {
+    const layer = starfieldRef.current;
+    if (!mapReady || !starfieldReady || !layer || !city) return;
+    const [lng, lat] = city.center;
+    layer.setSite(lat, lng, new Date());
+  }, [mapReady, starfieldReady, city]);
+
+  // How many of those stars you can actually see is NOT a style choice — it is
+  // `nelm_crumey`, the naked-eye limiting magnitude computed for this cell from
+  // its measured VNL radiance. Selecting a zone shows that zone's real sky.
+  useEffect(() => {
+    const layer = starfieldRef.current;
+    if (!mapReady || !starfieldReady || !layer) return;
+    const selected = selectedId && cells
+      ? cells.features.find((f) => f.properties.id === selectedId)
+      : null;
+    const nelm = selected?.properties?.nelm_crumey;
+    layer.setLimitingMag(typeof nelm === "number" ? nelm : STAR_DEFAULT_LIMIT_MAG);
+  }, [mapReady, starfieldReady, selectedId, cells]);
+
+  // Coverage: feed the mask, and clamp the camera to the analysed area so the
+  // user cannot pan off into places we have no measurement for.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    (map.getSource(COVERAGE_SOURCE) as GeoJSONSource).setData(
+      (coverage as unknown as GeoJSON.FeatureCollection | null) ?? EMPTY_FC);
+    if (!coverage) {
+      // The runtime clears the clamp on null, but the published typings only
+      // admit LngLatBoundsLike, so the cast is the honest way to say "clear".
+      (map.setMaxBounds as (b: unknown) => void)(null);
+      return;
+    }
+    const [w, s, e, n] = coverage.coverage.bbox;
+    const pad = COVERAGE_BOUNDS_PAD_DEG;
+    map.setMaxBounds([[w - pad, s - pad], [e + pad, n + pad]]);
+  }, [mapReady, coverage]);
 
   useEffect(() => {
     const map = mapRef.current;

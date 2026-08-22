@@ -24,11 +24,20 @@ RULES: list[tuple[str, TypeAdapter | None]] = [
     (r"^[^/]+/cells\.geojson$", TypeAdapter(schemas.CellsGeoJSON)),
     (r"^[^/]+/top\.json$", TypeAdapter(list[schemas.ZoneSummary])),
     (r"^[^/]+/streetlights\.geojson$", TypeAdapter(schemas.StreetlightsGeoJSON)),
+    (r"^[^/]+/coverage\.geojson$", TypeAdapter(schemas.CoverageGeoJSON)),
+    (r"^stars/catalog\.json$", None),  # HYG catalog, shipped as-built
     (r"^[^/]+/zones/[^/]+/fixtures\.json$", TypeAdapter(schemas.Fixtures)),
     (r"^[^/]+/zones/[^/]+/savings\.json$", TypeAdapter(schemas.Savings)),
     (r"^[^/]+/zones/[^/]+/diagnosis\.json$", TypeAdapter(schemas.Diagnosis)),
     (r"^[^/]+/zones/[^/]+/(sv_\d+|before|after)\.jpg$", None),
     (r"^[^/]+/zones/[^/]+/timelapse\.mp4$", None),
+    # Street-sky renders: stitched panorama, its geometry manifest, the relit
+    # night frame, and the two skies composited from it.
+    (r"^[^/]+/zones/[^/]+/(pano|night|starry_now|starry_restored)\.jpg$", None),
+    (r"^[^/]+/zones/[^/]+/(pano|starfield)\.json$", None),
+    # On-demand renders for arbitrary map points: a runtime CACHE, gitignored
+    # and rebuilt on demand, so skipped rather than schema-checked.
+    (r"^[^/]+/live/", None),
     (r"^(README|PLACEHOLDER)\.md$", None),
 ]
 

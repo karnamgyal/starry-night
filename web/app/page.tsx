@@ -20,6 +20,7 @@ import {
   loadCells,
   loadCities,
   loadGlobalCells,
+  loadCoverage,
   loadStreetlights,
   loadTopZones,
 } from "@/lib/data";
@@ -27,6 +28,7 @@ import type {
   CellProperties,
   CellsGeoJSON,
   City,
+  CoverageGeoJSON,
   StreetlightsGeoJSON,
   ZoneSummary,
 } from "@/lib/schemas";
@@ -45,6 +47,7 @@ export default function Home() {
   const [topZones, setTopZones] = useState<ZoneSummary[]>([]);
   const [streetlights, setStreetlights] = useState<StreetlightsGeoJSON | null>(null);
   const [showCells, setShowCells] = useState(true);
+  const [coverage, setCoverage] = useState<CoverageGeoJSON | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [layer, setLayer] = useState<MapLayer>("vnl");
@@ -73,6 +76,10 @@ export default function Home() {
     // Lamps are optional per city: a city without the 15_streetlights.py step
     // still works, it just has no light sources (SPEC §5 rule 6).
     loadStreetlights(cityId).then(setStreetlights).catch(() => setStreetlights(null));
+    // Optional per city: without it the mask is simply absent and the map is
+    // unclamped, which is the old behaviour (SPEC §5 rule 6).
+    setCoverage(null);
+    loadCoverage(cityId).then(setCoverage).catch(() => setCoverage(null));
     Promise.all([loadCells(cityId), loadTopZones(cityId)])
       .then(([loadedCells, loadedTop]) => {
         setCells(loadedCells);
@@ -108,6 +115,7 @@ export default function Home() {
         globalCells={globalCells}
         cells={cells}
         streetlights={streetlights}
+        coverage={coverage}
         showCells={showCells}
         layer={layer}
         year={year}
