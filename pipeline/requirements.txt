@@ -3,6 +3,7 @@ numpy>=1.26
 geopandas>=0.14
 shapely>=2.0
 scikit-learn>=1.4
+xgboost>=2.0
 pyyaml>=6.0
 requests>=2.31
 pydantic>=2.7

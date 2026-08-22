@@ -115,7 +115,7 @@ def nearest_named_location(lat: float, lon: float) -> str | None:
                 "zoom": 12,
                 "addressdetails": 1,
             },
-            headers={"User-Agent": "starry-night-viirs-duriscoe/hackathon"},
+            headers={"User-Agent": "starry-night-viirs-duriscoe/1.0"},
             timeout=20,
         )
         response.raise_for_status()

@@ -63,6 +63,7 @@ export const CellPropertiesSchema = z.object({
   growth_pct_yr: z.number().optional(),
   years: yearRecord(OBSERVED_YEAR_START, OBSERVED_YEAR_END).optional(),
   proj: yearRecord(PROJECTED_YEAR_START, PROJECTED_YEAR_END).optional(),
+  proj_source: z.string().optional(),
 });
 export type CellProperties = z.infer<typeof CellPropertiesSchema>;
 

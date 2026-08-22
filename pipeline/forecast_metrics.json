@@ -1,0 +1,29 @@
+{
+  "toronto": {
+    "method": "XGBoost residual regressor on EOG VNL cell radiance",
+    "obs_years": "2013-2024",
+    "dropped_year": 2012,
+    "proj_years": "2025-2030",
+    "resid_decay": 0.55,
+    "backtest": {
+      "train_targets_through": 2021,
+      "holdout_years": [
+        2022,
+        2023,
+        2024
+      ],
+      "xgboost": {
+        "mae": 4.6353,
+        "r2": 0.9426
+      },
+      "ols_baseline": {
+        "mae": 6.2367,
+        "r2": 0.903
+      },
+      "mae_improvement_pct": 25.68
+    },
+    "n_cells": 10388,
+    "n_train_rows": 62328,
+    "proj_source": "xgb_resid_eog_vnl"
+  }
+}

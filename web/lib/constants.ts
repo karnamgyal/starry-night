@@ -2,7 +2,7 @@
 // Components and schemas import from here — no literals anywhere else (SPEC §5).
 
 // ── Years (SPEC §7, 20_trend.py) ────────────────────────────────────────────
-export const OBSERVED_YEAR_START = 2012;
+export const OBSERVED_YEAR_START = 2013; // drop partial EOG 2012 (Apr–Dec)
 export const OBSERVED_YEAR_END = 2024;
 export const PROJECTED_YEAR_START = 2025;
 export const PROJECTED_YEAR_END = 2030;

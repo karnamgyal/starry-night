@@ -18,9 +18,8 @@ noise floor and 0.1 nW cm^-2 sr^-1 instrument noise).
 
 That is **not** VNP46A2 ``DNB_BRDF-Corrected_NTL``. Black Marble is a
 daily, lunar-BRDF- and atmosphere-corrected *surface* NTL product in the
-same units. See ``prepare_radiance`` for the preprocessing that makes
-VNP46A2 usable as a Duriscoe input without pretending the products are
-identical.
+same units. See ``prepare_radiance`` for the preprocessing that maps
+VNP46A2 onto the quantity Duriscoe sums (products differ; units match).
 
 Equations (paper numbering)
 ---------------------------

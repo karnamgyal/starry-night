@@ -41,6 +41,7 @@ import {
   TOOLTIP_OFFSET_PX,
   ZONE_ZOOM,
 } from "@/lib/constants";
+import { radianceForYear } from "@/lib/radiance";
 import type { CellProperties, CellsGeoJSON, City } from "@/lib/schemas";
 
 export type MapLayer = "severity" | "growth";
@@ -296,19 +297,22 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
-      {hovered && (
-        <div
-          className="glass pointer-events-none absolute z-10 rounded-lg px-3 py-2 text-popover-foreground"
-          style={{ left: hovered.x + TOOLTIP_OFFSET_PX, top: hovered.y + TOOLTIP_OFFSET_PX }}
-        >
-          <div className="num text-xs text-muted-foreground">
-            tier {hovered.cell.tier}
+      {hovered && (() => {
+        const tip = radianceForYear(hovered.cell, year);
+        return (
+          <div
+            className="glass pointer-events-none absolute z-10 rounded-lg px-3 py-2 text-popover-foreground"
+            style={{ left: hovered.x + TOOLTIP_OFFSET_PX, top: hovered.y + TOOLTIP_OFFSET_PX }}
+          >
+            <div className="num text-xs text-muted-foreground">
+              tier {hovered.cell.tier}
+            </div>
+            <div className="num text-sm">
+              {tip.value.toFixed(1)} nW · {tip.label}
+            </div>
           </div>
-          <div className="num text-sm">
-            {hovered.cell.severity.toFixed(1)} nW radiance
-          </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 });

@@ -2,8 +2,8 @@
 
 Mirrors web/lib/schemas.ts — keep the two in sync by hand. Every pipeline step
 must validate its JSON through these models before writing into
-web/public/data/. The site re-validates through zod, so a mismatch fails at
-build time, not in the demo (SPEC section 5).
+web/public/data/. The site re-validates through zod so contract mismatches
+fail at build time (SPEC section 5).
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-OBSERVED_YEAR_START = 2012
+OBSERVED_YEAR_START = 2013  # drop partial EOG 2012 (Apr–Dec only)
 OBSERVED_YEAR_END = 2024
 PROJECTED_YEAR_START = 2025
 PROJECTED_YEAR_END = 2030

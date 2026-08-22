@@ -1,7 +1,7 @@
 "use client";
 
-// SPEC §10.3: plays 2012→2024 observed then 2025→2030 predicted by swapping
-// the map's per-year fill expression — real data, no AI.
+// SPEC §10.3: scrubber swaps the map fill between years{} (2013–2024) and
+// proj{} (2025–2030).
 import { useEffect } from "react";
 import { Slider } from "@/components/ui/slider";
 import {

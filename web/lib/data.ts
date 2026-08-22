@@ -4,12 +4,14 @@
 import {
   CITIES_PATH,
   GLOBAL_ID,
+  OBSERVED_YEAR_END,
   SKYGLOW_RADIUS_KM,
   SKYGLOW_URL,
   cityCellsPath,
   cityTopPath,
   zoneDir,
 } from "./constants";
+
 import {
   CellsGeoJSONSchema,
   CitiesSchema,
@@ -113,17 +115,19 @@ export async function loadZone(
   });
 }
 
-/** Live Duriscoe product for one lat/lon via viirs_duriscoe.server (EOG VNL). */
+/** Live Duriscoe for one lat/lon; ``year`` selects EOG VNL years/proj grid. */
 export async function fetchSkyglow(
   lat: number,
   lon: number,
   radiusKm = SKYGLOW_RADIUS_KM,
+  year: number | null = OBSERVED_YEAR_END,
 ): Promise<Skyglow> {
   const url = new URL("/skyglow", SKYGLOW_URL);
   url.searchParams.set("lat", String(lat));
   url.searchParams.set("lon", String(lon));
   url.searchParams.set("radius_km", String(radiusKm));
   url.searchParams.set("source", "eog_vnl");
+  url.searchParams.set("year", String(year ?? OBSERVED_YEAR_END));
   const res = await fetch(url.toString());
   if (!res.ok) {
     const detail = await res.text().catch(() => res.statusText);

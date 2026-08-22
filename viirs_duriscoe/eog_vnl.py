@@ -35,9 +35,13 @@ def default_cells_path(city: str = "toronto") -> Path:
 
 
 def _cell_radiance(props: dict, year: str) -> float | None:
+    """Observed ``years[y]``, else forecast ``proj[y]``, else map default."""
     years = props.get("years") or {}
     if year in years and years[year] is not None:
         return float(years[year])
+    proj = props.get("proj") or {}
+    if year in proj and proj[year] is not None:
+        return float(proj[year])
     for key in ("radiance", "severity"):
         if props.get(key) is not None:
             return float(props[key])
@@ -103,6 +107,16 @@ def load_eog_vnl_grid(
     grid_lon = np.asarray(lons, dtype=np.float64)
     quality = np.zeros(radiance.shape, dtype=np.uint16)
 
+    year_key = str(year)
+    props0 = (features[0].get("properties") or {}) if features else {}
+    observed = year_key in (props0.get("years") or {})
+    product = (
+        f"EOG VNL annual {year}"
+        if observed
+        else f"EOG VNL forecast {year}"
+    )
+    sds = f"years.{year_key}" if observed else f"proj.{year_key}"
+
     return ViirsRadianceGrid(
         radiance=radiance,
         grid_lat=grid_lat,
@@ -110,27 +124,27 @@ def load_eog_vnl_grid(
         quality=quality,
         observer_lat=float(np.median(grid_lat)),
         observer_lon=float(np.median(grid_lon)),
-        date=dt.date(year, 1, 1),
+        date=dt.date(min(max(year, 2013), 2030), 1, 1),
         tiles=(f"{city}-cells-vnl-{year}",),
         files=(str(path),),
-        product=f"EOG VNL annual {year}",
+        product=product,
         units="nW cm^-2 sr^-1",
-        sds="years." + year_key,
+        sds=sds,
         notes=(
-            f"EOG annual VNL {year} from {path.name} (eogdata.mines.edu annual composites).",
-            "Same radiance stack as the static map color.",
+            f"{product} from {path.name}.",
+            "Same radiance stack as the year scrubber / map color.",
             f"contribution_scale={area_scale:.3f} for ≈{dlon:.5f}°×{dlat:.5f}° cells vs 15″ DNB.",
         ),
         contribution_scale=float(area_scale),
     )
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=24)
 def cached_eog_vnl_grid(
     cells_path: str | None = None,
     year: int = DEFAULT_YEAR,
     city: str = "toronto",
 ) -> ViirsRadianceGrid:
-    """Process-wide cache for the live /skyglow API."""
+    """Process-wide cache for the live /skyglow API (keyed by year)."""
     path = cells_path or str(default_cells_path(city))
     return load_eog_vnl_grid(path, year=year, city=city)

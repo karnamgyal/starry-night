@@ -248,6 +248,7 @@ export default function Home() {
           cityId={cityId}
           cell={selectedCell}
           topZones={topZones}
+          year={year}
           onClose={() => setSelectedCell(null)}
         />
       )}

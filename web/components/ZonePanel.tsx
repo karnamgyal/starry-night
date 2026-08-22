@@ -10,14 +10,16 @@ import SavingsCard from "@/components/SavingsCard";
 import StarsCounter from "@/components/StarsCounter";
 import Timelapse from "@/components/Timelapse";
 import { Badge } from "@/components/ui/badge";
-import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS, PANEL_WIDTH_PX } from "@/lib/constants";
+import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS, OBSERVED_YEAR_END, PANEL_WIDTH_PX } from "@/lib/constants";
 import { fetchSkyglow, loadZone } from "@/lib/data";
+import { radianceForYear } from "@/lib/radiance";
 import type { CellProperties, Skyglow, Zone, ZoneSummary } from "@/lib/schemas";
 
 interface ZonePanelProps {
   cityId: string;
   cell: CellProperties;
   topZones: ZoneSummary[];
+  year: number | null;
   onClose: () => void;
 }
 
@@ -43,12 +45,14 @@ export default function ZonePanel({
   cityId,
   cell,
   topZones,
+  year,
   onClose,
 }: ZonePanelProps) {
   const [state, setState] = useState<PanelState>({ status: "loading" });
   const [skyglow, setSkyglow] = useState<SkyglowState>({ status: "loading" });
 
   const [lng, lat] = cell.center;
+  const vnl = radianceForYear(cell, year);
 
   const summary: ZoneSummary =
     topZones.find((z) => z.id === cell.id) ?? {
@@ -87,7 +91,7 @@ export default function ZonePanel({
   useEffect(() => {
     let cancelled = false;
     setSkyglow({ status: "loading" });
-    fetchSkyglow(lat, lng)
+    fetchSkyglow(lat, lng, undefined, year)
       .then((result) => {
         if (cancelled) return;
         setSkyglow({ status: "loaded", skyglow: result });
@@ -105,7 +109,7 @@ export default function ZonePanel({
     return () => {
       cancelled = true;
     };
-  }, [lat, lng]);
+  }, [lat, lng, year]);
 
   return (
     <aside
@@ -124,7 +128,7 @@ export default function ZonePanel({
             </span>
           </div>
           <div className="num mt-1 text-xs text-muted-foreground">
-            VNL {fmt(cell.severity)} nW
+            {vnl.label} {fmt(vnl.value)} nW
             {cell.growth_pct_yr !== undefined &&
               ` · ${cell.growth_pct_yr > 0 ? "▲" : "▼"} ${Math.abs(cell.growth_pct_yr)}%/yr`}
           </div>
@@ -139,7 +143,7 @@ export default function ZonePanel({
         </button>
       </div>
 
-      <SkyglowBlock state={skyglow} />
+      <SkyglowBlock state={skyglow} year={year} />
 
       {state.status === "loading" && (
         <p className="mt-6 text-sm text-muted-foreground">Loading zone…</p>
@@ -162,18 +166,28 @@ export default function ZonePanel({
   );
 }
 
-function SkyglowBlock({ state }: { state: SkyglowState }) {
+function SkyglowBlock({
+  state,
+  year,
+}: {
+  state: SkyglowState;
+  year: number | null;
+}) {
+  const yearLabel = year ?? OBSERVED_YEAR_END;
   return (
     <section className="space-y-3 rounded-lg border border-border/60 bg-secondary/30 p-4">
       <div>
         <h3 className="text-sm font-medium">Duriscoe sky glow</h3>
         <p className="text-xs text-muted-foreground">
-          EOG VNL annual → Duriscoe 2018 (3 km neighborhood)
+          {yearLabel <= OBSERVED_YEAR_END ? "Observed" : "Forecast"} {yearLabel}{" "}
+          VNL → Duriscoe (3 km)
         </p>
       </div>
 
       {state.status === "loading" && (
-        <p className="text-sm text-muted-foreground">Computing from EOG VNL…</p>
+        <p className="text-sm text-muted-foreground">
+          Recomputing Duriscoe for {yearLabel}…
+        </p>
       )}
 
       {state.status === "error" && (

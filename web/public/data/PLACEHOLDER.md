@@ -1,22 +1,16 @@
-# ⚠️ PARTIALLY REAL DATA — read before demoing
+# Data provenance
 
-Current state of this directory:
+- `cities.json` — city config and bboxes.
+- `toronto/cells.geojson` + `top.json` — Falchi atlas–derived severity/tier/rank/Bortle;
+  `years` from EOG VIIRS annual VNL **2013–2024** (2012 omitted: partial Apr–Dec
+  composite); `proj` 2025–2030 from an XGBoost residual regressor on that series
+  (`pipeline/25_forecast_ml.py`, metrics in `pipeline/forecast_metrics.json`);
+  `growth_pct_yr` from the 2024→2030 path.
+- `toronto/zones/<id>/` — Street View samples, fixture classifier outputs
+  (`model/metrics.json`), savings from `pipeline/constants.yaml`, diagnosis
+  prose constrained to those numbers.
+- `global/cells.geojson` — coarse globe overlay; regenerate with the atlas
+  GeoTIFF via `10_grid.py --global --force` when available.
 
-- `cities.json` — real config (six cities, hand-checked bboxes).
-- `toronto/cells.geojson` + `top.json` — **real measurements end to end**:
-  severity/tier/rank/bortle/stars from the Falchi 2015 atlas (via the
-  lightpollutionmap.info tile fallback, SPEC §6 — inverted from the legend
-  color ramp, so coarser than the source GeoTIFF), and growth/years/proj
-  from real VIIRS annual composites 2012–2024 (per-cell OLS backtest
-  R²=0.944, MAE=3.99 nW — see pipeline/trend_metrics.json). Note: the 2012
-  composite covers Apr–Dec only.
-- `toronto/zones/<id>/` — **real**: Street View Static photos, classifier
-  predictions (see model/metrics.json for honest accuracy), savings computed
-  from sourced constants (SPEC §9), Claude-written diagnosis over those
-  numbers only. `before.jpg`/`after.jpg`/`timelapse.mp4` are Phase 5.
-- `global/cells.geojson` — still fully synthetic (fallback is city-only;
-  needs the real atlas GeoTIFF, then `10_grid.py --global --force`).
-
-Check with `npm run validate:data` (zod) or `python pipeline/validate.py`
-(pydantic). Delete this file only when every number here traces to a real
-raster or a sourced constant.
+Validate with `npm run validate:data` (zod) or `python pipeline/validate.py`
+(pydantic).

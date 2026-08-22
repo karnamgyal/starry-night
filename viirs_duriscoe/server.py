@@ -37,9 +37,12 @@ def skyglow(
     lon: float = Query(..., ge=-180, le=180),
     radius_km: float = Query(DEFAULT_RADIUS_KM, gt=0, le=400),
     source: str = Query("eog_vnl", pattern="^(eog_vnl|vnp46a2)$"),
+    year: int = Query(2024, ge=2013, le=2030),
 ) -> dict:
     try:
-        result, grid = skyglow_at(lat, lon, date=None, radius_km=radius_km, source=source)
+        result, grid = skyglow_at(
+            lat, lon, date=None, radius_km=radius_km, source=source, eog_year=year
+        )
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     place = nearest_named_location(lat, lon)

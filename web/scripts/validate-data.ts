@@ -1,9 +1,8 @@
 // Validate every file under web/public/data against the shared schemas.
 // Run with: npm run validate:data
-// Exits 1 if any JSON fails its schema or any file is in an unexpected place,
-// so pipeline output problems surface here instead of in the demo.
+// Exits 1 if any JSON fails its schema or any file is in an unexpected place.
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import type { ZodType } from "zod";
 import {
   CellsGeoJSONSchema,
@@ -41,7 +40,7 @@ let ok = 0;
 const failures: string[] = [];
 
 for (const path of walk(DATA_DIR)) {
-  const rel = relative(DATA_DIR, path);
+  const rel = relative(DATA_DIR, path).split(sep).join("/");
   const rule = RULES.find((r) => r.pattern.test(rel));
 
   if (!rule) {
