@@ -50,6 +50,7 @@ import {
   STREETLIGHT_HALO_COLOR,
   STREETLIGHT_HALO_OPACITY,
   STREETLIGHT_HALO_RADIUS_PX,
+  STREETLIGHT_INTENSITY_FLOOR,
   STREETLIGHT_MODEL_MIN_ZOOM,
   STREETLIGHT_SIZE_ZOOM,
   MAPBOX_BASEMAP_CONFIG,
@@ -156,9 +157,18 @@ function zoomScale(range: [number, number], px: [number, number]): Expression {
   ] as unknown as Expression;
 }
 
-/** Fade in over `range`, then hold at `to` — for layers that stay visible. */
-function zoomFadeIn(range: [number, number], to: number): Expression {
-  return ["interpolate", ["linear"], ["zoom"], range[0], 0, range[1], to,
+/**
+ * Lamp opacity: fades in over STREETLIGHT_FADE_ZOOM, scaled by the lamp's
+ * measured intensity `i` with a high floor so dim fixtures stay clearly lit.
+ * The ["zoom"] interpolation must be outermost, so the per-lamp term rides in
+ * the stop value.
+ */
+function lampFadeOpacity(max: number): Expression {
+  const scale = ["+", STREETLIGHT_INTENSITY_FLOOR,
+    ["*", 1 - STREETLIGHT_INTENSITY_FLOOR, ["coalesce", ["get", "i"], 1]]];
+  return ["interpolate", ["linear"], ["zoom"],
+    STREETLIGHT_FADE_ZOOM[0], 0,
+    STREETLIGHT_FADE_ZOOM[1], ["*", max, scale],
   ] as unknown as Expression;
 }
 
@@ -353,7 +363,7 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
             "circle-color": lamp.color,
             "circle-radius": zoomScale(STREETLIGHT_SIZE_ZOOM, lamp.radius),
             "circle-blur": lamp.blur,
-            "circle-opacity": zoomFadeIn(STREETLIGHT_FADE_ZOOM, lamp.opacity),
+            "circle-opacity": lampFadeOpacity(lamp.opacity),
             "circle-emissive-strength": OVERLAY_EMISSIVE_STRENGTH,
             // Glow lies on the ground rather than billboarding, so it stays
             // anchored to the street when the camera tilts.

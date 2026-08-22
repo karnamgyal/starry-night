@@ -266,6 +266,10 @@ export const STREETLIGHT_CORE_OPACITY = 1;
 export const STREETLIGHT_HALO_OPACITY = 0.7;
 export const STREETLIGHT_HALO_BLUR = 1; // full soft-edge blur
 export const OVERLAY_EMISSIVE_STRENGTH = 1;
+// Per-lamp measured intensity `i` scales the glow, floored high so even the
+// dimmest fixture reads as clearly lit amber (never the murky gray the old
+// 0.25 floor produced).
+export const STREETLIGHT_INTENSITY_FLOOR = 0.45;
 
 // ── 3D lamp posts (three.js custom layer, streetlightLayer.ts) ──────────────
 // Past this zoom each rendered lamp also gets an instanced 3D model: a pole
@@ -281,13 +285,22 @@ export const LAMP_HEIGHT_M = 8;
 export const LAMP_POLE_RADIUS_M = 0.14;
 export const LAMP_HEAD_RADIUS_M = 0.45;
 export const LAMP_CONE_RADIUS_M = 7; // light-pool radius on the ground
-export const LAMP_CONE_OPACITY = 0.22;
 export const LAMP_POLE_COLOR = "#3a3f45";
 export const LAMP_HEAD_COLOR = "#fff3c4"; // warm white, same family as LAMP_GLOW_COLOR
-export const LAMP_CONE_COLOR = LAMP_GLOW_COLOR;
-// 1 = uniform full-brightness models (team-preferred look); lower to let the
-// per-lamp measured intensity dim heads and cones again.
-export const LAMP_MODEL_INTENSITY_FLOOR = 1;
+// Measured intensity scales head + particle brightness, floored like the
+// circle glow so dim lamps stay visibly lit.
+export const LAMP_MODEL_INTENSITY_FLOOR = 0.45;
+
+// ── Lamp light particles (GPU points falling through the beam volume) ───────
+// Instead of a solid cone, each lamp emits drifting light motes that spawn at
+// the head and fall to the ground, spreading to LAMP_CONE_RADIUS_M — the
+// beam's shape drawn as light itself. Seeded deterministically per particle
+// (visual only, never data). Brightness follows the lamp's measured `i`.
+export const LAMP_PARTICLES_PER_LAMP = 18;
+export const LAMP_PARTICLE_SIZE_PX = 4;
+export const LAMP_PARTICLE_COLOR = LAMP_GLOW_COLOR;
+export const LAMP_PARTICLE_OPACITY = 0.9;
+export const LAMP_PARTICLE_FALL_SPEED = 0.12; // full head→ground cycles per second
 
 // ── Time-lapse playback (SPEC §10.3) ────────────────────────────────────────
 export const YEAR_FRAME_MS = 300;
