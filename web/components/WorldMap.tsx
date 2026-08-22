@@ -60,6 +60,7 @@ import {
   MAX_PITCH,
   MERCATOR_MAX_LAT,
   NIGHT_FADE_ZOOM,
+  NIGHT_TEXTURE_CONTRAST,
   NIGHT_TEXTURE_PATH,
   OBSERVED_YEAR_END,
   RADIANCE_RAMP,
@@ -294,6 +295,10 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         paint: {
           "raster-opacity": zoomFade(NIGHT_FADE_ZOOM, 1, 0),
           "raster-fade-duration": 0,
+          // Self-lit + contrast-punched: the basemap's dusk lighting otherwise
+          // crushes the texture's city glows to near-black.
+          "raster-emissive-strength": OVERLAY_EMISSIVE_STRENGTH,
+          "raster-contrast": NIGHT_TEXTURE_CONTRAST,
         },
       });
 
@@ -307,6 +312,7 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
           "fill-color": tierMatch(),
           "fill-color-use-theme": "none",
           "fill-opacity": zoomFade(GLOBAL_CELLS_FADE_ZOOM, GLOBAL_CELL_OPACITY, 0),
+          "fill-emissive-strength": OVERLAY_EMISSIVE_STRENGTH,
         },
       });
 

@@ -106,12 +106,19 @@ export const FIXTURE_COLORS: Record<FixtureLabel, string> = {
 // ── Continuous globe→street camera (one MapLibre map, globe projection) ─────
 // The night texture drapes the globe in space and fades into the light
 // basemap as the camera descends; global cells hand off to city cells.
-export const NIGHT_TEXTURE_PATH = "/textures/earth-night-mercator.jpg";
+// Gamma-lifted copy of the NASA night-lights mercator texture (city glows out
+// of the JPEG's dark end, space stays black) — the raw asset reads near-black
+// from orbit. Regenerate with the PIL one-liner in the repo README if the base
+// texture changes.
+export const NIGHT_TEXTURE_PATH = "/textures/earth-night-mercator-bright.jpg";
 export const MERCATOR_MAX_LAT = 85.05112878; // image-overlay corner latitude
 export const SPACE_ZOOM = 1.4; // starting altitude
 export const SPIN_DEG_PER_SEC = 3; // idle auto-rotation in space
 export const FLY_TO_CITY_MS = 4500; // cinematic descent
 export const NIGHT_FADE_ZOOM: [number, number] = [3, 5.5]; // night → basemap
+// Punch the NASA night-lights texture so city glows read from orbit — the
+// raw JPEG is calibrated dim, and the light-pollution story starts here.
+export const NIGHT_TEXTURE_CONTRAST = 0.15;
 export const GLOBAL_CELLS_FADE_ZOOM: [number, number] = [5, 6.5]; // hand-off out
 export const CITY_CELLS_FADE_ZOOM: [number, number] = [6.5, 8.5]; // hand-off in
 export const GLOBAL_CELL_OPACITY = 0.65;
