@@ -39,7 +39,7 @@ export const DEFAULT_CITY_ID = "toronto";
 export const GLOBAL_ID = "global";
 // Rank-1 cell whose folder is fully populated. Not special-cased anywhere:
 // every top-10 zone gets the same treatment (SPEC §5 rule 2).
-export const DEMO_ZONE_ID = "toronto-11007"; // Weston (rank 1 after VIIRS recolor)
+export const DEMO_ZONE_ID = "toronto-15123"; // Downtown Yonge — has before/after renders
 
 // ── Visual direction (SPEC §8) ──────────────────────────────────────────────
 // Mirrored as CSS variables in app/globals.css — change both together.
@@ -84,15 +84,17 @@ export const BORTLE_COLORS: Record<number, string> = {
 
 // EOG VNL annual radiance (nW cm^-2 sr^-1) for the static map.
 // Dark = less upward light, light = more. Stops fit Toronto VNL 2024
-// (median ~44, core peaks ~150–230).
+// (median ~44, core peaks ~150–230). High end punched hard so core cells
+// read clearly over the night basemap.
 export const RADIANCE_RAMP: Array<[number, string]> = [
   [15, "#050814"],
-  [30, "#121a3a"],
-  [45, "#2a3366"],
-  [65, "#5c4d9a"],
-  [90, "#e8c547"],
-  [140, "#f5e6a8"],
-  [220, "#fffdf5"],
+  [30, "#0e1630"],
+  [45, "#1e2860"],
+  [60, "#4a3d8c"],
+  [75, "#ffb000"],
+  [100, "#ffe14a"],
+  [140, "#fff7a8"],
+  [200, "#ffffff"],
 ];
 
 export const FIXTURE_COLORS: Record<FixtureLabel, string> = {
@@ -115,6 +117,11 @@ export const CITY_CELLS_FADE_ZOOM: [number, number] = [6.5, 8.5]; // hand-off in
 export const GLOBAL_CELL_OPACITY = 0.65;
 export const MAX_DEVICE_PIXEL_RATIO = 1.5; // keep recording smooth (SPEC §14)
 
+/** City grid cell size — must match pipeline/constants.yaml `grid.cell_size_m`. */
+export const CELL_SIZE_M = 250;
+/** Metres per degree of latitude (spherical earth), same as pipeline/common.py. */
+export const M_PER_DEG_LAT = 111_320;
+
 // ── Mapbox basemap: 3D night view + 3D buildings ────────────────────────────
 // Supersedes the SPEC §5 MapLibre + Carto choice. That pick existed to avoid an
 // API key; Mapbox Standard buys real 3D buildings and a physically-lit night
@@ -132,26 +139,18 @@ export const MAPBOX_STYLE_URL = "mapbox://styles/mapbox/standard";
 // Style config applied at construction rather than after style.load, so the
 // map never flashes daylight before switching to night.
 export const MAPBOX_BASEMAP_CONFIG = {
-  lightPreset: "night",
+  // Dusk keeps water blue and land readable; full night crushed both to black.
+  // Custom LUT below still grades windows warm and holds a night feel.
+  lightPreset: "dusk",
   // A custom colour grade rather than the built-in "monochrome". Monochrome
   // greys out Standard's lit-window textures along with everything else; our
-  // LUT keeps the city dark and neutral but sends the BRIGHT pixels — which are
-  // exactly the lit windows — to amber. See lib/nightLut.ts. `theme-data` is
-  // filled in at map init because building the LUT needs a canvas.
+  // LUT lifts land, keeps water blue, and sends bright pixels warm. See
+  // lib/nightLut.ts. `theme-data` is filled in at map init (needs a canvas).
   theme: "custom",
-  // Standard's own 3D objects, deliberately. A hand-rolled fill-extrusion layer
-  // was tried and was worse in four specific ways: lower-quality geometry, no
-  // landmark models (the CN Tower and Scotiabank Arena became generic boxes),
-  // fill-extrusion-pattern tiles onto ROOFS as well as walls, and emissive
-  // strength lifts the whole facade rather than only the windows. Standard's
-  // night preset already lights windows correctly and keeps landmarks intact.
+  // Standard's own 3D buildings (default windows + landmarks). Custom
+  // per-window shader layer was removed in favour of these.
   show3dObjects: true,
-  // Standard only textures its FACADE models — generic buildings render as
-  // flat unlit boxes with no windows at all. So we switch off its generic
-  // buildings and draw those ourselves with a window pattern, while keeping
-  // its landmarks and detailed facades (the CN Tower, Scotiabank Arena and
-  // the good downtown towers) exactly as they are.
-  show3dBuildings: false,
+  show3dBuildings: true,
   show3dLandmarks: true,
   show3dFacades: true,
   showPointOfInterestLabels: false,
@@ -173,13 +172,14 @@ export const CELL_SLOT = "middle";
 export const LIGHTS_SLOT = "top";
 
 // Night sky around the globe (SPEC §8 — it is a night product, and stars are
-// literally the subject).
+// literally the subject). Lifted slightly so the horizon / distant land edge
+// does not read as a black void.
 export const SPACE_FOG = {
-  color: "rgb(9, 11, 26)",
-  "high-color": "rgb(20, 27, 61)",
-  "horizon-blend": 0.06,
-  "space-color": "rgb(3, 4, 12)",
-  "star-intensity": 0.55,
+  color: "rgb(28, 36, 58)",
+  "high-color": "rgb(40, 52, 88)",
+  "horizon-blend": 0.12,
+  "space-color": "rgb(8, 10, 22)",
+  "star-intensity": 0.45,
 } as const;
 
 // Camera tilt. Flat in space, a hint of depth over the city grid, and a real
@@ -194,7 +194,7 @@ export const MAX_PITCH = 80;
 export const CITY_ZOOM = 11;
 export const ZONE_ZOOM = 16; // 3D buildings need ~15+ to render
 export const MAP_FLY_MS = 1200;
-export const CELL_FILL_OPACITY = 0.55;
+export const CELL_FILL_OPACITY = 0.78;
 // The grid is the city-scale story; the lamps are the street-scale one. Held at
 // full strength both compete for the same warm end of the palette and the lamps
 // never read. So the grid fades back as the camera descends — still legible as
@@ -203,81 +203,6 @@ export const CELL_FADE_OUT_ZOOM: [number, number] = [13.5, 15.5];
 export const CELL_STREET_OPACITY = 0.12;
 export const CELL_SELECTED_LINE_WIDTH = 2.5;
 export const TOOLTIP_OFFSET_PX = 12; // 12 px spacing grid (SPEC §8)
-
-// ── Generic buildings ───────────────────────────────────────────────────────
-// Drawn by a Mapbox `CustomLayerInterface` (lib/building3d/), so the fragment
-// shader is ours and each window can be switched on independently. Three
-// style-spec routes were tried first; all three are dead ends:
-//
-//   * `fill-extrusion` + a window PATTERN — fillExtrusionPatternFrag has no
-//     emissive code path at all, so pattern texels can only ever land as flat
-//     albedo. Verified in the shipped shader source, not inferred.
-//   * the `building` LAYER TYPE — genuinely better than fill-extrusion (per-part
-//     colour, emissive up to 5, its own flood-light path), but a "part" is
-//     wall / roof / window / door as a WHOLE. Every window on a tower takes the
-//     same value, which reads as a uniformly glowing slab, not a lit city.
-//   * `building-facade` — the one property that does light windows one at a
-//     time, and it is gated on companion LineString features (source_id,
-//     cross_perc, entrances) that ship only in Mapbox's own 3D-buildings
-//     tileset. Set on mapbox-streets-v8 it renders nothing.
-//
-// So we own the shader. It hashes a grid measured in METRES across each facade
-// and lights each cell on its own, which is why a 12-storey tower gets 12 rows
-// of windows and a 3-storey shop gets 3 with no per-building tuning. Standard's
-// landmarks and detailed facades are untouched (see MAPBOX_BASEMAP_CONFIG):
-// show3dBuildings off, show3dLandmarks / show3dFacades on.
-export const BUILDING_SOURCE_URL = "mapbox://mapbox.mapbox-streets-v8";
-export const BUILDING_SOURCE_LAYER = "building";
-// Below this mapbox-streets-v8 simplifies footprints into blobs and a window is
-// far under a pixel, so there is nothing to buy for the cost of the mesh.
-export const BUILDING_MIN_ZOOM = 14;
-
-// These three reach the GPU as raw `uniform3fv` values, which means they bypass
-// BOTH the night light preset and the custom colour-theme LUT: nothing lights,
-// grades or desaturates them, and the hex here is the pixel on screen. Same
-// reasoning as `circle-color-use-theme: none` on the street lamps below.
-//
-// Matched to Mapbox Standard's own facade models so generic buildings sit in the
-// same palette instead of reading as a separate layer next to them. Standard
-// renders unlit facade masonry as a dark blue-grey at the night preset and
-// reserves warm tones for the glass; painting our walls warm made them look like
-// a different city grafted onto the same street. Because there is no lighting
-// pass in front of these, they are the FINAL values — the old `building` layer
-// needed a brighter wall only because emissive strength lifted it afterwards.
-export const BUILDING_WALL_COLOR = "#1c2233";
-// Roofs darker than the walls, so the skyline reads as mass against sky rather
-// than a lit plane seen from above.
-export const BUILDING_ROOF_COLOR = "#12172a";
-// Warm interior tungsten/sodium, the same family as LIGHT_COLOR_RAMP below, so
-// lit windows and street lamps read as the same kind of thing. They are.
-export const BUILDING_WINDOW_COLOR = "#ffd9a0";
-
-// Window emissive multiplier. Not the old `building-emissive-strength`: this is
-// a plain multiply inside our shader, uncapped, and exceeding 1 is the point.
-// The brightest windows clip past white in the 8-bit buffer, which is what a
-// blown-out window actually looks like through a camera. At 1.8 roughly 40% of
-// windows keep an unclipped amber red channel and the rest bloom toward white,
-// which is the mix a real skyline shows. Walls and roofs have no emissive term
-// at all now (the shader has no per-part emissive), so those constants are gone.
-export const BUILDING_WINDOW_EMISSIVE = 1.8;
-
-// Fraction of windows switched on. Under ~0.2 the towers look derelict; over
-// ~0.5 the dark cells stop registering and the facade flattens back into the
-// glowing slab this whole layer exists to avoid.
-export const BUILDING_LIT_CHANCE = 0.35;
-
-// The window grid, in metres — the shader divides real facade distance by these,
-// so they are storey height and structural bay width, not texture coordinates.
-// Both sit at the generous end of plausible (residential floors are ~3.0 m and
-// office ~3.9 m; a curtain-wall PANE is ~1.5 m but a BAY with its mullion and
-// spandrel is ~3.5 m) because cell size in metres is what decides whether a
-// window survives to the screen at all. At ZONE_ZOOM over Toronto one pixel is
-// ~0.86 m, so a 3.4 m cell is ~4 px and stays resolved; at 1.5 m every window
-// would fall under the shader's anti-shimmer LOD fade and the facade would go
-// back to being a flat glow. Raise these, never lower them, to push visible
-// windows further from the camera.
-export const BUILDING_FLOOR_HEIGHT_M = 3.4;
-export const BUILDING_WINDOW_WIDTH_M = 3.6;
 
 // ── Street lights (15_streetlights.py) ──────────────────────────────────────
 // ~18k OSM lamps drawn as actual light sources. Each lamp's glow is scaled by
@@ -312,19 +237,20 @@ export const LAMP_GLOW_COLOR = "#ffb347";
 //
 // Radii are px at the fade-in zoom and at street zoom, before each lamp's
 // intensity multiplier is applied.
-export const LIGHT_BLOOM_RADIUS: [number, number] = [6, 52];
-export const LIGHT_GLOW_RADIUS: [number, number] = [3.4, 21];
-export const LIGHT_CORE_RADIUS: [number, number] = [1.4, 5.2];
+export const LIGHT_BLOOM_RADIUS: [number, number] = [12, 90];
+export const LIGHT_GLOW_RADIUS: [number, number] = [6, 38];
+export const LIGHT_CORE_RADIUS: [number, number] = [2.4, 9];
 
 export const LIGHT_BLOOM_BLUR = 1.0;
-export const LIGHT_GLOW_BLUR = 0.9;
+export const LIGHT_GLOW_BLUR = 0.95;
 
-export const LIGHT_BLOOM_OPACITY = 0.38;
+export const LIGHT_BLOOM_OPACITY = 0.72;
 export const LIGHT_GLOW_OPACITY = 1.0;
 export const LIGHT_CORE_OPACITY = 1.0;
 
 // Floor so the dimmest lamps still register as lamps rather than vanishing.
-export const LIGHT_MIN_SCALE = 0.5;
+// Kept low so low-VNL tiles read clearly dimmer than downtown cores.
+export const LIGHT_MIN_SCALE = 0.25;
 
 // ── Time-lapse playback (SPEC §10.3) ────────────────────────────────────────
 export const YEAR_FRAME_MS = 300;
