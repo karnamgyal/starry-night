@@ -19,6 +19,7 @@ import {
   LAMP_HEIGHT_M,
   LAMP_MODEL_INTENSITY_FLOOR,
   LAMP_PARTICLE_COLOR,
+  LAMP_PARTICLE_EDGE_MIN,
   LAMP_PARTICLE_FALL_SPEED,
   LAMP_PARTICLE_HOT_COLOR,
   LAMP_PARTICLE_OPACITY,
@@ -75,7 +76,7 @@ const PARTICLE_VERT = /* glsl */ `
     // Per-particle twinkle at staggered rates.
     float tw = 1.0 - uTwinkle * (0.5 + 0.5 * sin(uTime * (3.0 + 5.0 * aSeed.y) + aSeed.x * 40.0));
     // Fade in leaving the head, fade out into the ground pool.
-    vAlpha = aBright * tw * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.75, 1.0, t));
+    vAlpha = aBright * tw * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.88, 1.0, t));
     vHeat = 1.0 - t;
   }
 `;
@@ -228,7 +229,10 @@ export function createStreetlightModelLayer(id: string): StreetlightModelLayer {
         seedAttr!.setXYZ(
           j,
           hash01(visible[i], p) * Math.PI * 2,
-          Math.sqrt(hash01(visible[i] + 1, p * 3 + 1)),
+          // Radial factor banded near 1: motes trace the cone's surface, so
+          // each one flows straight down a generator line head -> rim.
+          LAMP_PARTICLE_EDGE_MIN +
+            (1 - LAMP_PARTICLE_EDGE_MIN) * Math.sqrt(hash01(visible[i] + 1, p * 3 + 1)),
           hash01(p, visible[i]),
         );
         brightAttr!.setX(j, bright);
