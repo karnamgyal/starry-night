@@ -1,34 +1,44 @@
 "use client";
 
-// Stacked bar of shielded / partial / unshielded with counts (SPEC §8).
+// What the photos show vs how many streetlights are on this block.
 import { FIXTURE_COLORS, FIXTURE_LABELS, NUMBER_LOCALE } from "@/lib/constants";
 import type { Fixtures } from "@/lib/schemas";
 
 interface FixtureBreakdownProps {
   fixtures: Fixtures;
-  /** Counted light-emitting poles in this cell (15_streetlights.py). */
   poleCount?: number | null;
 }
+
+const HUMAN: Record<(typeof FIXTURE_LABELS)[number], string> = {
+  shielded: "Capped",
+  partial: "Half-capped",
+  unshielded: "Open (no cap)",
+};
 
 export default function FixtureBreakdown({ fixtures, poleCount }: FixtureBreakdownProps) {
   const total = FIXTURE_LABELS.reduce(
     (sum, label) => sum + fixtures.counts[label],
     0,
   );
+  const photoN = fixtures.n_images || total;
+  const openPct = Math.round(fixtures.pct_unshielded * 100);
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-base font-medium">Fixtures</h3>
-        <span className="num text-base text-primary">
-          {Math.round(fixtures.pct_unshielded * 100)}% unshielded
-        </span>
-      </div>
-      {poleCount != null && (
-        <p className="num text-sm text-muted-foreground">
-          {poleCount.toLocaleString(NUMBER_LOCALE)} poles in this cell
+    <section className="space-y-3 rounded-lg border border-border/60 p-4">
+      <div>
+        <h3 className="text-base font-medium">Lamps we looked at</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {photoN} Street View photos
+          {poleCount != null && (
+            <>
+              {" "}
+              · about {poleCount.toLocaleString(NUMBER_LOCALE)} streetlights in
+              this whole square
+            </>
+          )}
         </p>
-      )}
+      </div>
+
       {total > 0 && (
         <div className="flex h-3 w-full overflow-hidden rounded-lg">
           {FIXTURE_LABELS.map((label) => (
@@ -42,17 +52,27 @@ export default function FixtureBreakdown({ fixtures, poleCount }: FixtureBreakdo
           ))}
         </div>
       )}
-      <div className="flex gap-3 text-sm text-muted-foreground">
+
+      <div className="grid grid-cols-3 gap-2 text-sm">
         {FIXTURE_LABELS.map((label) => (
-          <span key={label} className="flex items-center gap-1">
+          <div key={label} className="flex items-start gap-1.5">
             <span
-              className="inline-block size-2 rounded-full"
+              className="mt-1 inline-block size-2 shrink-0 rounded-full"
               style={{ backgroundColor: FIXTURE_COLORS[label] }}
             />
-            {label} <span className="num">{fixtures.counts[label]}</span>
-          </span>
+            <span>
+              <span className="block text-muted-foreground">{HUMAN[label]}</span>
+              <span className="num">{fixtures.counts[label]}</span>
+            </span>
+          </div>
         ))}
       </div>
-    </div>
+
+      <p className="text-sm text-muted-foreground">
+        {openPct === 0
+          ? "None of the photos show an open, uncapped streetlight."
+          : `${openPct}% of the photos show an open, uncapped streetlight.`}
+      </p>
+    </section>
   );
 }

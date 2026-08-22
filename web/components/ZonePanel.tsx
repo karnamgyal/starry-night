@@ -1,16 +1,20 @@
 "use client";
 
-// State 3 (SPEC §8): right panel that slides in on cell click. Street-level
-// analysis still comes from loadZone(); Duriscoe metrics are computed live
-// from the cell center via viirs_duriscoe.server.
+// Zone panel: header stays put; Sky vs Savings tabs split science/wow from action.
 import { useEffect, useState } from "react";
-import StreetSky from "@/components/StreetSky";
+import BeforeAfter from "@/components/BeforeAfter";
 import FixtureBreakdown from "@/components/FixtureBreakdown";
 import SavingsCard from "@/components/SavingsCard";
+import StreetSky from "@/components/StreetSky";
 import Timelapse from "@/components/Timelapse";
 import { Badge } from "@/components/ui/badge";
-import { DURISCOE_SOURCES, NELM_SOURCE, SAVINGS_SOURCES } from "@/lib/sources";
-import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS, OBSERVED_YEAR_END, PANEL_WIDTH_PX } from "@/lib/constants";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  NUMBER_LOCALE,
+  NUMBER_MAX_DECIMALS,
+  OBSERVED_YEAR_END,
+  PANEL_WIDTH_PX,
+} from "@/lib/constants";
 import { fetchSkyglow, loadZone } from "@/lib/data";
 import { liveDiagnosisCopy } from "@/lib/diagnosisLive";
 import { estimateCellPoleCount } from "@/lib/lampIntensity";
@@ -46,6 +50,8 @@ type SkyglowState =
   | { status: "loaded"; skyglow: Skyglow }
   | { status: "error"; message: string };
 
+type PanelTab = "sky" | "savings";
+
 function fmt(n: number, digits = NUMBER_MAX_DECIMALS): string {
   return n.toLocaleString(NUMBER_LOCALE, {
     maximumFractionDigits: digits,
@@ -64,6 +70,7 @@ export default function ZonePanel({
 }: ZonePanelProps) {
   const [state, setState] = useState<PanelState>({ status: "loading" });
   const [skyglow, setSkyglow] = useState<SkyglowState>({ status: "loading" });
+  const [tab, setTab] = useState<PanelTab>("sky");
 
   const [lng, lat] = cell.center;
   const vnl = radianceForYear(cell, year);
@@ -80,6 +87,10 @@ export default function ZonePanel({
       center: cell.center,
       growth_pct_yr: cell.growth_pct_yr,
     };
+
+  useEffect(() => {
+    setTab("sky");
+  }, [cell.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -130,7 +141,7 @@ export default function ZonePanel({
       className="glass-strong absolute inset-y-0 right-0 z-20 overflow-y-auto p-6 animate-in slide-in-from-right duration-300"
       style={{ width: PANEL_WIDTH_PX }}
     >
-      <div className="mb-6 flex items-start justify-between gap-3">
+      <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-xl">{summary.name}</h2>
           <div className="mt-1 flex items-center gap-2">
@@ -167,47 +178,70 @@ export default function ZonePanel({
         </button>
       </div>
 
-      <SkyglowBlock state={skyglow} year={year} />
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          if (value === "sky" || value === "savings") setTab(value);
+        }}
+        className="gap-4"
+      >
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="sky" className="flex-1">
+            Sky
+          </TabsTrigger>
+          <TabsTrigger value="savings" className="flex-1">
+            Savings
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Available for ANY clicked point, not just the pre-rendered zones:
-          the panorama and the star field are generated on demand. */}
-      <div className="mt-6">
-        <StreetSky
-          lat={lat}
-          lng={lng}
-          cityId={cityId}
-          zoneId={cell.id}
-          label={summary.name}
-        />
-      </div>
+        <TabsContent value="sky" className="space-y-6">
+          <SkyglowBlock state={skyglow} year={year} />
+          <StreetSky
+            lat={lat}
+            lng={lng}
+            cityId={cityId}
+            zoneId={cell.id}
+            label={summary.name}
+          />
+          {state.status === "loaded" &&
+            state.zone.media.before &&
+            state.zone.media.after && (
+              <BeforeAfter
+                beforeUrl={state.zone.media.before}
+                afterUrl={state.zone.media.after}
+              />
+            )}
+          {state.status === "loaded" && state.zone.media.timelapse && (
+            <Timelapse src={state.zone.media.timelapse} />
+          )}
+        </TabsContent>
 
-      {state.status === "loading" && (
-        <p className="mt-6 text-sm text-muted-foreground">Loading zone…</p>
-      )}
-
-      {state.status === "unanalyzed" && (
-        <p className="mt-6 text-sm text-muted-foreground">
-          No street-level analysis for this cell yet — the top {topZones.length}{" "}
-          zones have full fixture, savings, and imagery data. Click one from the
-          list or the brightest cells on the map.
-        </p>
-      )}
-
-      {state.status === "error" && (
-        <p className="mt-6 text-sm text-destructive">{state.message}</p>
-      )}
-
-      {state.status === "loaded" && (
-        <ZoneContent
-          zone={state.zone}
-          cell={cell}
-          city={city}
-          streetlights={streetlights}
-          name={summary.name}
-          vnl={vnl}
-          skyglow={skyglow.status === "loaded" ? skyglow.skyglow : null}
-        />
-      )}
+        <TabsContent value="savings" className="space-y-6">
+          {state.status === "loading" && (
+            <p className="text-sm text-muted-foreground">Loading zone…</p>
+          )}
+          {state.status === "error" && (
+            <p className="text-sm text-destructive">{state.message}</p>
+          )}
+          {state.status === "unanalyzed" && (
+            <p className="text-sm text-muted-foreground">
+              No street-level analysis for this cell yet. The top{" "}
+              {topZones.length} zones have fixtures, savings, and retrofit
+              numbers. Pick one from the list or a bright cell on the map.
+            </p>
+          )}
+          {state.status === "loaded" && (
+            <FixItContent
+              zone={state.zone}
+              cell={cell}
+              city={city}
+              streetlights={streetlights}
+              vnl={vnl}
+              skyglow={skyglow.status === "loaded" ? skyglow.skyglow : null}
+            />
+          )}
+        </TabsContent>
+      </Tabs>
     </aside>
   );
 }
@@ -215,23 +249,28 @@ export default function ZonePanel({
 const DURISCOE_GLOSSARY: Array<{ term: string; meaning: string }> = [
   {
     term: "ALR",
-    meaning: "Artificial Light Ratio — how much of the sky glow is man-made vs natural.",
+    meaning:
+      "Artificial Light Ratio — how much of the sky glow is man-made vs natural.",
   },
   {
     term: "Table 3 class",
-    meaning: "Duriscoe sky-quality label (Excellent → Severe) from ALR bands in the 2018 paper.",
+    meaning:
+      "Duriscoe sky-quality label (Excellent → Severe) from ALR bands in the 2018 paper.",
   },
   {
     term: "ASLa",
-    meaning: "Artificial all-sky luminance in μcd/m² — brighter = more washed-out sky.",
+    meaning:
+      "Artificial all-sky luminance in μcd/m² — brighter = more washed-out sky.",
   },
   {
     term: "μ all-sky",
-    meaning: "All-sky surface brightness in mag/arcsec² — higher number = darker sky.",
+    meaning:
+      "All-sky surface brightness in mag/arcsec² — higher number = darker sky.",
   },
   {
     term: "NELM",
-    meaning: "Naked-Eye Limiting Magnitude — faintest star you can see; higher is better.",
+    meaning:
+      "Naked-Eye Limiting Magnitude — faintest star you can see; higher is better.",
   },
   {
     term: "Bortle",
@@ -239,11 +278,13 @@ const DURISCOE_GLOSSARY: Array<{ term: string; meaning: string }> = [
   },
   {
     term: "Table 3 NELM",
-    meaning: "Expected NELM range for this Table 3 class in Duriscoe’s calibration table.",
+    meaning:
+      "Expected NELM range for this Table 3 class in Duriscoe’s calibration table.",
   },
   {
     term: "Radius",
-    meaning: "Neighborhood radius (km) of VIIRS cells summed into the Duriscoe integral.",
+    meaning:
+      "Neighborhood radius (km) of VIIRS cells summed into the Duriscoe integral.",
   },
 ];
 
@@ -303,7 +344,10 @@ function SkyglowBlock({
               label="ASLa"
               value={`${fmt(state.skyglow.asl_artificial_ucd_m2, 0)} μcd/m²`}
             />
-            <Metric label="μ all-sky" value={`${fmt(state.skyglow.mu_allsky, 2)} mag/″²`} />
+            <Metric
+              label="μ all-sky"
+              value={`${fmt(state.skyglow.mu_allsky, 2)} mag/″²`}
+            />
             <Metric label="NELM" value={fmt(state.skyglow.nelm_crumey, 2)} />
             <Metric label="Bortle" value={state.skyglow.bortle_class} />
             {state.skyglow.table3_nelm_lo != null &&
@@ -334,8 +378,13 @@ function SkyglowBlock({
               </thead>
               <tbody>
                 {DURISCOE_GLOSSARY.map((row) => (
-                  <tr key={row.term} className="border-b border-border/40 align-top">
-                    <td className="num whitespace-nowrap py-2 pr-3 font-medium">{row.term}</td>
+                  <tr
+                    key={row.term}
+                    className="border-b border-border/40 align-top"
+                  >
+                    <td className="num whitespace-nowrap py-2 pr-3 font-medium">
+                      {row.term}
+                    </td>
                     <td className="py-2 text-muted-foreground">{row.meaning}</td>
                   </tr>
                 ))}
@@ -359,12 +408,11 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-function ZoneContent({
+function FixItContent({
   zone,
   cell,
   city,
   streetlights,
-  name,
   vnl,
   skyglow,
 }: {
@@ -372,7 +420,6 @@ function ZoneContent({
   cell: CellProperties;
   city: City | null;
   streetlights: StreetlightsGeoJSON | null;
-  name: string;
   vnl: { value: number; label: string };
   skyglow: Skyglow | null;
 }) {
@@ -387,67 +434,62 @@ function ZoneContent({
     cellFixtures: poleCount,
     vnl: vnl.value,
     skyglow,
+    cityLampCount: streetlights?.coverage.n_total ?? null,
   });
 
-  const { why, fix } = liveDiagnosisCopy({ fixtures, savings, skyglow });
-  const sources = [...DURISCOE_SOURCES, NELM_SOURCE, ...SAVINGS_SOURCES];
+  const { whatsGoingOn, whatToDo } = liveDiagnosisCopy({
+    fixtures,
+    savings,
+  });
+
+  const photoLabel: Record<string, string> = {
+    shielded: "Capped",
+    partial: "Half-capped",
+    unshielded: "Open (no cap)",
+  };
 
   return (
-    <div className="mt-6 space-y-6">
+    <div className="space-y-5">
+      <section className="space-y-4 rounded-lg border border-border/60 p-4">
+        <div>
+          <h3 className="text-base font-medium">What&apos;s going on</h3>
+          <p className="mt-1 text-base leading-relaxed">{whatsGoingOn}</p>
+        </div>
+        <div>
+          <h3 className="text-base font-medium">What you could do</h3>
+          <p className="mt-1 text-base leading-relaxed">{whatToDo}</p>
+        </div>
+      </section>
 
       {media.streetview.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-base font-medium">Street View samples</h3>
+        <section className="space-y-2">
+          <h3 className="text-base font-medium">Photos from the street</h3>
+          <p className="text-sm text-muted-foreground">Each photo is one streetlight.</p>
           <div className="grid grid-cols-5 gap-2">
-            {media.streetview.map((url, i) => (
-              // eslint-disable-next-line @next/next/no-img-element -- local static thumbs
-              <img
-                key={url}
-                src={url}
-                alt={`Street View sample ${i + 1}: ${fixtures.per_image[i]?.label ?? ""}`}
-                title={fixtures.per_image[i]?.label}
-                className="aspect-square rounded-lg object-cover"
-              />
-            ))}
+            {media.streetview.map((url, i) => {
+              const raw = fixtures.per_image[i]?.label ?? "";
+              const human = photoLabel[raw] ?? raw;
+              return (
+                <figure key={url} className="space-y-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local static thumbs */}
+                  <img
+                    src={url}
+                    alt={`Street photo ${i + 1}: ${human}`}
+                    title={human}
+                    className="aspect-square w-full rounded-lg object-cover"
+                  />
+                  <figcaption className="truncate text-center text-[10px] text-muted-foreground">
+                    {human || "—"}
+                  </figcaption>
+                </figure>
+              );
+            })}
           </div>
-        </div>
+        </section>
       )}
 
       <FixtureBreakdown fixtures={fixtures} poleCount={poleCount} />
-      <SavingsCard savings={savings} />
-
-      <div className="space-y-3 rounded-lg border border-border/60 p-4">
-        <div>
-          <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Why
-          </div>
-          <p className="mt-1 text-base leading-relaxed">{why}</p>
-        </div>
-        <div>
-          <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Fix
-          </div>
-          <p className="mt-1 text-base leading-relaxed">{fix}</p>
-        </div>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Sources:{" "}
-          {sources.map((s, i) => (
-            <span key={s.href}>
-              {i > 0 && " · "}
-              <a
-                href={s.href}
-                target="_blank"
-                rel="noreferrer"
-                className="underline-offset-2 hover:text-foreground hover:underline"
-              >
-                {s.label.split(" — ")[0].split(" (")[0]}
-              </a>
-            </span>
-          ))}
-        </p>
-      </div>
-
-      {media.timelapse && <Timelapse src={media.timelapse} />}
+      <SavingsCard savings={savings} skyglow={skyglow} />
     </div>
   );
 }

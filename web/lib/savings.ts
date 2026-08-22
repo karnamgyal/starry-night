@@ -15,7 +15,20 @@ export const SAVINGS_CONSTANTS = {
   pricePerKwhCad: 0.13,
   gridGCo2PerKwh: 30,
   costShieldKitCad: 40,
+  // Fallback when streetlights.geojson isn't loaded. Real Toronto census is
+  // coverage.n_total (~221k in the shipped file).
+  torontoStreetlightsFallback: 160_000,
 } as const;
+
+function kwhFromHeads(heads: number, waste = false): number {
+  const c = SAVINGS_CONSTANTS;
+  const full = (heads * c.wattsHps * c.hoursPerYear) / 1000;
+  return waste ? full * c.wasteFraction : full;
+}
+
+function dollarsFromKwh(kwh: number): number {
+  return kwh * SAVINGS_CONSTANTS.pricePerKwhCad;
+}
 
 const VNL_WARM = RADIANCE_RAMP.find(([v]) => v >= 75)?.[0] ?? 75;
 
@@ -77,12 +90,23 @@ export function effectiveWasteShare(args: {
   return { share: 0, mode: "none" };
 }
 
+export type ComputedSavings = Savings & {
+  wasteShare: number;
+  wasteMode: WasteMode;
+  /** Full lighting bill for every pole in this square (denominator for $ wasted). */
+  cellBillDollarsYr: number;
+  cityLampCount: number;
+  /** Same waste share × city lamp census — an "if", not a measured city audit. */
+  cityIfSameWasteDollarsYr: number;
+};
+
 export function computeSavings(args: {
   fixtures: Fixtures;
   cellFixtures: number | null | undefined;
   vnl: number;
   skyglow?: Skyglow | null;
-}): Savings & { wasteShare: number; wasteMode: WasteMode } {
+  cityLampCount?: number | null;
+}): ComputedSavings {
   const c = SAVINGS_CONSTANTS;
   const { fixtures, cellFixtures, vnl, skyglow = null } = args;
 
@@ -101,15 +125,23 @@ export function computeSavings(args: {
   });
 
   const unshieldedEst = fixturesEst * wasteShare;
-  const wastedKwhYr =
-    (unshieldedEst * c.wattsHps * c.hoursPerYear * c.wasteFraction) / 1000;
-  const dollarsYr = wastedKwhYr * c.pricePerKwhCad;
+  const wastedKwhYr = kwhFromHeads(unshieldedEst, true);
+  const dollarsYr = dollarsFromKwh(wastedKwhYr);
   const co2TYr = (wastedKwhYr * c.gridGCo2PerKwh) / 1e6;
   // Shield-kit cost only for survey waste; spill uses the same unit cost as a
   // stand-in for dimming / cutoff / facade work so payback stays comparable.
   const retrofitCost = unshieldedEst * c.costShieldKitCad;
   const paybackYears =
     dollarsYr > 0 ? Math.round((retrofitCost / dollarsYr) * 10) / 10 : null;
+
+  const cityLampCount =
+    args.cityLampCount != null && args.cityLampCount > 0
+      ? args.cityLampCount
+      : c.torontoStreetlightsFallback;
+  const cellBillDollarsYr = dollarsFromKwh(kwhFromHeads(fixturesEst, false));
+  const cityIfSameWasteDollarsYr = dollarsFromKwh(
+    kwhFromHeads(cityLampCount * wasteShare, true),
+  );
 
   return {
     fixtures_est: Math.round(fixturesEst * 10) / 10,
@@ -123,6 +155,9 @@ export function computeSavings(args: {
     stars_after: 0,
     wasteShare,
     wasteMode,
+    cellBillDollarsYr: Math.round(cellBillDollarsYr),
+    cityLampCount: Math.round(cityLampCount),
+    cityIfSameWasteDollarsYr: Math.round(cityIfSameWasteDollarsYr),
   };
 }
 

@@ -676,27 +676,23 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
     map.setPaintProperty(FILL_LAYER, "fill-color", fillColorExpression(layer, year));
   }, [mapReady, layer, year]);
 
-  // Selection: outline + tilt into the cell, back out to city view on deselect.
+  // Selection: outline + tilt into the cell. Closing the panel keeps the camera.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !interactive) return;
     map.setFilter(OUTLINE_LAYER, ["==", ["get", "id"], selectedId ?? ""]);
-    if (selectedId && cells) {
-      const cell = cells.features.find((f) => f.properties.id === selectedId);
-      if (cell) {
-        // The oblique is the point of switching to Mapbox: at this pitch and
-        // zoom the 3D buildings around the zone are actually visible.
-        map.flyTo({
-          center: cell.properties.center,
-          zoom: ZONE_ZOOM,
-          pitch: ZONE_PITCH,
-          bearing: ZONE_BEARING,
-          duration: MAP_FLY_MS,
-        });
-      }
-    } else if (map.getZoom() > CITY_ZOOM) {
-      map.flyTo({ zoom: CITY_ZOOM, pitch: CITY_PITCH, bearing: 0, duration: MAP_FLY_MS });
-    }
+    if (!selectedId || !cells) return;
+    const cell = cells.features.find((f) => f.properties.id === selectedId);
+    if (!cell) return;
+    // The oblique is the point of switching to Mapbox: at this pitch and
+    // zoom the 3D buildings around the zone are actually visible.
+    map.flyTo({
+      center: cell.properties.center,
+      zoom: ZONE_ZOOM,
+      pitch: ZONE_PITCH,
+      bearing: ZONE_BEARING,
+      duration: MAP_FLY_MS,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- camera reacts to selection only
   }, [mapReady, selectedId]);
 
