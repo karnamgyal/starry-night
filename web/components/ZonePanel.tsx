@@ -9,15 +9,13 @@ import FixtureBreakdown from "@/components/FixtureBreakdown";
 import SavingsCard from "@/components/SavingsCard";
 import Timelapse from "@/components/Timelapse";
 import { Badge } from "@/components/ui/badge";
+import { DURISCOE_SOURCES, NELM_SOURCE, SAVINGS_SOURCES } from "@/lib/sources";
 import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS, OBSERVED_YEAR_END, PANEL_WIDTH_PX } from "@/lib/constants";
 import { fetchSkyglow, loadZone } from "@/lib/data";
 import { liveDiagnosisCopy } from "@/lib/diagnosisLive";
 import { estimateCellPoleCount } from "@/lib/lampIntensity";
 import { radianceForYear } from "@/lib/radiance";
-import {
-  computeSavings,
-  parseBortleClass,
-} from "@/lib/savings";
+import { computeSavings } from "@/lib/savings";
 import type {
   CellProperties,
   City,
@@ -139,11 +137,11 @@ export default function ZonePanel({
             <Badge variant="default" className="num">
               #{summary.rank}
             </Badge>
-            <span className="num text-xs text-muted-foreground">
+            <span className="num text-sm text-muted-foreground">
               {lat.toFixed(5)}°N, {Math.abs(lng).toFixed(5)}°W
             </span>
           </div>
-          <div className="num mt-1 text-xs text-muted-foreground">
+          <div className="num mt-1 text-sm text-muted-foreground">
             {skyglow.status === "loaded" ? (
               <>
                 Duriscoe ALR {fmt(skyglow.skyglow.alr, 2)}
@@ -174,7 +172,13 @@ export default function ZonePanel({
       {/* Available for ANY clicked point, not just the pre-rendered zones:
           the panorama and the star field are generated on demand. */}
       <div className="mt-6">
-        <StreetSky lat={lat} lng={lng} cityId={cityId} label={summary.name} />
+        <StreetSky
+          lat={lat}
+          lng={lng}
+          cityId={cityId}
+          zoneId={cell.id}
+          label={summary.name}
+        />
       </div>
 
       {state.status === "loading" && (
@@ -208,6 +212,41 @@ export default function ZonePanel({
   );
 }
 
+const DURISCOE_GLOSSARY: Array<{ term: string; meaning: string }> = [
+  {
+    term: "ALR",
+    meaning: "Artificial Light Ratio — how much of the sky glow is man-made vs natural.",
+  },
+  {
+    term: "Table 3 class",
+    meaning: "Duriscoe sky-quality label (Excellent → Severe) from ALR bands in the 2018 paper.",
+  },
+  {
+    term: "ASLa",
+    meaning: "Artificial all-sky luminance in μcd/m² — brighter = more washed-out sky.",
+  },
+  {
+    term: "μ all-sky",
+    meaning: "All-sky surface brightness in mag/arcsec² — higher number = darker sky.",
+  },
+  {
+    term: "NELM",
+    meaning: "Naked-Eye Limiting Magnitude — faintest star you can see; higher is better.",
+  },
+  {
+    term: "Bortle",
+    meaning: "1–9 sky darkness scale. 1 = pristine dark; 8–9 = bright city sky.",
+  },
+  {
+    term: "Table 3 NELM",
+    meaning: "Expected NELM range for this Table 3 class in Duriscoe’s calibration table.",
+  },
+  {
+    term: "Radius",
+    meaning: "Neighborhood radius (km) of VIIRS cells summed into the Duriscoe integral.",
+  },
+];
+
 function SkyglowBlock({
   state,
   year,
@@ -215,15 +254,28 @@ function SkyglowBlock({
   state: SkyglowState;
   year: number | null;
 }) {
+  const [showInfo, setShowInfo] = useState(false);
   const yearLabel = year ?? OBSERVED_YEAR_END;
   return (
     <section className="space-y-3 rounded-lg border border-border/60 bg-secondary/30 p-4">
-      <div>
-        <h3 className="text-sm font-medium">Duriscoe sky glow</h3>
-        <p className="text-xs text-muted-foreground">
-          {yearLabel <= OBSERVED_YEAR_END ? "Observed" : "Forecast"} {yearLabel}{" "}
-          VNL → Duriscoe (3 km)
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-medium">Duriscoe sky glow</h3>
+          <p className="text-sm text-muted-foreground">
+            {yearLabel <= OBSERVED_YEAR_END ? "Observed" : "Forecast"} {yearLabel}{" "}
+            VNL → Duriscoe (3 km)
+          </p>
+        </div>
+        {state.status === "loaded" && (
+          <button
+            type="button"
+            onClick={() => setShowInfo((v) => !v)}
+            aria-expanded={showInfo}
+            className="shrink-0 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+          >
+            {showInfo ? "Hide info" : "What is this?"}
+          </button>
+        )}
       </div>
 
       {state.status === "loading" && (
@@ -235,7 +287,7 @@ function SkyglowBlock({
       {state.status === "error" && (
         <p className="text-sm text-destructive">
           {state.message}
-          <span className="mt-1 block text-xs text-muted-foreground">
+          <span className="mt-1 block text-sm text-muted-foreground">
             Start the API:{" "}
             <code className="num">python -m viirs_duriscoe.server</code>
           </span>
@@ -243,33 +295,54 @@ function SkyglowBlock({
       )}
 
       {state.status === "loaded" && (
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-          <Metric label="ALR" value={fmt(state.skyglow.alr, 2)} />
-          <Metric label="Table 3 class" value={state.skyglow.class} />
-          <Metric
-            label="ASLa"
-            value={`${fmt(state.skyglow.asl_artificial_ucd_m2, 0)} μcd/m²`}
-          />
-          <Metric label="μ all-sky" value={`${fmt(state.skyglow.mu_allsky, 2)} mag/″²`} />
-          <Metric label="NELM" value={fmt(state.skyglow.nelm_crumey, 2)} />
-          <Metric label="Bortle" value={state.skyglow.bortle_class} />
-          {state.skyglow.table3_nelm_lo != null &&
-            state.skyglow.table3_nelm_hi != null && (
-              <Metric
-                label="Table 3 NELM"
-                value={`${fmt(state.skyglow.table3_nelm_lo, 1)}–${fmt(state.skyglow.table3_nelm_hi, 1)}`}
-              />
+        <>
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-3 text-base">
+            <Metric label="ALR" value={fmt(state.skyglow.alr, 2)} />
+            <Metric label="Table 3 class" value={state.skyglow.class} />
+            <Metric
+              label="ASLa"
+              value={`${fmt(state.skyglow.asl_artificial_ucd_m2, 0)} μcd/m²`}
+            />
+            <Metric label="μ all-sky" value={`${fmt(state.skyglow.mu_allsky, 2)} mag/″²`} />
+            <Metric label="NELM" value={fmt(state.skyglow.nelm_crumey, 2)} />
+            <Metric label="Bortle" value={state.skyglow.bortle_class} />
+            {state.skyglow.table3_nelm_lo != null &&
+              state.skyglow.table3_nelm_hi != null && (
+                <Metric
+                  label="Table 3 NELM"
+                  value={`${fmt(state.skyglow.table3_nelm_lo, 1)}–${fmt(state.skyglow.table3_nelm_hi, 1)}`}
+                />
+              )}
+            <Metric label="Radius" value={`${fmt(state.skyglow.radius_km, 0)} km`} />
+            {state.skyglow.place && (
+              <div className="col-span-2">
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Place
+                </dt>
+                <dd className="text-base">{state.skyglow.place}</dd>
+              </div>
             )}
-          <Metric label="Radius" value={`${fmt(state.skyglow.radius_km, 0)} km`} />
-          {state.skyglow.place && (
-            <div className="col-span-2">
-              <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                Place
-              </dt>
-              <dd className="text-sm">{state.skyglow.place}</dd>
-            </div>
+          </dl>
+
+          {showInfo && (
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-border/60 text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-3 font-medium">Metric</th>
+                  <th className="py-2 font-medium">Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                {DURISCOE_GLOSSARY.map((row) => (
+                  <tr key={row.term} className="border-b border-border/40 align-top">
+                    <td className="num whitespace-nowrap py-2 pr-3 font-medium">{row.term}</td>
+                    <td className="py-2 text-muted-foreground">{row.meaning}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
-        </dl>
+        </>
       )}
     </section>
   );
@@ -278,10 +351,10 @@ function SkyglowBlock({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">
+      <dt className="text-xs uppercase tracking-wide text-muted-foreground">
         {label}
       </dt>
-      <dd className="num text-sm">{value}</dd>
+      <dd className="num text-base">{value}</dd>
     </div>
   );
 }
@@ -303,11 +376,7 @@ function ZoneContent({
   vnl: { value: number; label: string };
   skyglow: Skyglow | null;
 }) {
-  const { fixtures, diagnosis, media } = zone;
-
-  const bortle = skyglow
-    ? parseBortleClass(skyglow.bortle_class)
-    : cell.bortle;
+  const { fixtures, media } = zone;
 
   const poleCount = city
     ? estimateCellPoleCount(cell, city, streetlights)
@@ -316,32 +385,19 @@ function ZoneContent({
   const savings = computeSavings({
     fixtures,
     cellFixtures: poleCount,
-    bortle,
     vnl: vnl.value,
     skyglow,
   });
 
-  const { headline, fix } = liveDiagnosisCopy({
-    name,
-    growthPctYr: cell.growth_pct_yr,
-    skyglow,
-    fixtures,
-    savings,
-    bortle,
-  });
-
-  const zerosAreReal = savings.wasteMode === "none";
-  const spillNote =
-    savings.wasteMode === "skyglow-spill"
-      ? `SV sample all shielded — $ from Duriscoe/VNL spill share (${Math.round(savings.wasteShare * 100)}% of ~${poleCount ?? "est."} poles)`
-      : null;
+  const { why, fix } = liveDiagnosisCopy({ fixtures, savings, skyglow });
+  const sources = [...DURISCOE_SOURCES, NELM_SOURCE, ...SAVINGS_SOURCES];
 
   return (
     <div className="mt-6 space-y-6">
 
       {media.streetview.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-sm font-medium">Street View samples</h3>
+          <h3 className="text-base font-medium">Street View samples</h3>
           <div className="grid grid-cols-5 gap-2">
             {media.streetview.map((url, i) => (
               // eslint-disable-next-line @next/next/no-img-element -- local static thumbs
@@ -354,32 +410,41 @@ function ZoneContent({
               />
             ))}
           </div>
-          <div className="num flex justify-between text-[10px] text-muted-foreground">
-            {fixtures.per_image.map((p) => (
-              <span key={p.file}>{p.label.slice(0, 6)}</span>
-            ))}
-          </div>
         </div>
       )}
 
       <FixtureBreakdown fixtures={fixtures} poleCount={poleCount} />
-      <SavingsCard
-        savings={savings}
-        sourceNote={
-          spillNote ??
-          (zerosAreReal
-            ? `No survey waste and modest sky glow — retrofit $ stays $0.`
-            : skyglow
-              ? `Poles ${poleCount ?? "est."} × survey waste · Duriscoe Bortle ${skyglow.bortle_class} · ALR ${fmt(skyglow.alr, 2)}`
-              : `Poles ${poleCount ?? "est."} × survey waste · Bortle ${bortle}`)
-        }
-      />
+      <SavingsCard savings={savings} />
 
-      <div className="space-y-2">
-        <h3 className="text-base">{headline}</h3>
-        <p className="text-sm text-muted-foreground">{diagnosis.cause}</p>
-        <p className="text-sm">{fix}</p>
-        <p className="text-xs italic text-muted-foreground">{diagnosis.caveat}</p>
+      <div className="space-y-3 rounded-lg border border-border/60 p-4">
+        <div>
+          <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Why
+          </div>
+          <p className="mt-1 text-base leading-relaxed">{why}</p>
+        </div>
+        <div>
+          <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Fix
+          </div>
+          <p className="mt-1 text-base leading-relaxed">{fix}</p>
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Sources:{" "}
+          {sources.map((s, i) => (
+            <span key={s.href}>
+              {i > 0 && " · "}
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noreferrer"
+                className="underline-offset-2 hover:text-foreground hover:underline"
+              >
+                {s.label.split(" — ")[0].split(" (")[0]}
+              </a>
+            </span>
+          ))}
+        </p>
       </div>
 
       {media.timelapse && <Timelapse src={media.timelapse} />}

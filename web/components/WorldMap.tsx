@@ -39,9 +39,12 @@ import {
   COVERAGE_OUTLINE_OPACITY,
   COVERAGE_OUTLINE_WIDTH,
   CELL_STREET_OPACITY,
+  CITY_BOUNDS_PADDING_DEG,
   CITY_CELLS_FADE_ZOOM,
+  CITY_MIN_ZOOM,
   CITY_PITCH,
   CITY_ZOOM,
+  DEFAULT_CITY_CENTER,
   COLORS,
   FLY_TO_CITY_MS,
   GLOBAL_CELLS_FADE_ZOOM,
@@ -74,8 +77,6 @@ import {
   OBSERVED_YEAR_END,
   RADIANCE_RAMP,
   SPACE_FOG,
-  SPACE_PITCH,
-  SPACE_ZOOM,
   SPIN_DEG_PER_SEC,
   TIER_COLORS,
   TIER_MAX,
@@ -108,8 +109,10 @@ import {
 export type MapLayer = "vnl" | "growth";
 
 export interface WorldMapHandle {
-  flyToCity: (city: City, onArrive: () => void) => void;
-  flyToSpace: () => void;
+  flyToCity: (city: City, onArrive?: () => void) => void;
+  /** Wide metro view → pitched city zoom — used entering from the landing page. */
+  descendToCity: (city: City, onArrive?: () => void) => void;
+  resetToCity: (city: City) => void;
 }
 
 interface WorldMapProps {
@@ -143,6 +146,12 @@ const OUTLINE_LAYER = "cells-selected-outline";
 const EMPTY_FC: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
 type Expression = ExpressionSpecification;
+type LngLatBoundsLike = [[number, number], [number, number]];
+
+function cityBounds(city: City, pad = CITY_BOUNDS_PADDING_DEG): LngLatBoundsLike {
+  const [west, south, east, north] = city.bbox;
+  return [[west - pad, south - pad], [east + pad, north + pad]];
+}
 
 function zoomFade(range: [number, number], from: number, to: number): Expression {
   return ["interpolate", ["linear"], ["zoom"], range[0], from, range[1], to,
@@ -290,9 +299,10 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
           : { ...MAPBOX_BASEMAP_CONFIG, theme: "monochrome" },
       },
       projection: "globe",
-      center: [0, 20],
-      zoom: SPACE_ZOOM,
-      pitch: SPACE_PITCH,
+      center: DEFAULT_CITY_CENTER,
+      zoom: CITY_ZOOM,
+      pitch: CITY_PITCH,
+      minZoom: CITY_MIN_ZOOM,
       maxPitch: MAX_PITCH,
       // Mapbox takes a boolean here (MapLibre took an options object), so the
       // compact form is added as a control instead.
@@ -476,7 +486,6 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         .catch((err) => console.warn("[starfield] catalog unavailable", err));
 
       setMapReady(true);
-      startSpin();
     });
 
     const cellFromEvent = (e: MapMouseEvent): CellProperties | null => {
@@ -521,11 +530,11 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
     flyToCity: (city, onArrive) => {
       const map = mapRef.current;
       if (!map) {
-        onArrive(); // no map (missing token): don't strand the UI in the globe state
+        onArrive?.();
         return;
       }
       stopSpin();
-      map.once("moveend", onArrive);
+      if (onArrive) map.once("moveend", onArrive);
       map.flyTo({
         center: city.center,
         zoom: CITY_ZOOM,
@@ -535,19 +544,52 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         essential: true,
       });
     },
-    flyToSpace: () => {
+    descendToCity: (city, onArrive) => {
+      const map = mapRef.current;
+      if (!map) {
+        onArrive?.();
+        return;
+      }
+      stopSpin();
+      map.stop();
+      map.jumpTo({
+        center: city.center,
+        zoom: CITY_MIN_ZOOM,
+        pitch: 0,
+        bearing: 0,
+      });
+      if (onArrive) map.once("moveend", onArrive);
+      map.flyTo({
+        center: city.center,
+        zoom: CITY_ZOOM,
+        pitch: CITY_PITCH,
+        bearing: 0,
+        duration: FLY_TO_CITY_MS,
+        essential: true,
+      });
+    },
+    resetToCity: (city) => {
       const map = mapRef.current;
       if (!map) return;
-      map.once("moveend", startSpin);
+      stopSpin();
       map.flyTo({
-        zoom: SPACE_ZOOM,
-        pitch: SPACE_PITCH,
+        center: city.center,
+        zoom: CITY_ZOOM,
+        pitch: CITY_PITCH,
         bearing: 0,
-        duration: FLY_TO_CITY_MS / 2,
+        duration: MAP_FLY_MS,
         essential: true,
       });
     },
   }));
+
+  // Clamp pan/zoom to the demo city so the globe never shows empty oceans.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !city) return;
+    map.setMaxBounds(cityBounds(city));
+    map.setMinZoom(CITY_MIN_ZOOM);
+  }, [mapReady, city]);
 
   // Data updates: sources swap in place, the camera never resets.
   useEffect(() => {

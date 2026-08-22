@@ -2,25 +2,20 @@
 
 // The sky over one actual street corner, tonight and if the lights were fixed.
 //
-// Both skies come from the same Street View panorama, the same instant, and the
-// same star catalogue; the only difference between them is the naked-eye
-// limiting magnitude measured for this cell. So the toggle in the viewer is not
-// an artist's impression of light pollution -- it IS the light pollution,
-// isolated from everything else.
-//
-// Generation runs in a local service (pipeline/serve_starry.py) rather than a
-// Next.js route, because next.config.ts sets `output: "export"` and the site
-// must stay buildable as static files. When that service is not running this
-// component says so; the rest of the map is unaffected.
+// Prefers committed zone assets (starry_now / starry_restored) so the demo works
+// without the local generator. Falls back to pipeline/serve_starry.py for any
+// other clicked point.
 
 import { useCallback, useEffect, useState } from "react";
 import PanoramaViewer, { type PanoramaBand } from "@/components/PanoramaViewer";
-import { STARRY_SERVICE_URL } from "@/lib/constants";
+import { STARRY_SERVICE_URL, zoneDir } from "@/lib/constants";
 
 interface StreetSkyProps {
   lat: number;
   lng: number;
   cityId: string;
+  /** Cell / zone id — used to load precomputed panoramas when present. */
+  zoneId?: string;
   label: string;
 }
 
@@ -43,50 +38,153 @@ type State =
   | { status: "done"; result: Result }
   | { status: "error"; message: string };
 
-export default function StreetSky({ lat, lng, cityId, label }: StreetSkyProps) {
+type PanoMeta = {
+  centerAltDeg: number;
+  vFovDeg: number;
+  leftAzimuthDeg: number;
+  attribution?: string;
+  pano_id?: string;
+  date?: string;
+};
+
+type StarfieldMeta = {
+  bortle?: number;
+  skies: {
+    now: { limiting_mag: number; drawn: number; hidden: number };
+    restored: { limiting_mag: number; drawn: number; hidden: number };
+  };
+};
+
+async function loadPrecomputed(
+  cityId: string,
+  zoneId: string,
+): Promise<Result | null> {
+  const base = zoneDir(cityId, zoneId);
+  const [panoRes, starsRes, nowHead, restoredHead] = await Promise.all([
+    fetch(`${base}/pano.json`, { cache: "force-cache" }),
+    fetch(`${base}/starfield.json`, { cache: "force-cache" }),
+    fetch(`${base}/starry_now.jpg`, { method: "HEAD", cache: "force-cache" }),
+    fetch(`${base}/starry_restored.jpg`, { method: "HEAD", cache: "force-cache" }),
+  ]);
+
+  if (!panoRes.ok || !starsRes.ok || !nowHead.ok || !restoredHead.ok) {
+    return null;
+  }
+
+  const pano = (await panoRes.json()) as PanoMeta;
+  const stars = (await starsRes.json()) as StarfieldMeta;
+
+  return {
+    ok: true,
+    cached: true,
+    pano: {
+      pano_id: pano.pano_id ?? zoneId,
+      date: pano.date,
+      attribution: pano.attribution,
+    },
+    cell: { bortle: stars.bortle },
+    band: {
+      centerAltDeg: pano.centerAltDeg,
+      vFovDeg: pano.vFovDeg,
+      leftAzimuthDeg: pano.leftAzimuthDeg,
+    },
+    skies: {
+      now: {
+        limiting_mag: stars.skies.now.limiting_mag,
+        visible: stars.skies.now.drawn,
+        occluded: stars.skies.now.hidden,
+        url: `${base}/starry_now.jpg`,
+      },
+      restored: {
+        limiting_mag: stars.skies.restored.limiting_mag,
+        visible: stars.skies.restored.drawn,
+        occluded: stars.skies.restored.hidden,
+        url: `${base}/starry_restored.jpg`,
+      },
+    },
+  };
+}
+
+export default function StreetSky({
+  lat,
+  lng,
+  cityId,
+  zoneId,
+  label,
+}: StreetSkyProps) {
   const [state, setState] = useState<State>({ status: "checking" });
   const [open, setOpen] = useState(false);
 
-  // Is the generator running at all? Checked per selection so the button never
-  // promises something that cannot happen.
   useEffect(() => {
     let cancelled = false;
     setState({ status: "checking" });
     setOpen(false);
-    fetch(`${STARRY_SERVICE_URL}/health`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("unhealthy"))))
-      .then(() => !cancelled && setState({ status: "ready" }))
-      .catch(() => !cancelled && setState({ status: "offline" }));
+
+    (async () => {
+      if (zoneId) {
+        try {
+          const pre = await loadPrecomputed(cityId, zoneId);
+          if (cancelled) return;
+          if (pre?.skies && pre.band) {
+            setState({ status: "done", result: pre });
+            return;
+          }
+        } catch {
+          // fall through to live service
+        }
+      }
+
+      try {
+        const r = await fetch(`${STARRY_SERVICE_URL}/health`, { cache: "no-store" });
+        if (!r.ok) throw new Error("unhealthy");
+        if (!cancelled) setState({ status: "ready" });
+      } catch {
+        if (!cancelled) setState({ status: "offline" });
+      }
+    })();
+
     return () => {
       cancelled = true;
     };
-  }, [lat, lng]);
+  }, [lat, lng, cityId, zoneId]);
 
   const generate = useCallback(() => {
     setState({ status: "working" });
-    const url = `${STARRY_SERVICE_URL}/starry?lat=${lat}&lng=${lng}`
-      + `&city=${encodeURIComponent(cityId)}`;
+    const url =
+      `${STARRY_SERVICE_URL}/starry?lat=${lat}&lng=${lng}` +
+      `&city=${encodeURIComponent(cityId)}`;
     fetch(url, { cache: "no-store" })
       .then((r) => r.json())
       .then((result: Result) => {
         if (!result.ok || !result.skies || !result.band) {
-          setState({ status: "error", message: result.error ?? "generation failed" });
+          setState({
+            status: "error",
+            message: result.error ?? "generation failed",
+          });
           return;
         }
         setState({ status: "done", result });
-        setOpen(true); // the point of pressing the button is to look at it
+        setOpen(true);
       })
       .catch((err: Error) => setState({ status: "error", message: err.message }));
   }, [lat, lng, cityId]);
 
-  if (state.status === "checking") return null;
+  if (state.status === "checking") {
+    return (
+      <div className="space-y-1">
+        <h3 className="text-sm font-medium">Stand on this street</h3>
+        <p className="text-xs text-muted-foreground">Loading street sky…</p>
+      </div>
+    );
+  }
 
   if (state.status === "offline") {
     return (
       <div className="space-y-1">
         <h3 className="text-sm font-medium">Stand on this street</h3>
         <p className="text-xs text-muted-foreground">
-          Start the generator to build a 360° night panorama for this spot:
+          No precomputed sky for this cell. Start the generator for on-demand
+          panoramas:
         </p>
         <code className="block rounded bg-secondary/60 px-2 py-1 text-[10px]">
           python pipeline/serve_starry.py
@@ -104,15 +202,15 @@ export default function StreetSky({ lat, lng, cityId, label }: StreetSkyProps) {
       {state.status === "ready" && (
         <>
           <button
+            type="button"
             onClick={generate}
-            className="w-full rounded-md bg-secondary/60 px-3 py-2 text-xs
-                       hover:bg-secondary transition-colors"
+            className="w-full rounded-md bg-secondary/60 px-3 py-2 text-xs transition-colors hover:bg-secondary"
           >
             Build the real sky over this corner
           </button>
           <p className="text-[10px] text-muted-foreground">
-            Stitches a 360° Street View panorama, relights it to night, then places
-            the stars actually above this spot. About 40 s the first time.
+            Stitches a 360° Street View panorama, relights it to night, then
+            places the stars actually above this spot. About 40 s the first time.
           </p>
         </>
       )}
@@ -129,6 +227,7 @@ export default function StreetSky({ lat, lng, cityId, label }: StreetSkyProps) {
             Could not build it here: {state.message}
           </p>
           <button
+            type="button"
             onClick={generate}
             className="text-[10px] text-muted-foreground underline"
           >
@@ -140,10 +239,11 @@ export default function StreetSky({ lat, lng, cityId, label }: StreetSkyProps) {
       {done?.skies && done.band && (
         <>
           <button
+            type="button"
             onClick={() => setOpen(true)}
             className="w-full overflow-hidden rounded-lg border border-border/60"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- locally generated */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- local static / generated */}
             <img
               src={done.skies.restored.url}
               alt="360° night panorama of this corner"
@@ -155,11 +255,12 @@ export default function StreetSky({ lat, lng, cityId, label }: StreetSkyProps) {
             {" · "}
             {done.skies.restored.visible} if the lights were shielded
             {done.cell?.bortle ? ` · Bortle ${done.cell.bortle}` : ""}
+            {done.cached ? " · precomputed" : ""}
           </p>
           <button
+            type="button"
             onClick={() => setOpen(true)}
-            className="w-full rounded-md bg-secondary/60 px-3 py-2 text-xs
-                       hover:bg-secondary transition-colors"
+            className="w-full rounded-md bg-secondary/60 px-3 py-2 text-xs transition-colors hover:bg-secondary"
           >
             Look around ↗
           </button>

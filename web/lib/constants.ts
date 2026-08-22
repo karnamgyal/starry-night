@@ -42,6 +42,15 @@ export const GLOBAL_ID = "global";
 // Rank-1 cell whose folder is fully populated. Not special-cased anywhere:
 // every top-10 zone gets the same treatment (SPEC §5 rule 2).
 export const DEMO_ZONE_ID = "toronto-15123"; // Downtown Yonge — has before/after renders
+// Demo city geometry — map opens here; pan/zoom clamped to this metro area.
+export const DEFAULT_CITY_CENTER: [number, number] = [-79.3832, 43.6532];
+export const DEFAULT_CITY_BBOX: [number, number, number, number] = [
+  -79.63926, 43.581, -79.11545, 43.85546,
+];
+/** Pad around city.bbox so the edge cells aren't clipped at min zoom. */
+export const CITY_BOUNDS_PADDING_DEG = 0.04;
+/** Can't zoom out past metro scale — keeps the globe from showing empty oceans. */
+export const CITY_MIN_ZOOM = 9.8;
 
 // ── Visual direction (SPEC §8) ──────────────────────────────────────────────
 // Mirrored as CSS variables in app/globals.css — change both together.
@@ -385,7 +394,7 @@ export const SKYGLOW_URL =
 export const SKYGLOW_RADIUS_KM = 3;
 
 // ── Zone panel (SPEC §8 state 3) ────────────────────────────────────────────
-export const PANEL_WIDTH_PX = 420;
+export const PANEL_WIDTH_PX = 460;
 export const STARS_COUNTER_MS = 1800;
 export const STARS_EASE_EXPONENT = 3; // ease-out cubic
 

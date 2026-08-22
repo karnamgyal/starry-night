@@ -34,22 +34,23 @@ export default function LayerToggle({
         type="button"
         onClick={() => onShowCellsChange(!showCells)}
         aria-pressed={showCells}
-        className="num flex w-full items-center justify-between rounded-lg border-2 px-3 py-2 text-xs font-medium tracking-wide transition-colors"
+        aria-label={showCells ? "Hide colored grid" : "Show colored grid"}
+        className="flex w-full items-center justify-between rounded-lg border-2 px-3 py-2.5 text-sm font-medium transition-colors"
         style={{
           borderColor: showCells ? COLORS.accent : "var(--border)",
           color: showCells ? COLORS.accent : "var(--muted-foreground)",
         }}
       >
-        <span>POLYGON OVERLAY</span>
+        <span>Colored grid</span>
         <span
-          className="rounded px-2 py-0.5 text-[10px]"
+          className="num rounded px-2 py-0.5 text-xs"
           style={{
             background: showCells ? COLORS.accent : "transparent",
             color: showCells ? "#fff" : "inherit",
             border: showCells ? "none" : "1px solid var(--border)",
           }}
         >
-          {showCells ? "ON" : "OFF"}
+          {showCells ? "On" : "Off"}
         </span>
       </button>
     </div>

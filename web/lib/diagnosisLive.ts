@@ -1,6 +1,5 @@
-// Live diagnosis copy: Duriscoe metrics only (ALR / Bortle / NELM).
-// Qualitative cause/caveat stay from diagnosis.json; numbers never come from
-// stale Falchi "severity" or homemade star tables when Duriscoe is available.
+// Short live copy. Survey waste → shield retrofit. Bright all-shielded cells
+// → skyglow-spill dimming / cutoff estimate so Downtown Yonge isn't $0.
 
 import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS } from "@/lib/constants";
 import type { Fixtures, Savings, Skyglow } from "@/lib/schemas";
@@ -13,72 +12,47 @@ function fmt(n: number, digits = NUMBER_MAX_DECIMALS): string {
   });
 }
 
-type SavingsWithMode = Savings & { wasteMode?: WasteMode };
+type SavingsWithMode = Savings & { wasteMode?: WasteMode; wasteShare?: number };
 
 export function liveDiagnosisCopy(args: {
-  name: string;
-  growthPctYr: number | undefined;
-  skyglow: Skyglow | null;
   fixtures: Fixtures;
   savings: SavingsWithMode;
-  bortle: number;
-}): { headline: string; fix: string } {
-  const { name, growthPctYr, skyglow, fixtures, savings, bortle } = args;
+  skyglow: Skyglow | null;
+}): { why: string; fix: string } {
+  const { fixtures, savings, skyglow } = args;
+  const n = Math.max(1, fixtures.n_images);
+  const { unshielded, partial } = fixtures.counts;
+  const mode = savings.wasteMode ?? "none";
 
-  const glowBits = skyglow
-    ? `Duriscoe ALR ${fmt(skyglow.alr, 2)}, Bortle ${skyglow.bortle_class}, NELM ${fmt(skyglow.nelm_crumey, 2)}`
-    : `Bortle ${bortle} (start Duriscoe API for ALR/NELM)`;
+  const sky = skyglow
+    ? `ALR ${fmt(skyglow.alr, 2)} · NELM ${fmt(skyglow.nelm_crumey, 2)}`
+    : "Sky glow is high";
 
-  let headline: string;
-  const wastePct = Math.round(
-    ((fixtures.counts.unshielded + 0.5 * fixtures.counts.partial) /
-      Math.max(1, fixtures.n_images)) *
-      100,
-  );
-  if (fixtures.counts.unshielded === 0 && fixtures.counts.partial === 0) {
-    headline =
-      `${name} has severe sky glow (${glowBits}) despite all sampled ` +
-      `fixtures being properly shielded.`;
-  } else if (wastePct >= 50) {
-    headline =
-      `${name} has severe light pollution (${glowBits}), with ` +
-      `~${wastePct}% of surveyed stock treated as wasteful (unshielded/partial).`;
+  let why: string;
+  if (unshielded === 0 && partial === 0) {
+    why =
+      mode === "skyglow-spill"
+        ? `${sky}. All ${n} sampled fixtures are shielded — leftover glow is spill from facades, signs, and over-bright heads.`
+        : `${sky}. All ${n} sampled fixtures are shielded — leftover glow is buildings, signs, and windows.`;
+  } else if (unshielded > 0) {
+    why = `${sky}. ${unshielded} of ${n} samples are unshielded, so light goes up and sideways.`;
   } else {
-    headline =
-      `${name} shows elevated sky glow (${glowBits}); ` +
-      `~${wastePct}% of surveyed stock is wasteful (unshielded or partial).`;
-  }
-
-  if (growthPctYr !== undefined) {
-    const arrow = growthPctYr > 0 ? "rising" : "declining";
-    headline += ` VNL trend is ${arrow} ${fmt(Math.abs(growthPctYr))}%/yr.`;
+    why = `${sky}. ${partial} of ${n} samples are only partly shielded.`;
   }
 
   let fix: string;
-  if (savings.unshielded_est <= 0) {
+  if (mode === "survey" && savings.unshielded_est > 0) {
     fix =
-      "No streetlight retrofit needed from this sample — focus on reducing " +
-      "decorative/commercial lighting and window spill if further reduction is desired.";
+      `Shield ~${fmt(savings.unshielded_est)} heads — save $${fmt(savings.dollars_yr)}/yr` +
+      (savings.payback_years != null ? ` · ${fmt(savings.payback_years)} yr payback.` : ".");
+  } else if (mode === "skyglow-spill" && savings.dollars_yr > 0) {
+    const pct = Math.round((savings.wasteShare ?? 0) * 100);
+    fix =
+      `Cut spill (~${pct}% of stock) with dimming, curfews, and tighter cutoff — ~$${fmt(savings.dollars_yr)}/yr` +
+      (savings.payback_years != null ? ` · ${fmt(savings.payback_years)} yr payback.` : ".");
   } else {
-    const pay =
-      savings.payback_years == null
-        ? "payback n/a"
-        : `paying back in ${fmt(savings.payback_years)} years`;
-    const target =
-      savings.wasteMode === "skyglow-spill"
-        ? "spill sources (facades / decorative / remaining upward light)"
-        : "unshielded fixtures";
-    const nelmBit = skyglow
-      ? ` Current Duriscoe NELM ${fmt(skyglow.nelm_crumey, 2)}` +
-        (savings.stars_after > savings.stars_before
-          ? ` could improve toward ~${fmt(savings.stars_after, 0)} estimated visible stars.`
-          : ".")
-      : "";
-    fix =
-      `Address an estimated ${fmt(savings.unshielded_est)} ${target} ` +
-      `at a cost of $${fmt(savings.retrofit_cost)}, ${pay}, saving ` +
-      `~$${fmt(savings.dollars_yr)}/yr.${nelmBit}`;
+    fix = "No streetlight retrofit from this sample. Cut facade, sign, and indoor spill instead.";
   }
 
-  return { headline, fix };
+  return { why, fix };
 }

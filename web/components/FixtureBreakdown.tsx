@@ -19,15 +19,14 @@ export default function FixtureBreakdown({ fixtures, poleCount }: FixtureBreakdo
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-medium">Fixtures</h3>
-        <span className="num text-sm text-primary">
+        <h3 className="text-base font-medium">Fixtures</h3>
+        <span className="num text-base text-primary">
           {Math.round(fixtures.pct_unshielded * 100)}% unshielded
         </span>
       </div>
       {poleCount != null && (
-        <p className="num text-xs text-muted-foreground">
-          {poleCount.toLocaleString(NUMBER_LOCALE)} light poles in this cell
-          (census) · sample labels below
+        <p className="num text-sm text-muted-foreground">
+          {poleCount.toLocaleString(NUMBER_LOCALE)} poles in this cell
         </p>
       )}
       {total > 0 && (
@@ -43,7 +42,7 @@ export default function FixtureBreakdown({ fixtures, poleCount }: FixtureBreakdo
           ))}
         </div>
       )}
-      <div className="flex gap-3 text-xs text-muted-foreground">
+      <div className="flex gap-3 text-sm text-muted-foreground">
         {FIXTURE_LABELS.map((label) => (
           <span key={label} className="flex items-center gap-1">
             <span
