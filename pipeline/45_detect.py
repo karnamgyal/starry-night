@@ -1,6 +1,6 @@
 """Per-fixture detection for the top-10 zones (Stage 1: zero-shot + classifier).
 
-  python 45_detect.py <city> [--apply] [--force]
+  python 45_detect.py <city> [--apply] [--force] [--model WEIGHTS.pt]
 
 For every top zone, aim the Street View camera at real poles from the city
 census (up to POLES_PER_ZONE inside the cell) and detect individual fixtures
@@ -17,6 +17,10 @@ Counts recompute from detected boxes when any exist (label3 keeps the 3-class
 scheme; pct_unshielded uses the collapsed partial->unshielded label). Images
 with no detection fall back to whole-image classification so per_image always
 covers every thumbnail.
+
+--model swaps Stage 1 (zero-shot boxes + crop classifier) for the fine-tuned
+YOLO11n (model/detect/train_yolo.py), which detects and classifies in one
+pass; its two classes have no "partial", so label3 == label.
 """
 from __future__ import annotations
 
@@ -38,6 +42,7 @@ from classify_crops import classify_boxes, collapse  # noqa: E402
 from aim import fetch_aimed  # noqa: E402
 
 POLES_PER_ZONE = 5
+FINETUNED_CONF = 0.25  # same floor as the zero-shot stage
 MIN_POLE_SEPARATION_M = 40  # spread picks along the block, not one intersection
 STAGE_DIR = PIPELINE_DIR / "raw" / "detect_stage"
 
@@ -78,12 +83,33 @@ def pick_spread(poles: list[tuple[float, float]], center: tuple[float, float],
     return picked
 
 
-def build_fixtures(images: list, threshold: float) -> Fixtures:
+def detect_finetuned(images: list, model_path: str) -> dict[str, list[dict]]:
+    """Stage 2: one-pass detection + classification with the fine-tuned YOLO."""
+    from ultralytics import YOLO
+
+    yolo = YOLO(model_path)
+    out: dict[str, list[dict]] = {}
+    for img in images:
+        result = yolo.predict(source=str(img), conf=FINETUNED_CONF, verbose=False)[0]
+        out[img.name] = [
+            {"xyxy": [round(v, 1) for v in b.xyxy[0].tolist()],
+             "label": result.names[int(b.cls[0])],
+             "label3": result.names[int(b.cls[0])],
+             "confidence": round(float(b.conf[0]), 4),
+             "det_confidence": round(float(b.conf[0]), 4)}
+            for b in result.boxes
+        ]
+    return out
+
+
+def build_fixtures(images: list, threshold: float, model_path: str | None = None) -> Fixtures:
     """Detect + classify every image; recompute counts from boxes if any."""
-    detections = detect(images)
+    finetuned = detect_finetuned(images, model_path) if model_path else None
+    detections = None if finetuned else detect(images)
     per_image, image_boxes, all_boxes = [], [], []
     for img in images:
-        boxes = classify_boxes(img, detections[img.name])
+        boxes = finetuned[img.name] if finetuned else \
+            classify_boxes(img, detections[img.name])
         image_boxes.append({"file": img.name, "boxes": boxes})
         all_boxes.extend(boxes)
         if boxes:
@@ -110,7 +136,7 @@ def build_fixtures(images: list, threshold: float) -> Fixtures:
     )
 
 
-def stage(city_id: str, force: bool) -> None:
+def stage(city_id: str, force: bool, model_path: str | None = None) -> None:
     constants = load_constants()
     threshold = float(constants["classifier"]["confidence_threshold"])
     zones = json.loads((DATA_DIR / city_id / "top.json").read_text())
@@ -146,7 +172,7 @@ def stage(city_id: str, force: bool) -> None:
             print(f"{zone['name']:<24}no imagery at all — skipped")
             continue
 
-        fixtures = build_fixtures(images, threshold)
+        fixtures = build_fixtures(images, threshold, model_path)
         write_json(out, fixtures.model_dump(mode="json", exclude_none=True))
 
         old = {}
@@ -179,11 +205,13 @@ def main() -> None:
     parser.add_argument("city")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--model", default=None,
+                        help="fine-tuned YOLO weights (Stage 2) instead of zero-shot + classifier")
     args = parser.parse_args()
     if args.apply:
         apply(args.city)
     else:
-        stage(args.city, args.force)
+        stage(args.city, args.force, args.model)
 
 
 if __name__ == "__main__":

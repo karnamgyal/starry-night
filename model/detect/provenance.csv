@@ -1,0 +1,776 @@
+file,source,label,split,label_derivation
+websearch_045d668d527a21a202009846c383e709878b6302.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_080c661fe043513079c0e3b7a3c0da5bcc48201b.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_0d314b7642def0443d039a6557c3c2683b4134e1.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_1763e42a7860ac7f63af6766fd091a1eb7e3fe12.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_19b0e23e6cb56714559f2d8db845b8563c76df55.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_1b88ee85994716f808def784b306b0f8d81d9954.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_1cfd9c029fd35583a6d6f55cc2e4ea43ad543606.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_20e900b859f3594d2481a374c8601da46e493c2a.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_21681c93e0198ff6f74fb2a1a6278a93410f2ec6.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_2439db9bbef5f09957d83ab0fbe92aa12e90d0c5.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_247b2d9be486c14ab0abfd41dce8d3ce7b19cf61.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_24e8b322741768fa9571825938436ec9ec02bdae.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_2736c521ec7bc016384da663a498aa40dcf3de70.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_294701b0a8aca465fdbfdd272e5973453caa259c.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_2b5fc3ece5782bdb32cd816f85ecd414fc15be2e.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_2c28aaaad414e9f39de943adf93577b0d7c4fc04.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_2ddc30eeb077af0a845f755d3e0cec9f0c1845b7.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_2f8cd6ebca29ff0bdde162d57ee9bde631b668d7.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_2f9810d1305b5f9b95b6393eadc037328bad0d8c.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_398558c617e72dd63c2b8543695dc8ca46924034.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_3c06ec69a5d4199b915e31d3d7b8387a381cc286.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_427d30c90b0e92ba2444c323546b38ac2329687b.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_4539870c9e34b2a5380d952268c25dd25df557b5.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_469e6fe3101676e6e3592436445d2979c5afb87f.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_4794934cb4b3b108c0f8a85b065ecb9fba9aaa19.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_494e7d8e29fe733b53887c6c590015f21b3aa576.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_4ef1ac22ed8fab9bca1311ead2df3c0f59ea90c2.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_51f01338f30651d250898688f8e55fcfa74cccee.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_521f4fdee303a035636a364c87aeba9734b298bb.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_52bbdf1f88acf2b013664016e14eafe99453a77d.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_580b510cdb78355c4c300b6a50c7786a241e66a2.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_59b2a0d896dad9e889536ab17f7c872d897c0f8a.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_5cabe528c48ef3e72909035973fa1a7ee30a542b.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_5e02bb3178df8e2ed0d63ac255296c9a32994eab.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_633a4637a26973319405ea3295b231e810e79135.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_661a32b8e34bf188ac697b529a44ee80dc7f8dab.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_667f680a5f8387c34ad3bd3abcca5b83240bc350.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_68943fe896f496f2c22d18929882833773f7856f.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_697ee6f2f02cd1b2d9231e62570c9ffdfaf9e089.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_69bee9fb85cd770feff9d09ce430173d7c83642e.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_6e1daac7c9cdc26a6fdd889f3df39623f6d704cc.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_6f55105a7ba7dd68402e57da4aa0a22da9e0047c.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_70d5ca54681e428403b4012e62e3850b0df3c011.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_727e78e1cfc8e5d0eac215a5dd6dd466fdc32479.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_7bfe93caef47c4f7d90c1074fe97448ac3f4bb6d.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_7e7224ae6f4892f502c6905423cf1838ea39e75d.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_7eac07d1ccbe3fde7d2994188da8e5f40394d4a7.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_810c634b5005cfb519f6a43b7b0ac4c6f3597259.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_82d882a706e0934c146b0488907a10471feaaaf4.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_86c9a0a357ddfa7872ba5fd5c58d96320a7897bd.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_871fea4b1f71f6b8683fd3694fde2f38f25d23fb.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_8762df769654ad90e8dbfff27ca3b1045b00f581.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_8850bec5aac171bed99200d977edac6ba1cd5bb8.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_8df180b050a36c86fa04202ede2d2b49e64f5ad3.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_94b86c6a9e203ab245df0dcb82c6f532022650da.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_97bd609532ffef904928bd455f29a0a9be00bfc5.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_9e6fc55f52f010d4d3d00692c7be9387423266a7.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_a32ad79904e593edc3fc1a45458d664d40e0d4e1.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_a494de0f52d85cbb7705d1a12136fdb85da1017a.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_a67265802a46afa74e191250e3d7177eae2e20d9.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_b30b6c18b4d6adb698ace236da98eb049de992b1.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_b45f33a753769245f5c1658dc118c40a7b87b072.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_c28ef252931f8d55b34ff433075fb123bdc805f6.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_c6c20f638760d48b40c8d804860fce97d6a7eab4.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_cf7fe9070ff0047fde83dfa425ad99633369d62d.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_d37414d8e5056fabaa1159c8a37b0c25c9ec57ed.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_dfc1d0ef902c3d1268ddf67a3c2cd667f37dd3af.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_e51b4765e2d5da975f725ec3f7a7768b77ca1f95.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_eb74c2d28dacae28d6394e24e1c117f824fc40ef.jpg,websearch,unshielded,val,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_f6f57d6561091eb4c23c7345d3d39ac9ee5197f5.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_faf1221d502fab85de2f64f81b229082e5449f50.jpg,websearch,unshielded,train,folder name 'partial' (Commons search phrase); box from YOLO-World
+websearch_055495f29ff7a4ef855a13cf8967632b80ce2fd6.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_05fd5885d38c8915921655cfd72fb30ff54643a8.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_08d5d6b097367ddf01213a813a7e7f6a8db4368c.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_0c25d22bc49ec35cb9d307f6c7a98b38e6f019cb.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_0c9b2af4021220737ac7eaf7ea6b27ac988c30e5.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_0cc144bf23d2b52dbdd864c1fd4fa0cc51ec1fe0.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_123eac64df818d8a9bfdd70f036e2ed051eb3aac.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_1a9059126cc8f0de80ca488c1381fc150fe850a6.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_1ad37f42562196b1267dfb5c15176310cc98f0ec.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_2d415885ef86b063b06f49b15ed085cdd8989388.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_2e096263184aae8171115209cbdf62fa8cf4e7b6.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_31f1bc71ed71b0750f897e250d2a0d9e69a16179.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_33d4bd1ee48571d6c435669a550b9e27a09f344b.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_36600f6d7fc46f249579f691304bd086a91f4c81.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_3724fedbf9e89b371281231ba4f87132006bb7cb.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_3a9abb200faf20df98de25997e2d8c4f1a009412.jpg,websearch,shielded,val,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_3d6865546dfba75884dc690267af3bfa559a97cf.jpg,websearch,shielded,val,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_452bacde8a6db05f2ef36e47905fbd5794905e85.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_45d0ee1c851aed5328223d4e3d18d09a5bead130.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_4a8c7274567305ce23c43cb95bc437fe61e50f65.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_50333285fbb3d418341edaa40887826f9a1f44f1.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_506b74a74ad53f106373bcab3b8aba730fe3665d.jpg,websearch,shielded,val,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_600db5e1c1c29891491e6cf780f0f763fe1477a8.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_699fb39f9219438e9cd524f5548b26123811923c.jpg,websearch,shielded,val,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_718a8377393135ed832a2f058faaadcdf7be864b.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_73d2949f33b3f78a7d19c26e4671cb310e6596c7.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_7b5455e1b297cebfcbaf84c6e0aa181a97b73fa7.jpg,websearch,shielded,val,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_7eeb9e5dcc02f762ce048ba5c4b04d094455cd32.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_8024d2b2b830efab0e412b91478ac71c7770a64c.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_87ad98157480c0ed8584c50b4f3a377d62094f78.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_8b21fd046cae595b5adea7bdc9009aa09fbaab17.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_8bbda22f0ff1faaccdd209e8d715c4ca2bfef579.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_8c38700181591b00aecbb88810b0901b75f1ea10.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_906e6651a611d0c1f636467f55aa8f15ce444e8c.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_91c5f2ed6cfb69290920cdfd707812a246657b7d.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_96547a5ef7143299e9f7e9ce6742536c124581c1.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_9972f16142a604e7d4d9e27fbec58934f05ef816.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_9ca4c4c43f1e0c6597e42f5c1b9aef934af83ae3.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_9d42314ed8d1175a50952602e94502feffb4bae4.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_9f55a6df2e7fae9ffd4c21f607f2983897e9cdc6.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_a3eed59cb98bd1d4c88fbe91f44a2041ca5ad796.jpg,websearch,shielded,val,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_a727c37e170ac3d978760e0dc878476eda0a33a5.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_ad2c10b82f4a380f88113db9d016d8c2e1a5639f.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_ae2430a66f033eea071f60659b51b6c8b5a71f75.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_b25663100ee212708d0deaa1c6efc6e74e234a04.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_b308ddbd4eaeb4d5a9626ad346d472c89145d64a.jpg,websearch,shielded,val,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_bc2854a10daef007d149b7a5805e7104db1837d5.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_c523eea746c9094f807d21fe15c562d5aa47fd16.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_cb435219ce844f5050c81df4720c2fb90d13eec7.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_ce2fedf26b12dcf72436e13e1fa17f3a929d9279.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_cfa5e0c8c2721cf28bb33ea4f30fa52eeb15fe75.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_d435d1f899527534ed64293bc65556b850d627f0.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_d4e1ef491ee1a9dfaf6f656ee87bedbd76004e96.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_da27f9373504092fe73b78a311ebb3800b4634f2.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_df061d8fa3143d6108babbc2b40cd4303a289f32.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_e29bd1602857eef40cd37a53550f2d8e8e8e9ca0.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_f16674d476c3c5cf3ac5dbff3be67be3779503fb.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_f2f54c760df4bca753e296fe54d9247fa5bafb9f.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_f592c14fe734ed8b5e56c470fefdb6514888f532.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_f7998806a79ac13acae1ca2e4fa6076953797019.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_fc67eda696b20908eff093ec618f13d645040c88.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_ff67f1f4b0144acf0b6febb64d5f8ce7eb33eff6.jpg,websearch,shielded,train,folder name 'shielded' (Commons search phrase); box from YOLO-World
+websearch_059254b4947b6ad99ad61298997e6117d9525779.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_0a3928c3c0fd5d2610db3a971c519f666a6bdddc.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_0c79989908f647ad15bfde90da405f040ec9c214.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_0f0c6b4b81241349e26b46ac355e325a65725135.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_11ca32af6abb781740c8829907ecd2deef79405d.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_13ff488a148dea39ff5df015ed2f60e26e96de3b.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_14559d3d9897755dc094651c981bc349537ec6a5.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_1460665a900226cc770667344bf5e85c270e8225.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_172509b0b5d53898445318d9806cd79c45b54dcf.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_189877e59350ed8c72de3bf4c19df469a8e407eb.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_1ce116907d87e266c4910ae3769eb6fe2d39df29.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_20d7463e13ea5c4bd5698981442e529c4a5f370a.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_2214a29e6b233eedc171ba5b21409083f3eb4821.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_22a3838926add738a9e0b62bfc918f9c58501786.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_243b147f4319b8d9eb3f031b78aa29b641512268.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_244d475824b00c932879493c9f3650b4055a9ea5.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_26c8f0e5c4f1c1156792b03140a310ad06bc1a76.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_27595ee2689996aab9c242fba9efd67a60e18372.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_2983a09343c7c43c9bb86d8c875e263ca39f1238.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_2b01349ab23ba4b53126b81c43a7576198ab51f0.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_2b6f1b64cd529706b71e6af2e4949583f7de6810.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_331b6eb1ed8b2394e635f9c4f7ee22c1bbe05385.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_3793d1b17a71b1d41731694a315c35a0ce92a73f.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_3dc035a0858bd326bcc01af69cb5bc0bae2003e9.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_3f0c426bb7473785f1ab707ed7c18602fa242243.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_431e89f22ea077bf74a4149940980fcf3a4aa037.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_43e1f5e8428d594546d5f9fca7540a87f8cb870b.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_480d2089ff4fcfa790847e4aa54ebd853663b646.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_4cc12d064efd151e860402c4528262362ac3724a.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_5478b35ff4232e50a00f3a6aa23dbe2607caa5d6.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_5bae4367e5687f9793c939c254f5a08c89c948a9.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_61f0be53d6697b117a1d54383cdc1b79be31c7c6.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_66b24c51a13cf0ec5475a4e80b81459d0c45c584.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_674e8e5f0f099c0575f18edd22a8da3a1f9b272e.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_68cb36a6d4a4d7d15fd79bfbc40c7633adbf8076.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_6ca0d8d071b2cd4714565ed8e5b8a27aa0b3f676.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_76626e5ed6e73604a155f8568a52946dc2366349.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_76f505904e57e27da86a6e96eedbc1f13e150f89.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_77c33daff15670389857884b21a2fa07155d30a5.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_7884f0811673f631baf9519a7487e019cc3a0ee5.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_7af33557f135b5ab5503600d9344f0cd0a0b8a97.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_7e8cf73f155f3499398597fa63c3c9ce3f77fbae.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_7ff61c8354c94efda06661f003379140e08ce7ff.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_8442c247e928686a161326f2090bab1a2ddfa1b8.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_8a7519a2f014963d1764dce9683b1d4110138d4a.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_8c4a923230853993401c335329c8e534d2d1ac57.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_8ce73d9569ac0fc85be052a697aa185159bbe0a0.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_91ab68188408a63e535b8ec8e3a3330f641981ff.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_94072cf85d967afc455d018a70e45dfb86359992.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_96d9167eb1c7371e90e1f60dba9c40f5e3e99fba.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_9dcaaff9092f88d08b09fa9f3fc2cd5c376e6257.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_9ea10c3601cf646be2118fa63726a01f11b46736.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_a12e222ad2aa195f19835e562154e309cc44404e.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_a1b2b7b5085ef6ffdaabf94d3d629d2104fd5a86.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_acff06622cbd599d3686f9fded1d90a676b8a774.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_ae38b17f92b265d9861b06c949b46aae2e8d811e.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_b03dd8cc3a18604e39372e376c96b724c5812d9c.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_b5ea2e70c33722909d562175f17d6dd4729a0003.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_bbcf99a2acb73b4d28ef8392c5e4dddfadd2df37.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_bec31e49d0caedf24aaa3158843e1d39cdfe3cc1.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_c096c108b200f3e321861afcca772defff7fab91.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_caa61f87d2112bc2577cd5e58855ad86777da15c.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_cc63b2f5b6f4a5a62f82d4bb329b6483b6af06ae.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_cec2bfc1d894fcc08e4a5b72b32aea0ee9b4b445.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_d3faa6774b0ca73f17945b5f7f44b6b68bfbd87c.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_d7b679e3535aa9345662322902063674876e91ab.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_d8d01f8dd96bdd66bc6641b8d621bef9574bdbbf.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_da6c0dcf244f6388e5669254d4deb842e3e0625b.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_dd19521779aabd1027984f3e640e3474502d378e.jpg,websearch,unshielded,val,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_df395bebf76d98fc2a9956376b6896a6edfbf148.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_e4decf691cb088067f3952c1c2c3bb94d9bcde98.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_e693f0909e3886033776d72ff432e5eed4d9cde0.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_e7abc9cba3efece26b5c7d07b9aa07894aaaee09.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_edaa93cfc3578e675c33b6cbe2d91784bb6edf0f.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_f581fe30d89234bb9994b149623d7abe3dafdaea.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_f6701ef92c4489dea79579fce273ebbe55497d8a.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_f7ed5fec1180c091ea554cd016851dfddd343ede.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_fbd6d8959f7275694c969b89447e8189c428cc61.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+websearch_ff37773059b519f5a9490328053c25ab2cd0f577.jpg,websearch,unshielded,train,folder name 'unshielded' (Commons search phrase); box from YOLO-World
+team16_Working_IMG_20240229_183216.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-05 at 21.23.57_682e60df.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG20240307185010_01.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_fault-1.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_192017.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_192332.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_192413.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_192512.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240409_190221.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240409_190320.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_050808.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051258.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_191243.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_192404.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_193322.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_191113.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693294162.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1710175965737.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569556.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569583.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569763.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_211653953.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_211932269.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-05 at 21.00.46_07a17843.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-04-21 at 14.47.16_cb46c145.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_211641447.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360596.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693388235.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_183106.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221617.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_222148.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240229_221734.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240301_065548.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_211756769.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240229_221747.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-03-05 at 21.24.07_6c0812f6.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0022.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0040.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0010.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240301-WA0006.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-04-22 at 22.04.40_16e0b319.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG20240307203445.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240409_185944.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-03-05 at 21.24.00_5220789e.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-04-21 at 21.53.45_78e39377.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-03 at 00.53.22_cb076f3e.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-03-05 at 21.24.05_b6036d11.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221110.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0048.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240309-WA0027.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0069.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0078.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG20240307203446.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221640.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221802.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240229_183012.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240301_065553.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-03 at 00.53.21_f34040fd.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_190809.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_192614.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_192902.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051958.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_191556.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_192744.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192506.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192515.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570028.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0024.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0033.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0042.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0030.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-05 at 19.17.54_fcca9dc8.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_050311.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_052201.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-04-22 at 22.04.40_600ae96b.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_211910658.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_212133957.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-04-21 at 21.53.08_2372a343.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710175823607.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-05 at 21.24.08_6d5ea61f.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-04-21 at 21.53.07_7a94d992.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-04-22 at 22.04.41_d61d2f6d.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0008.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0017.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0035.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0044.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0032.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240309-WA0020.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0071.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0080.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG20240307203313.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_182756.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-05 at 20.05.47_40c9ee90.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-06 at 19.22.48_142e1c80.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569771.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569852.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710175823629.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221552.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221615.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221642.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240301_063926.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_212041164.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1710175965954.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240302_051154.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_191101.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240302_051154.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240430_051332.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710175824034.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-05 at 20.05.47_9258c590.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG20240307184927_03.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_052756.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_053818.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_192831.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_191720.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_193412.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360443.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569936.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1710175965751.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693388265.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693294178.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693388228.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569737.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569809.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-03-05 at 21.24.06_d1b41312.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-03-05 at 21.24.01_5e6fba50.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-06 at 21.15.11_3ec27a1a.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693294168.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693294375.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1710175965977.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_211800043.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0047.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0017.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0035.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240309-WA0005.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240309-WA0023.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240309-WA0050.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0074.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_no_wok.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240301_065332.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0019.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0037.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240309-WA0004.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240309-WA0040.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_211900888.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-03 at 00.53.21_9f7eea7b.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570047.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570092.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570146.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710175824121.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-08 at 23.16.25_6043a8bb.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_190741.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_192037.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240409_190034.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051539.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_053429.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_191236.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_191551.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_191641.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_191917.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_192556.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_193924.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_190725.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_190734.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_193245.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_193614.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240409_185603.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_192619.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_192655.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192750.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_193623.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-03-05 at 21.23.59_01a0e8fd.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-05 at 19.17.53_aff32056.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-03-05 at 21.24.33_d57e96a3.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-04-22 at 22.04.39_7a7dc8c5.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240302_040728.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_191205.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051643.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051940.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_053704.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_191601.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_192132.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240430_051139.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG20240307184914.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0048.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0036.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0045.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240309-WA0015.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240309-WA0024.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240228-WA0015.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0066.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240301_065153.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360568.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693294364.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-04-21 at 21.53.06_7c786393.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_191648.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240409_185653.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693294390.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_050605.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051118.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_052144.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240430_051136.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG20240307184830.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_workin.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570078.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570177.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710175824242.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-05 at 19.18.27_d4a89658.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0037.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0046.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0067.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0076.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_220958.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-06 at 19.23.07_f4a315d7.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221133.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240301_065244.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569617.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569725.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569950.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG20240307184927_01.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221103.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG_20240301_065214.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240305_193559.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_191944.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_192925.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_193627.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051633.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_193310.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360435.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360525.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360534.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360543.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360552.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360561.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240302_040726.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051542.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_053126.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192856.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161569822.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710175823662.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710175823761.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570303.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570063.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570162.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570225.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_211703811.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240309_190619.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240409_190825.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_192639.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_192648.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_193539.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_190943.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192356.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192419.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192437.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192536.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_WhatsApp Image 2024-04-21 at 21.53.06_e16647cd.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570318.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051054.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051324.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_051630.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_053223.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_20240430_053520.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693388259.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_193858.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192558.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360581.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_1709693294152.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG20240307184611.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG20240307203439.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0025.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0034.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0031.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0070.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240306_211501189.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG20240307185009_01.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0014.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0023.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0032.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0050.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240301-WA0007.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240306-WA0029.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240309-WA0026.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0068.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240303-WA0077.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_183033.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_183213.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221229.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221355.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG_20240229_221526.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG20240307184550.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0012.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_IMG-20240303-WA0021.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_IMG-20240301-WA0005.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1709693360427.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_WhatsApp Image 2024-03-05 at 21.24.11_b88ce291.jpg,team16,shielded,val,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240305_190357.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_190209.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_NotWorking_20240309_192108.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570193.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+team16_Working_1710161570238.jpg,team16,shielded,train,Team16 Street-Light-Dataset (working/not-working cobra fixtures) -> shielded; box from YOLO-World
+edmonton_edm_0000_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0003_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0007_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0008_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0010_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0012_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0020_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0021_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0022_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0023_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0024_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0026_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0029_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0030_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0031_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0032_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0035_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0036_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0037_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0038_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0039_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0043_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0045_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0050_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0053_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0055_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0057_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0058_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0060_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0061_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0063_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0064_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0066_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0067_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0068_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0069_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0072_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0074_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0075_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0076_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0077_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0079_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0080_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0081_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0083_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0084_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0089_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0090_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0091_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0093_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0094_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0095_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0096_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0098_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0101_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0103_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0104_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0107_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0108_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0110_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0114_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0116_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0117_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0118_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0119_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0123_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0124_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0129_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0131_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0132_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0133_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0135_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0136_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0137_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0138_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0139_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0141_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0144_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0147_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0149_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0150_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0151_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0154_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0156_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0159_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0160_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0161_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0166_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0167_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0168_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0169_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0170_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0171_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0173_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0176_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0177_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0179_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0182_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0184_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0185_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0186_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0188_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0190_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0192_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0193_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0195_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0196_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0200_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0201_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0203_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0205_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0206_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0207_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0208_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0209_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0210_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0212_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0215_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0217_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0219_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0220_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0222_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0224_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0226_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0228_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0232_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0233_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0235_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0237_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0238_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0239_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0243_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0244_led.jpg,edmonton,shielded,train,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0249_led.jpg,edmonton,shielded,val,Edmonton rxke-mcvd inventory type=LED -> shielded; box from YOLO-World
+edmonton_edm_0250_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0252_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0253_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0254_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0259_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0260_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0262_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0263_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0269_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0270_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0272_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0274_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0278_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0280_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0286_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0287_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0292_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0293_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0294_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0301_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0302_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0303_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0304_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0306_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0312_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0315_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0323_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0324_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0325_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0326_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0328_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0329_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0332_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0333_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0335_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0336_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0338_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0339_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0340_mh.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=MH -> unshielded; box from YOLO-World
+edmonton_edm_0342_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0350_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0354_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0358_mh.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=MH -> unshielded; box from YOLO-World
+edmonton_edm_0359_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0362_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0364_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0366_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0371_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0372_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0373_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0377_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0378_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0379_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0380_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0383_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0384_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0386_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0387_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0388_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0389_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0390_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0391_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0392_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0393_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0394_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0395_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0396_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0397_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0399_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0401_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0405_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0406_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0408_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0414_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0415_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0417_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0418_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0419_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0420_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0421_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0422_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0423_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0424_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0425_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0426_mh.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=MH -> unshielded; box from YOLO-World
+edmonton_edm_0427_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0428_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0429_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0430_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0431_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0433_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0434_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0435_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0437_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0438_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0439_mh.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=MH -> unshielded; box from YOLO-World
+edmonton_edm_0440_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0442_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0446_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0448_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0451_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0452_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0453_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0454_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0455_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0459_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0461_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0462_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0463_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0464_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0465_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0468_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0469_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0470_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0471_hps.jpg,edmonton,unshielded,val,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0472_mh.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=MH -> unshielded; box from YOLO-World
+edmonton_edm_0473_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0474_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0475_mh.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=MH -> unshielded; box from YOLO-World
+edmonton_edm_0476_mh.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=MH -> unshielded; box from YOLO-World
+edmonton_edm_0477_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0482_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0486_mh.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=MH -> unshielded; box from YOLO-World
+edmonton_edm_0487_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0491_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0493_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0494_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0495_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World
+edmonton_edm_0499_hps.jpg,edmonton,unshielded,train,Edmonton rxke-mcvd inventory type=HPS -> unshielded; box from YOLO-World

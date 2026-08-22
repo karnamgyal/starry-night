@@ -1,0 +1,47 @@
+{
+ "model": "yolo11n fine-tuned",
+ "imgsz": 640,
+ "epochs": 40,
+ "held_out": {
+  "mAP50": 0.642,
+  "mAP50_95": 0.4857,
+  "per_class": {
+   "shielded": {
+    "precision": 0.7697,
+    "recall": 0.646
+   },
+   "unshielded": {
+    "precision": 0.6124,
+    "recall": 0.54
+   }
+  }
+ },
+ "edmonton_subset": {
+  "mAP50": 0.6074,
+  "mAP50_95": 0.502,
+  "per_class": {
+   "shielded": {
+    "precision": 0.9227,
+    "recall": 0.5128
+   },
+   "unshielded": {
+    "precision": 0.3696,
+    "recall": 0.5
+   }
+  }
+ },
+ "stage1_on_same_boxes": {
+  "n_boxes": 169,
+  "accuracy": 0.4201
+ },
+ "best_weights": "model/detect/shield_yolo11n.pt",
+ "dataset": {
+  "train": 641,
+  "val": 134,
+  "by_source": {
+   "websearch": 212,
+   "team16": 300,
+   "edmonton": 263
+  }
+ }
+}
