@@ -1,51 +1,201 @@
 {
-  "width": 2048,
-  "height": 626,
+  "width": 5120,
+  "height": 1564,
   "leftAzimuthDeg": 0.0,
   "centerAltDeg": 35.0,
   "vFovDeg": 110.0,
   "location": {
-    "lat": 43.65886170954099,
-    "lng": -79.38319011974873
+    "lat": 43.65904210193863,
+    "lng": -79.38315893380042
   },
   "requested": {
     "lat": 43.65899,
     "lng": -79.38323
   },
-  "pano_id": "xRZmQ3_VaR-WFBIg_lWxWg",
-  "date": "2024-07",
-  "attribution": "\u00a9 Google",
+  "pano_id": "CAoSFkNJSE0wb2dLRUlDQWdJQzRoNnphV1E.",
+  "date": "2017-03",
+  "attribution": "\u00a9 aperi media",
   "source": "Google Street View Static API",
   "tiles": [
     {
       "heading": 0.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 30.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 60.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 90.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 120.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 150.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 180.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 210.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 240.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 270.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 300.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 330.0,
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 0.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 30.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 60.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 90.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 120.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 150.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 180.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 210.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 240.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 270.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 300.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 330.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 0.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 30.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 60.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 90.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 120.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 150.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 180.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 210.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 240.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 270.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 300.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 330.0,
+      "pitch": 65.5,
+      "fov": 45.0
     },
     {
       "heading": 0.0,
@@ -55,10 +205,10 @@
   ],
   "tile_px": 640,
   "stats": {
-    "coverage_pct": 99.15,
-    "overlap_pairs": 18,
-    "overlap_mean_abs_diff": 9.38,
-    "overlap_worst": 23.54
+    "coverage_pct": 99.75,
+    "overlap_pairs": 216,
+    "overlap_mean_abs_diff": 2.59,
+    "overlap_worst": 6.07
   },
   "note": "Stitched from perspective frames; heading is true compass degrees, so x maps to azimuth exactly."
 }

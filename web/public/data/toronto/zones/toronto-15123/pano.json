@@ -1,6 +1,6 @@
 {
-  "width": 2048,
-  "height": 626,
+  "width": 5120,
+  "height": 1564,
   "leftAzimuthDeg": 0.0,
   "centerAltDeg": 35.0,
   "vFovDeg": 110.0,
@@ -19,33 +19,183 @@
   "tiles": [
     {
       "heading": 0.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 30.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 60.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 90.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 120.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 150.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 180.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 210.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 240.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 270.0,
+      "pitch": 2.5,
+      "fov": 45.0
     },
     {
       "heading": 300.0,
-      "pitch": 25.0,
-      "fov": 90.0
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 330.0,
+      "pitch": 2.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 0.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 30.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 60.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 90.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 120.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 150.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 180.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 210.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 240.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 270.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 300.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 330.0,
+      "pitch": 34.0,
+      "fov": 45.0
+    },
+    {
+      "heading": 0.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 30.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 60.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 90.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 120.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 150.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 180.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 210.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 240.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 270.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 300.0,
+      "pitch": 65.5,
+      "fov": 45.0
+    },
+    {
+      "heading": 330.0,
+      "pitch": 65.5,
+      "fov": 45.0
     },
     {
       "heading": 0.0,
@@ -55,10 +205,10 @@
   ],
   "tile_px": 640,
   "stats": {
-    "coverage_pct": 99.15,
-    "overlap_pairs": 18,
-    "overlap_mean_abs_diff": 3.99,
-    "overlap_worst": 6.28
+    "coverage_pct": 99.75,
+    "overlap_pairs": 216,
+    "overlap_mean_abs_diff": 3.66,
+    "overlap_worst": 11.45
   },
   "note": "Stitched from perspective frames; heading is true compass degrees, so x maps to azimuth exactly."
 }

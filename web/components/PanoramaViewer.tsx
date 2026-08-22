@@ -38,8 +38,8 @@ interface PanoramaViewerProps {
 }
 
 const DEG = Math.PI / 180;
-const MIN_FOV = 30;
-const MAX_FOV = 95;
+const MIN_FOV = 35;
+const MAX_FOV = 85;
 
 export default function PanoramaViewer({
   nowUrl,
@@ -72,7 +72,7 @@ export default function PanoramaViewer({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
-      75, mount.clientWidth / mount.clientHeight, 0.1, 1000);
+      65, mount.clientWidth / mount.clientHeight, 0.1, 1000);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -90,8 +90,9 @@ export default function PanoramaViewer({
     const thetaStart = (90 - topAlt) * DEG;
     const thetaLength = band.vFovDeg * DEG;
 
+    const RADIUS = 500;
     const geometry = new THREE.SphereGeometry(
-      500, 96, 64, 0, Math.PI * 2, thetaStart, thetaLength);
+      RADIUS, 96, 64, 0, Math.PI * 2, thetaStart, thetaLength);
     // Viewed from the inside, so flip the sphere rather than the texture --
     // flipping the texture would mirror the sky, which looks fine and is wrong.
     //
@@ -106,13 +107,27 @@ export default function PanoramaViewer({
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
 
+    // Fill the open bottom of the sphere band so looking down never reveals a
+    // black void. The disc sits exactly at the band's lower edge (altitude =
+    // centerAltDeg - vFovDeg/2) and is sized to the ring's radius at that theta.
+    const bottomTheta = thetaStart + thetaLength;
+    const floorY = RADIUS * Math.cos(bottomTheta);
+    const floorR = RADIUS * Math.sin(bottomTheta);
+    const floorGeo = new THREE.CircleGeometry(floorR + 2, 64);
+    const floorMat = new THREE.MeshBasicMaterial({ color: 0x080808 });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;   // lay flat in xz-plane, normal = +y
+    floorMesh.position.y = floorY;
+    scene.add(floorMesh);
+
     const loader = new THREE.TextureLoader();
     let loaded = 0;
     for (const [key, url] of [["now", nowUrl], ["restored", restoredUrl]] as const) {
       loader.load(url, (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.minFilter = THREE.LinearFilter;
-        tex.generateMipmaps = false;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
         texturesRef.current[key] = tex;
         loaded += 1;
         if (loaded === 2) setReady(true);
@@ -124,9 +139,9 @@ export default function PanoramaViewer({
       });
     }
 
-    // Look at the horizon to start, facing north.
+    // Look slightly upward to start (toward horizon + sky), facing north.
     let yaw = 0;
-    let pitch = 12 * DEG;
+    let pitch = 20 * DEG;
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -143,8 +158,9 @@ export default function PanoramaViewer({
       const k = (camera.fov / 75) * 0.0025;
       yaw -= (e.clientX - lastX) * k;
       pitch += (e.clientY - lastY) * k;
-      const limit = (band.vFovDeg / 2 - 5) * DEG;
-      pitch = Math.max(-limit, Math.min(limit, pitch));
+      // Clamp pitch: allow looking up to near-zenith, but only ~30° below
+      // horizontal so the floor disc (not a black void) is what you see.
+      pitch = Math.max(-30 * DEG, Math.min((band.vFovDeg / 2 - 5) * DEG, pitch));
       lastX = e.clientX;
       lastY = e.clientY;
     };
@@ -197,6 +213,8 @@ export default function PanoramaViewer({
       texturesRef.current = {};
       geometry.dispose();
       material.dispose();
+      floorGeo.dispose();
+      floorMat.dispose();
       renderer.dispose();
       if (el.parentNode === mount) mount.removeChild(el);
     };
