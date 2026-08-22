@@ -21,7 +21,7 @@ export default function LayerToggle({
     <div className="space-y-2">
       <Tabs value={layer} onValueChange={(v) => onLayerChange(v as MapLayer)}>
         <TabsList className="w-full">
-          <TabsTrigger value="severity" className="flex-1" disabled={!showCells}>
+          <TabsTrigger value="vnl" className="flex-1" disabled={!showCells}>
             VNL
           </TabsTrigger>
           <TabsTrigger value="growth" className="flex-1" disabled={!showCells}>

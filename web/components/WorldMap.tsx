@@ -21,20 +21,11 @@ import {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import {
-  BUILDING_FLOOR_HEIGHT_M,
-  BUILDING_LIT_CHANCE,
-  BUILDING_MIN_ZOOM,
-  BUILDING_ROOF_COLOR,
-  BUILDING_SOURCE_LAYER,
-  BUILDING_SOURCE_URL,
-  BUILDING_WALL_COLOR,
-  BUILDING_WINDOW_COLOR,
-  BUILDING_WINDOW_EMISSIVE,
-  BUILDING_WINDOW_WIDTH_M,
   CELL_FADE_OUT_ZOOM,
   CELL_FILL_OPACITY,
   CELL_SELECTED_LINE_WIDTH,
@@ -83,6 +74,10 @@ import {
   ZONE_ZOOM,
 } from "@/lib/constants";
 import { radianceForYear } from "@/lib/radiance";
+import {
+  buildCellGridIndex,
+  remapStreetlightIntensity,
+} from "@/lib/lampIntensity";
 import type {
   CellProperties,
   CellsGeoJSON,
@@ -90,9 +85,8 @@ import type {
   StreetlightsGeoJSON,
 } from "@/lib/schemas";
 import { buildNightLut } from "@/lib/nightLut";
-import { createLitBuildingsLayer } from "@/lib/building3d/layer";
 
-export type MapLayer = "severity" | "growth";
+export type MapLayer = "vnl" | "growth";
 
 export interface WorldMapHandle {
   flyToCity: (city: City, onArrive: () => void) => void;
@@ -100,13 +94,14 @@ export interface WorldMapHandle {
 }
 
 interface WorldMapProps {
+  city: City | null; // bbox + center for lamp→cell grid join
   globalCells: CellsGeoJSON | null;
   cells: CellsGeoJSON | null; // current city's cells (may still be loading)
   streetlights: StreetlightsGeoJSON | null; // OSM lamps, null until loaded
   layer: MapLayer;
   year: number | null;
   selectedId: string | null;
-  showCells: boolean; // the severity/growth grid can be switched off entirely
+  showCells: boolean; // the VNL/growth grid can be switched off entirely
   interactive: boolean; // false while in space: clicks/hovers are city-only
   onSelectCell: (cell: CellProperties) => void;
 }
@@ -115,9 +110,6 @@ const NIGHT_SOURCE = "night";
 const NIGHT_LAYER = "night-lights";
 const GLOBAL_SOURCE = "global-cells";
 const GLOBAL_LAYER = "global-cells-fill";
-const BUILDINGS_SOURCE = "generic-buildings";
-const BUILDINGS_LAYER = "generic-buildings";
-const BUILDINGS_KEEPER_LAYER = "generic-buildings-keepalive";
 const LIGHTS_SOURCE = "streetlights";
 const LIGHTS_BLOOM_LAYER = "streetlights-bloom";
 const LIGHTS_GLOW_LAYER = "streetlights-glow";
@@ -142,19 +134,6 @@ function cellOpacity(): Expression {
     CELL_FADE_OUT_ZOOM[0], CELL_FILL_OPACITY,
     CELL_FADE_OUT_ZOOM[1], CELL_STREET_OPACITY,
   ] as unknown as Expression;
-}
-
-/**
- * `#rrggbb` -> the [r, g, b] triple a GLSL `uniform3fv` wants.
- *
- * Deliberately NOT an sRGB->linear conversion. The custom buildings layer writes
- * straight into the map's 8-bit drawing buffer with no tone-mapping in front of
- * it, so the byte we hand the GPU is the byte the display shows; linearising
- * here would darken every colour by roughly half for nothing.
- */
-function rgb01(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
 function rampExpression(input: Expression, stops: Array<[number, string]>): Expression {
@@ -215,7 +194,7 @@ function fillColorExpression(layer: MapLayer, year: number | null): Expression {
     return rampExpression(
       ["coalesce", ["get", String(year), ["get", bucket]], 0], RADIANCE_RAMP);
   }
-  // Default: local VIIRS radiance — dark = less upward light, light = more.
+  // Default: EOG VNL radiance (stored as radiance or legacy severity field).
   return rampExpression(
     ["coalesce", ["get", "radiance"], ["get", "severity"], 0],
     RADIANCE_RAMP,
@@ -224,7 +203,7 @@ function fillColorExpression(layer: MapLayer, year: number | null): Expression {
 
 const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
   {
-    globalCells, cells, streetlights, layer, year, selectedId, showCells,
+    city, globalCells, cells, streetlights, layer, year, selectedId, showCells,
     interactive, onSelectCell,
   },
   ref,
@@ -238,6 +217,17 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
   onSelectCellRef.current = onSelectCell;
   const [mapReady, setMapReady] = useState(false);
   const [hovered, setHovered] = useState<{ cell: CellProperties; x: number; y: number } | null>(null);
+
+  // Glow tracks the same VNL (and scrubber year) as the cell fill.
+  const cellGridIndex = useMemo(() => {
+    if (!city || !cells) return null;
+    return buildCellGridIndex(city, cells);
+  }, [city, cells]);
+
+  const litStreetlights = useMemo(() => {
+    if (!streetlights || !cellGridIndex) return streetlights;
+    return remapStreetlightIntensity(streetlights, cellGridIndex, year);
+  }, [streetlights, cellGridIndex, year]);
 
   const stopSpin = () => {
     if (spinRef.current !== null) cancelAnimationFrame(spinRef.current);
@@ -339,7 +329,7 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         source: CELLS_SOURCE,
         slot: CELL_SLOT,
         paint: {
-          "fill-color": fillColorExpression("severity", null),
+          "fill-color": fillColorExpression("vnl", null),
           "fill-color-use-theme": "none",
           "fill-opacity": cellOpacity(),
         },
@@ -356,66 +346,6 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         },
         filter: ["==", ["get", "id"], ""],
       });
-      // Generic buildings. Standard leaves these as blank unlit boxes once
-      // show3dBuildings is off, so we draw them ourselves — through a
-      // CustomLayerInterface whose fragment shader we own, because no style-spec
-      // layer type can light windows one at a time (lib/constants.ts explains
-      // which three were tried and how each failed).
-      map.addSource(BUILDINGS_SOURCE, { type: "vector", url: BUILDING_SOURCE_URL });
-
-      // THIS EMPTY LAYER IS LOAD-BEARING. DO NOT DELETE IT.
-      //
-      // Mapbox only fetches tiles for sources a STYLE layer points at.
-      // Style.update() clears `sourceCache.used` on every single frame and
-      // re-sets it only while walking the style layer order — and a
-      // CustomLayerInterface is declared `source?: never`, so it can never mark
-      // its own source used. With `used === false`, SourceCache.update() takes
-      // the `idealTileIDs = []` branch: no tile is ever requested and
-      // querySourceFeatures() returns [] forever. The symptom is a completely
-      // correct custom layer that draws absolutely nothing, with no error
-      // anywhere. (Read out of the shipped mapbox-gl 3.29 source, not assumed.)
-      //
-      // So a style layer rides along purely to keep the source alive. Its filter
-      // can never match — `extrude` is the string "true" or absent, never this —
-      // so no bucket is built and nothing is tessellated or drawn; the tile
-      // itself still downloads and parses, which is all the custom layer needs.
-      // minzoom matters too: `used` is false while a layer is hidden, so this
-      // also gates the fetch to the zooms the custom layer actually draws at.
-      map.addLayer({
-        id: BUILDINGS_KEEPER_LAYER,
-        type: "fill",
-        source: BUILDINGS_SOURCE,
-        "source-layer": BUILDING_SOURCE_LAYER,
-        slot: CELL_SLOT,
-        minzoom: BUILDING_MIN_ZOOM,
-        // Matches NOTHING on purpose. This layer exists only so Mapbox loads
-        // the vector tiles that querySourceFeatures() reads in layer.ts —
-        // tile loading is driven by a visible layer REFERENCING the source
-        // layer, not by that layer drawing anything. Letting it actually draw
-        // put an opacity-0 fill over every building footprint, and a fill still
-        // writes depth: it clipped the bottom of every wall and read as a black
-        // band around each foundation. Setting visibility:"none" instead stops
-        // tile loading entirely and the buildings vanish — verified both ways.
-        filter: ["==", ["get", "extrude"], "__never__"],
-        paint: { "fill-opacity": 0 },
-      });
-
-      // Same source, slot and minzoom as the layer this replaces. Colours are
-      // 0..1 GPU uniforms rather than style-spec colour strings, hence rgb01().
-      map.addLayer(createLitBuildingsLayer({
-        id: BUILDINGS_LAYER,
-        slot: CELL_SLOT,
-        minzoom: BUILDING_MIN_ZOOM,
-        sourceId: BUILDINGS_SOURCE,
-        sourceLayer: BUILDING_SOURCE_LAYER,
-        wallColor: rgb01(BUILDING_WALL_COLOR),
-        windowColor: rgb01(BUILDING_WINDOW_COLOR),
-        roofColor: rgb01(BUILDING_ROOF_COLOR),
-        litChance: BUILDING_LIT_CHANCE,
-        floorHeight: BUILDING_FLOOR_HEIGHT_M,
-        windowWidth: BUILDING_WINDOW_WIDTH_M,
-        emissive: BUILDING_WINDOW_EMISSIVE,
-      }));
 
       // Street lamps last so they sit above the cell grid: the grid is the
       // measurement, the lamps are what produced it.
@@ -548,8 +478,8 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
     const map = mapRef.current;
     if (!map || !mapReady) return;
     (map.getSource(LIGHTS_SOURCE) as GeoJSONSource).setData(
-      (streetlights as unknown as GeoJSON.FeatureCollection | null) ?? EMPTY_FC);
-  }, [mapReady, streetlights]);
+      (litStreetlights as unknown as GeoJSON.FeatureCollection | null) ?? EMPTY_FC);
+  }, [mapReady, litStreetlights]);
 
   // Grid visibility. Hiding it also disables its hover/click targets below, so
   // a hidden grid cannot be selected by accident.
