@@ -1,0 +1,11 @@
+# Runtime for the on-demand sky generator (pipeline/serve_starry.py).
+#
+# Deliberately excludes ultralytics/torch: the detector is a PIPELINE step that
+# pre-bakes pano_boxes.json, and pulling ~2 GB of CUDA-less torch into the web
+# service to satisfy an endpoint the site can serve statically is not worth the
+# cold start. Deploy the detector separately if /detect is ever needed live.
+numpy>=1.26
+pillow>=10.0
+python-dotenv>=1.0
+pyyaml>=6.0
+requests>=2.31

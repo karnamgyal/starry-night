@@ -241,8 +241,9 @@ export default function StreetSky({
       <div className="space-y-1">
         <h3 className="text-sm font-medium">Stand on this street</h3>
         <p className="text-xs text-muted-foreground">
-          This corner has not been photographed yet. The surveyed zones each
-          have a 360° sky you can stand under.
+          No sky has been built for this corner yet — Street View almost
+          certainly covers it, but the panorama is generated on demand and the
+          generator is not running. The six surveyed zones each have one ready.
         </p>
         {process.env.NODE_ENV === "development" && (
           <code className="mt-1 block rounded-sm bg-[var(--surface-2)] px-2 py-1 text-[10px]">
