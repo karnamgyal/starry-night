@@ -296,11 +296,13 @@ export const LAMP_MODEL_INTENSITY_FLOOR = 0.45;
 // the head and fall to the ground, spreading to LAMP_CONE_RADIUS_M — the
 // beam's shape drawn as light itself. Seeded deterministically per particle
 // (visual only, never data). Brightness follows the lamp's measured `i`.
-export const LAMP_PARTICLES_PER_LAMP = 18;
-export const LAMP_PARTICLE_SIZE_PX = 4;
-export const LAMP_PARTICLE_COLOR = LAMP_GLOW_COLOR;
-export const LAMP_PARTICLE_OPACITY = 0.9;
-export const LAMP_PARTICLE_FALL_SPEED = 0.12; // full head→ground cycles per second
+export const LAMP_PARTICLES_PER_LAMP = 36;
+export const LAMP_PARTICLE_SIZE_PX = 5;
+export const LAMP_PARTICLE_COLOR = LAMP_GLOW_COLOR; // amber by the ground
+export const LAMP_PARTICLE_HOT_COLOR = "#fff6d8"; // near-white at the head
+export const LAMP_PARTICLE_OPACITY = 1;
+export const LAMP_PARTICLE_FALL_SPEED = 0.35; // full head→ground cycles per second
+export const LAMP_PARTICLE_TWINKLE = 0.4; // 0 = steady, 1 = full on/off flicker
 
 // ── Time-lapse playback (SPEC §10.3) ────────────────────────────────────────
 export const YEAR_FRAME_MS = 300;

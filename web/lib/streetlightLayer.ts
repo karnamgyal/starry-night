@@ -20,7 +20,9 @@ import {
   LAMP_MODEL_INTENSITY_FLOOR,
   LAMP_PARTICLE_COLOR,
   LAMP_PARTICLE_FALL_SPEED,
+  LAMP_PARTICLE_HOT_COLOR,
   LAMP_PARTICLE_OPACITY,
+  LAMP_PARTICLE_TWINKLE,
   LAMP_PARTICLE_SIZE_PX,
   LAMP_PARTICLES_PER_LAMP,
   LAMP_POLE_COLOR,
@@ -56,31 +58,41 @@ const PARTICLE_VERT = /* glsl */ `
   uniform float uRadius;
   uniform float uSizePx;
   uniform float uSpeed;
+  uniform float uTwinkle;
   attribute vec3 aLampPos;
   attribute vec3 aSeed;      // x: angle 0..2pi, y: radial 0..1, z: phase 0..1
   attribute float aBright;   // floored intensity 0..1
   varying float vAlpha;
+  varying float vHeat;       // 1 at the head -> 0 at the ground
   void main() {
     // t: 0 at the lamp head, 1 at the ground — loops with time.
     float t = fract(aSeed.z + uTime * uSpeed);
     float r = uRadius * t * aSeed.y;
     vec3 pos = aLampPos + vec3(cos(aSeed.x) * r, uHeight * (1.0 - t), sin(aSeed.x) * r);
     gl_Position = projectionMatrix * vec4(pos, 1.0);
-    gl_PointSize = uSizePx * (0.6 + 0.4 * aBright);
+    // Bigger near the head, and a size spread between particles.
+    gl_PointSize = uSizePx * (0.6 + 0.4 * aBright) * (1.3 - 0.5 * t) * (0.7 + 0.6 * aSeed.y);
+    // Per-particle twinkle at staggered rates.
+    float tw = 1.0 - uTwinkle * (0.5 + 0.5 * sin(uTime * (3.0 + 5.0 * aSeed.y) + aSeed.x * 40.0));
     // Fade in leaving the head, fade out into the ground pool.
-    vAlpha = aBright * smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.75, 1.0, t));
+    vAlpha = aBright * tw * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.75, 1.0, t));
+    vHeat = 1.0 - t;
   }
 `;
 
 const PARTICLE_FRAG = /* glsl */ `
   precision mediump float;
   uniform vec3 uColor;
+  uniform vec3 uHotColor;
   uniform float uOpacity;
   varying float vAlpha;
+  varying float vHeat;
   void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     float disc = smoothstep(0.5, 0.05, d);
-    gl_FragColor = vec4(uColor, 1.0) * (disc * vAlpha * uOpacity);
+    // Near-white as it leaves the head, cooling to amber on the way down.
+    vec3 color = mix(uColor, uHotColor, vHeat * vHeat);
+    gl_FragColor = vec4(color, 1.0) * (disc * vAlpha * uOpacity);
   }
 `;
 
@@ -148,7 +160,9 @@ export function createStreetlightModelLayer(id: string): StreetlightModelLayer {
         uSizePx: { value: LAMP_PARTICLE_SIZE_PX * Math.min(window.devicePixelRatio, 2) },
         uSpeed: { value: LAMP_PARTICLE_FALL_SPEED },
         uColor: { value: new THREE.Color(LAMP_PARTICLE_COLOR) },
+        uHotColor: { value: new THREE.Color(LAMP_PARTICLE_HOT_COLOR) },
         uOpacity: { value: LAMP_PARTICLE_OPACITY },
+        uTwinkle: { value: LAMP_PARTICLE_TWINKLE },
       },
       transparent: true,
       blending: THREE.AdditiveBlending,
