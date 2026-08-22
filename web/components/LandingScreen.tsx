@@ -11,6 +11,7 @@
 // small or absent, and the only saturated colour is on the planet itself and
 // one action.
 
+import CursorSky from "@/components/CursorSky";
 import LandingGlobe from "@/components/LandingGlobe";
 import { GLOBAL_LIGHT_STATS } from "@/lib/sources";
 
@@ -26,6 +27,9 @@ export default function LandingScreen({ exiting, onExplore }: LandingScreenProps
         exiting ? "pointer-events-none scale-[1.03] opacity-0" : "scale-100 opacity-100"
       }`}
     >
+      {/* Blank cosmos until the pointer moves over it. */}
+      <CursorSky />
+
       <BackdropGeometry />
 
       {/* The planet is an anchor, not an illustration slotted into a column:
