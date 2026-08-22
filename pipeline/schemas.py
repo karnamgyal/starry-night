@@ -68,6 +68,21 @@ class CellProperties(StrictModel):
     growth_pct_yr: Optional[float] = None
     years: Optional[dict[str, float]] = None
     proj: Optional[dict[str, float]] = None
+    proj_source: Optional[str] = None  # e.g. "ols" | "xgboost_residual" (25_forecast_ml.py)
+    # Duriscoe/VNL enrichment (viirs_duriscoe pipeline) — mirrors the extra
+    # keys zod silently strips; listed here so extra="forbid" still catches
+    # genuine drift.
+    radiance: Optional[float] = None
+    units: Optional[str] = None
+    nasa_date: Optional[str] = None
+    source: Optional[str] = None
+    color_by: Optional[str] = None
+    alr: Optional[float] = None
+    mu_allsky: Optional[float] = None
+    nelm_crumey: Optional[float] = None
+    table3_class: Optional[str] = None
+    duriscoe_radius_km: Optional[float] = None
+    duriscoe_source: Optional[str] = None
 
     @field_validator("years")
     @classmethod
