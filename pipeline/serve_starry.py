@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -48,6 +49,46 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _origin(self) -> str:
+        """This service's own base URL, as the client reached it.
+
+        Taken from the request rather than configured, so the same code serves
+        localhost in development and an https host behind Render's proxy in
+        production. X-Forwarded-Proto is what carries the real scheme there.
+        """
+        proto = self.headers.get("X-Forwarded-Proto", "http").split(",")[0].strip()
+        host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host")             or f"127.0.0.1:{self.server.server_address[1]}"
+        return f"{proto}://{host}"
+
+    def _serve_media(self, path: str) -> None:
+        """Serve a generated file out of the data directory.
+
+        Path-checked against DATA_DIR: a request may only reach files the
+        generator itself wrote, never anywhere else on the host.
+        """
+        rel = urllib.parse.unquote(path[len("/media/"):])
+        target = (DATA_DIR / rel).resolve()
+        try:
+            target.relative_to(DATA_DIR.resolve())
+        except ValueError:
+            self._send(403, {"ok": False, "error": "outside the data directory"})
+            return
+        if not target.is_file():
+            self._send(404, {"ok": False, "error": "not found"})
+            return
+
+        types = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+                 ".mp3": "audio/mpeg", ".json": "application/json"}
+        body = target.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", types.get(target.suffix.lower(),
+                                                   "application/octet-stream"))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "public, max-age=3600")
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_OPTIONS(self) -> None:  # noqa: N802
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -58,6 +99,9 @@ class Handler(BaseHTTPRequestHandler):
         url = urllib.parse.urlparse(self.path)
         query = urllib.parse.parse_qs(url.query)
 
+        if url.path.startswith("/media/"):
+            self._serve_media(url.path)
+            return
         if url.path == "/health":
             self._send(200, {"ok": True})
             return
@@ -102,14 +146,21 @@ class Handler(BaseHTTPRequestHandler):
                              "detail": proc.stdout[-400:]})
             return
 
-        # Hand back URLs the static site can fetch, not filesystem paths.
+        # URLs must be ABSOLUTE and point at THIS service.
+        #
+        # They used to be site-relative ("/data/toronto/live/..."), which works
+        # only while the generator and the site share a filesystem. Deployed as
+        # a separate web service they do not: the images sit on the API's disk,
+        # the static host has never heard of them, and every one 404s. So the
+        # service serves its own output and says where it is.
         if summary.get("ok") and summary.get("dir"):
-            base = "/" + summary["dir"].replace("\\", "/").removeprefix("data/")
-            base = "/data" + base if not base.startswith("/data") else base
+            rel = summary["dir"].replace("\\", "/").removeprefix("data/")
+            base = f"{self._origin()}/media/{rel.removeprefix('/')}"
             for sky in summary.get("skies", {}).values():
                 sky["url"] = f"{base}/{sky['image']}"
             summary["pano_url"] = f"{base}/pano.jpg"
             summary["night_url"] = f"{base}/night.jpg"
+            summary["asset_base"] = base
         self._send(200 if summary.get("ok") else 422, summary)
 
     def _detect(self, query: dict) -> None:
@@ -138,8 +189,11 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--port", type=int, default=8787)
-    ap.add_argument("--host", default="127.0.0.1")
+    # PORT and HOST come from the environment when deployed as a web service
+    # (Render assigns the port and requires binding 0.0.0.0); the flags remain
+    # for local use.
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8787)))
+    ap.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
     args = ap.parse_args()
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"starry service on http://{args.host}:{args.port}")

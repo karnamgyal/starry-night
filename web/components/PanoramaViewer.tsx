@@ -237,6 +237,10 @@ export default function PanoramaViewer({
     scene.add(floorMesh);
 
     const loader = new THREE.TextureLoader();
+    // Panoramas can be served by the generator service on another origin. Without
+    // this the texture loads but taints the canvas, and preserveDrawingBuffer
+    // reads start throwing.
+    loader.setCrossOrigin("anonymous");
     let loaded = 0;
     for (const [key, url] of [["now", nowUrl], ["restored", restoredUrl]] as const) {
       loader.load(url, (tex) => {

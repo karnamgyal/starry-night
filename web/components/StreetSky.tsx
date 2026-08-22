@@ -32,6 +32,8 @@ type Result = {
   pano_url?: string;
   cell?: { bortle?: number };
   band?: PanoramaBand;
+  /** Where the generator serves this run's files (absolute when deployed). */
+  asset_base?: string;
   skies?: { now: Sky; restored: Sky };
   /** Guided tour, when one has been generated for this spot. */
   narration?: Narration | null;
@@ -335,7 +337,7 @@ export default function StreetSky({
           label={label}
           attribution={done.pano?.attribution}
           narration={done.narration}
-          assetBase={done.assetBase}
+          assetBase={done.assetBase ?? done.asset_base}
           fixtures={fixtures}
           onClose={() => setOpen(false)}
         />
