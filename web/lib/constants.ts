@@ -37,50 +37,50 @@ export const DEFAULT_CITY_ID = "toronto";
 export const GLOBAL_ID = "global";
 // Rank-1 cell whose folder is fully populated. Not special-cased anywhere:
 // every top-10 zone gets the same treatment (SPEC §5 rule 2).
-export const DEMO_ZONE_ID = "toronto-3736"; // Bay Street Corridor
+export const DEMO_ZONE_ID = "toronto-12513"; // Islington–Etobicoke Centre (rank 1)
 
 // ── Visual direction (SPEC §8) ──────────────────────────────────────────────
 // Mirrored as CSS variables in app/globals.css — change both together.
 export const COLORS = {
-  ground: "#0F1020",
-  panel: "#171934",
-  text: "#ECEAF6",
-  accent: "#E8A33D", // sodium-vapor amber: selected zone, primary button, hot end of ramp
+  ground: "#ffffff",
+  panel: "#ffffff",
+  text: "#272b33",
+  accent: "#1a74e9", // Eco-Pulse blue: selected zone, primary actions, slider handle
 } as const;
 
-// Severity ramp, tier 1 = worst (SPEC §8 lists it tier 5 → 1).
+// Severity ramp, tier 1 = worst — Eco-Pulse red→green→blue (team call,
+// supersedes the SPEC §8 sodium ramp; red reads instantly as "worst").
 export const TIER_COLORS: Record<number, string> = {
-  1: "#E2715C",
-  2: "#E8A33D",
-  3: "#C7A24A",
-  4: "#4C6FC2",
-  5: "#2F3F8F",
+  1: "#ef4444",
+  2: "#f97316",
+  3: "#eab308",
+  4: "#22c55e",
+  5: "#3b82f6",
 };
 
-// Growth layer: single-hue teal ramp so it can never be confused with the
+// Growth layer: single-hue violet ramp so it can never be confused with the
 // severity ramp. Stops are [growth %/yr, color].
 export const GROWTH_RAMP: Array<[number, string]> = [
-  [0, "#122A33"],
-  [3, "#1E6E7A"],
-  [8, "#43D0DE"],
+  [0, "#ede9fe"],
+  [3, "#a78bfa"],
+  [8, "#6d28d9"],
 ];
 
-// Radiance ramp for the year time-lapse: same hues as the severity ramp,
-// applied to per-year values (VIIRS nW/cm²/sr; downtown Toronto peaks ~135).
-// Stops are [radiance value, color].
+// Radiance ramp for the year time-lapse (VIIRS nW/cm²/sr; downtown Toronto
+// peaks ~135): classic YlOrRd heat ramp for the light basemap.
 export const RADIANCE_RAMP: Array<[number, string]> = [
-  [0, "#171934"],
-  [10, "#2F3F8F"],
-  [30, "#4C6FC2"],
-  [60, "#C7A24A"],
-  [95, "#E8A33D"],
-  [135, "#E2715C"],
+  [0, "#ffffcc"],
+  [10, "#fed976"],
+  [30, "#fd8d3c"],
+  [60, "#f03b20"],
+  [95, "#bd0026"],
+  [135, "#800026"],
 ];
 
 export const FIXTURE_COLORS: Record<FixtureLabel, string> = {
-  shielded: TIER_COLORS[5],
+  shielded: TIER_COLORS[4], // green = good
   partial: TIER_COLORS[3],
-  unshielded: TIER_COLORS[1],
+  unshielded: TIER_COLORS[1], // red = bad
 };
 
 // ── Globe (SPEC §8 state 1) ─────────────────────────────────────────────────
@@ -99,7 +99,7 @@ export const GLOBE_MAX_CELLS = 5000; // display cap by rank; real global file is
 
 // ── City map (SPEC §8 state 2) ──────────────────────────────────────────────
 export const BASEMAP_STYLE_URL =
-  "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+  "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 export const CITY_ZOOM = 11;
 export const ZONE_ZOOM = 15;
 export const MAP_FLY_MS = 1200;
