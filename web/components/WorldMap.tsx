@@ -41,16 +41,17 @@ import {
   GROWTH_RAMP,
   LIGHTS_FADE_ZOOM,
   LIGHTS_SLOT,
-  LIGHT_BLOOM_BLUR,
-  LIGHT_BLOOM_OPACITY,
-  LIGHT_BLOOM_RADIUS,
-  LIGHT_COLOR_RAMP,
-  LIGHT_CORE_OPACITY,
-  LIGHT_CORE_RADIUS,
-  LIGHT_GLOW_BLUR,
-  LIGHT_GLOW_OPACITY,
-  LIGHT_GLOW_RADIUS,
-  LIGHT_MIN_SCALE,
+  OVERLAY_EMISSIVE_STRENGTH,
+  STREETLIGHT_CORE_COLOR,
+  STREETLIGHT_CORE_OPACITY,
+  STREETLIGHT_CORE_RADIUS_PX,
+  STREETLIGHT_FADE_ZOOM,
+  STREETLIGHT_HALO_BLUR,
+  STREETLIGHT_HALO_COLOR,
+  STREETLIGHT_HALO_OPACITY,
+  STREETLIGHT_HALO_RADIUS_PX,
+  STREETLIGHT_MODEL_MIN_ZOOM,
+  STREETLIGHT_SIZE_ZOOM,
   MAPBOX_BASEMAP_CONFIG,
   MAPBOX_STYLE_URL,
   MAPBOX_TOKEN,
@@ -115,7 +116,6 @@ const NIGHT_LAYER = "night-lights";
 const GLOBAL_SOURCE = "global-cells";
 const GLOBAL_LAYER = "global-cells-fill";
 const LIGHTS_SOURCE = "streetlights";
-const LIGHTS_BLOOM_LAYER = "streetlights-bloom";
 const LIGHTS_GLOW_LAYER = "streetlights-glow";
 const LIGHTS_CORE_LAYER = "streetlights-core";
 const CELLS_SOURCE = "cells";
@@ -151,41 +151,14 @@ function tierMatch(): Expression {
   return byTier as unknown as Expression;
 }
 
-/**
- * Per-lamp size multiplier from its intensity, floored so the dimmest lamps
- * still read as lamps. Multiplying a zoom interpolation by a data-driven scale
- * is the only way to get "bigger as you descend AND bigger where it is brighter"
- * out of one paint property.
- */
-function intensityScale(): Expression {
-  return ["+", LIGHT_MIN_SCALE,
-    ["*", 1 - LIGHT_MIN_SCALE, ["coalesce", ["get", "i"], 0]],
+function zoomScale(range: [number, number], px: [number, number]): Expression {
+  return ["interpolate", ["linear"], ["zoom"], range[0], px[0], range[1], px[1],
   ] as unknown as Expression;
 }
 
-function lampRadius([near, far]: [number, number]): Expression {
-  const scale = intensityScale();
-  return ["interpolate", ["linear"], ["zoom"],
-    LIGHTS_FADE_ZOOM[0], ["*", near, scale],
-    18, ["*", far, scale],
-  ] as unknown as Expression;
-}
-
-/**
- * A ["zoom"] expression is only legal as the OUTERMOST expression in a paint
- * property — nesting it inside a multiply throws at addLayer, and because that
- * happens inside the style.load handler it aborts the whole handler: no lights,
- * no mapReady, and therefore no data in any source. A blank map from one bad
- * paint value.
- *
- * So the zoom interpolation stays on the outside and the per-lamp term rides in
- * the stop values instead. Same result, legal shape. lampRadius() above already
- * had this shape, which is why it did not trip.
- */
-function lampOpacity(max: number): Expression {
-  return ["interpolate", ["linear"], ["zoom"],
-    LIGHTS_FADE_ZOOM[0], 0,
-    LIGHTS_FADE_ZOOM[1], ["*", max, intensityScale()],
+/** Fade in over `range`, then hold at `to` — for layers that stay visible. */
+function zoomFadeIn(range: [number, number], to: number): Expression {
+  return ["interpolate", ["linear"], ["zoom"], range[0], 0, range[1], to,
   ] as unknown as Expression;
 }
 
@@ -356,30 +329,32 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
       // measurement, the lamps are what produced it.
       map.addSource(LIGHTS_SOURCE, { type: "geojson", data: EMPTY_FC });
 
-      const lampColor = rampExpression(
-        ["coalesce", ["get", "i"], 0] as unknown as Expression, LIGHT_COLOR_RAMP);
-
-      // Bloom -> glow -> core, drawn in that order so the bright core lands on
-      // top. Additive stacking of three translucent discs is what turns a dot
-      // into something that reads as emitting light.
+      // Uniform bright amber halo + warm-white core per lamp (team-preferred
+      // look): every fixture reads as a light at full strength. Emissive and
+      // theme-exempt so neither the scene lighting nor the LUT can dim them.
       for (const lamp of [
-        { id: LIGHTS_BLOOM_LAYER, radius: LIGHT_BLOOM_RADIUS,
-          blur: LIGHT_BLOOM_BLUR, opacity: LIGHT_BLOOM_OPACITY },
-        { id: LIGHTS_GLOW_LAYER, radius: LIGHT_GLOW_RADIUS,
-          blur: LIGHT_GLOW_BLUR, opacity: LIGHT_GLOW_OPACITY },
-        { id: LIGHTS_CORE_LAYER, radius: LIGHT_CORE_RADIUS,
-          blur: 0, opacity: LIGHT_CORE_OPACITY },
+        { id: LIGHTS_GLOW_LAYER, radius: STREETLIGHT_HALO_RADIUS_PX,
+          color: STREETLIGHT_HALO_COLOR, blur: STREETLIGHT_HALO_BLUR,
+          opacity: STREETLIGHT_HALO_OPACITY, maxzoom: null },
+        // Core dots hand off to the 3D lamp posts at street zoom.
+        { id: LIGHTS_CORE_LAYER, radius: STREETLIGHT_CORE_RADIUS_PX,
+          color: STREETLIGHT_CORE_COLOR, blur: 0,
+          opacity: STREETLIGHT_CORE_OPACITY,
+          maxzoom: STREETLIGHT_MODEL_MIN_ZOOM },
       ]) {
         map.addLayer({
           id: lamp.id,
           type: "circle",
           source: LIGHTS_SOURCE,
           slot: LIGHTS_SLOT,
+          minzoom: STREETLIGHT_FADE_ZOOM[0],
+          ...(lamp.maxzoom !== null ? { maxzoom: lamp.maxzoom } : {}),
           paint: {
-            "circle-color": lampColor,
-            "circle-radius": lampRadius(lamp.radius),
+            "circle-color": lamp.color,
+            "circle-radius": zoomScale(STREETLIGHT_SIZE_ZOOM, lamp.radius),
             "circle-blur": lamp.blur,
-            "circle-opacity": lampOpacity(lamp.opacity),
+            "circle-opacity": zoomFadeIn(STREETLIGHT_FADE_ZOOM, lamp.opacity),
+            "circle-emissive-strength": OVERLAY_EMISSIVE_STRENGTH,
             // Glow lies on the ground rather than billboarding, so it stays
             // anchored to the street when the camera tilts.
             "circle-pitch-alignment": "map",

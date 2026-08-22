@@ -252,6 +252,21 @@ export const LIGHT_CORE_OPACITY = 1.0;
 // Kept low so low-VNL tiles read clearly dimmer than downtown cores.
 export const LIGHT_MIN_SCALE = 0.25;
 
+// ── Streetlight glow circles (uniform bright amber, team-preferred look) ────
+// Two stacked circles per lamp — soft amber halo under a warm-white core —
+// at full strength regardless of cell VNL: every fixture reads as a light.
+// Self-lit (emissive) so the basemap's scene lighting can't dim them.
+export const STREETLIGHT_FADE_ZOOM: [number, number] = [12, 13.5];
+export const STREETLIGHT_SIZE_ZOOM: [number, number] = [13, 17.5];
+export const STREETLIGHT_CORE_RADIUS_PX: [number, number] = [1.5, 5];
+export const STREETLIGHT_HALO_RADIUS_PX: [number, number] = [4, 16];
+export const STREETLIGHT_CORE_COLOR = "#fff3c4"; // warm white core
+export const STREETLIGHT_HALO_COLOR = "#ff9d2e"; // sodium-amber glow
+export const STREETLIGHT_CORE_OPACITY = 1;
+export const STREETLIGHT_HALO_OPACITY = 0.7;
+export const STREETLIGHT_HALO_BLUR = 1; // full soft-edge blur
+export const OVERLAY_EMISSIVE_STRENGTH = 1;
+
 // ── 3D lamp posts (three.js custom layer, streetlightLayer.ts) ──────────────
 // Past this zoom each rendered lamp also gets an instanced 3D model: a pole
 // with a glowing head casting a translucent downward light cone. The circle
@@ -270,7 +285,9 @@ export const LAMP_CONE_OPACITY = 0.22;
 export const LAMP_POLE_COLOR = "#3a3f45";
 export const LAMP_HEAD_COLOR = "#fff3c4"; // warm white, same family as LAMP_GLOW_COLOR
 export const LAMP_CONE_COLOR = LAMP_GLOW_COLOR;
-export const LAMP_MODEL_INTENSITY_FLOOR = 0.35;
+// 1 = uniform full-brightness models (team-preferred look); lower to let the
+// per-lamp measured intensity dim heads and cones again.
+export const LAMP_MODEL_INTENSITY_FLOOR = 1;
 
 // ── Time-lapse playback (SPEC §10.3) ────────────────────────────────────────
 export const YEAR_FRAME_MS = 300;
