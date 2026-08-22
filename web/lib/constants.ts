@@ -436,3 +436,16 @@ function range(start: number, end: number): number[] {
 // running rather than breaking the map.
 export const STARRY_SERVICE_URL =
   process.env.NEXT_PUBLIC_STARRY_SERVICE_URL ?? "http://127.0.0.1:8787";
+
+/**
+ * Whether to try the local generator at all.
+ *
+ * A deployed build must not: the default points at 127.0.0.1, which on a
+ * visitor's machine is THEIR computer, and over HTTPS the browser blocks the
+ * plain-http request as mixed content before it is even attempted. Either way
+ * it can only fail, so the attempt is skipped unless a service URL was
+ * configured explicitly or we are running in development.
+ */
+export const STARRY_SERVICE_ENABLED =
+  Boolean(process.env.NEXT_PUBLIC_STARRY_SERVICE_URL) ||
+  process.env.NODE_ENV === "development";

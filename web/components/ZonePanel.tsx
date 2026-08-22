@@ -203,9 +203,9 @@ export default function ZonePanel({
 
       {state.status === "unanalyzed" && (
         <p className="mt-6 text-sm text-muted-foreground">
-          No street-level analysis for this cell yet — the top {topZones.length}{" "}
-          zones have full fixture, savings, and imagery data. Click one from the
-          list or the brightest cells on the map.
+          No street-level analysis for this cell yet. {topZones.length} surveyed
+          zones have full fixture, savings and imagery data — pick the featured
+          corner, or one of the brightest cells on the map.
         </p>
       )}
 

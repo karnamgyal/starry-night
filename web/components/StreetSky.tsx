@@ -12,7 +12,7 @@ import PanoramaViewer, {
   type PanoFixtures,
   type PanoramaBand,
 } from "@/components/PanoramaViewer";
-import { STARRY_SERVICE_URL, zoneDir } from "@/lib/constants";
+import { STARRY_SERVICE_ENABLED, STARRY_SERVICE_URL, zoneDir } from "@/lib/constants";
 
 interface StreetSkyProps {
   lat: number;
@@ -172,6 +172,11 @@ export default function StreetSky({
         }
       }
 
+      if (!STARRY_SERVICE_ENABLED) {
+        // Deployed build: there is no local generator to reach.
+        if (!cancelled) setState({ status: "offline" });
+        return;
+      }
       try {
         const r = await fetch(`${STARRY_SERVICE_URL}/health`, { cache: "no-store" });
         if (!r.ok) throw new Error("unhealthy");
@@ -227,16 +232,21 @@ export default function StreetSky({
   }
 
   if (state.status === "offline") {
+    // The generator is a LOCAL tool. On a deployed static build it can never be
+    // running, so telling a visitor to start it is both useless and reads as
+    // unfinished — the instruction only belongs in front of a developer.
     return (
       <div className="space-y-1">
         <h3 className="text-sm font-medium">Stand on this street</h3>
         <p className="text-xs text-muted-foreground">
-          No precomputed sky for this cell. Start the generator for on-demand
-          panoramas:
+          This corner has not been photographed yet. The surveyed zones each
+          have a 360° sky you can stand under.
         </p>
-        <code className="block rounded bg-secondary/60 px-2 py-1 text-[10px]">
-          python pipeline/serve_starry.py
-        </code>
+        {process.env.NODE_ENV === "development" && (
+          <code className="mt-1 block rounded-sm bg-[var(--surface-2)] px-2 py-1 text-[10px]">
+            python pipeline/serve_starry.py
+          </code>
+        )}
       </div>
     );
   }
