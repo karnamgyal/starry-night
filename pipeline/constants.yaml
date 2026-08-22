@@ -10,7 +10,8 @@ city:
     center: [-79.3832, 43.6532]   # City Hall / downtown core
 
 grid:
-  cell_size_m: 500        # "Cell ~ 500 m" (SPEC section 7, 10_grid.py)
+  cell_size_m: 250        # finer than SPEC "~500 m" for street-level look (team call);
+                          # VIIRS native ~350 m, atlas fallback 76 m/px
   top_zone_count: 10      # top.json length (SPEC section 7)
   global_cell_size_m: 5000   # coarse worldwide grid for the globe view
   global_min_severity: 1.0   # keep only cells with ratio >= 1 (Bortle >= 5);

@@ -36,16 +36,16 @@ PROMPT_AFTER = ("Render this exact street at night after every fixture has been 
                 "thousands of stars visible. " + SHARED)
 
 
-def best_image(zone_dir) -> str | None:
+def ranked_images(zone_dir) -> list[str]:
+    """Preference order: unshielded (shows the problem) by confidence, then
+    the rest by confidence — used as a fallback chain when Gemini refuses a
+    particular photo (e.g. people in frame)."""
     fixtures_path = zone_dir / "fixtures.json"
     if not fixtures_path.exists():
-        return None
+        return []
     rows = json.loads(fixtures_path.read_text())["per_image"]
-    if not rows:
-        return None
-    unshielded = [r for r in rows if r["label"] == "unshielded"]
-    pick = max(unshielded or rows, key=lambda r: r["confidence"])
-    return pick["file"]
+    ordered = sorted(rows, key=lambda r: (r["label"] != "unshielded", -r["confidence"]))
+    return [r["file"] for r in ordered]
 
 
 def render(key: str, image_path, prompt: str) -> bytes:
@@ -78,23 +78,31 @@ def main() -> None:
     zones_dir = DATA_DIR / args.city / "zones"
     zone_dirs = ([zones_dir / args.zone] if args.zone
                  else sorted(d for d in zones_dir.iterdir() if d.is_dir()))
+    jobs = (("before.jpg", PROMPT_BEFORE), ("after.jpg", PROMPT_AFTER))
     for zone_dir in zone_dirs:
-        source_name = best_image(zone_dir)
-        if source_name is None:
+        candidates = ranked_images(zone_dir)
+        if not candidates:
             print(f"{zone_dir.name}: no classified images, skipping")
             continue
-        source = zone_dir / source_name
-        for out_name, prompt in (("before.jpg", PROMPT_BEFORE), ("after.jpg", PROMPT_AFTER)):
-            out = zone_dir / out_name
-            if out.exists() and not args.force:
-                print(f"{zone_dir.name}/{out_name}: exists (--force to redo)")
-                continue
+        # The slider compares the SAME photo twice, so both renders must share
+        # a source: if Gemini refuses one, retry BOTH with the next photo.
+        if all((zone_dir / n).exists() for n, _ in jobs) and not args.force:
+            print(f"{zone_dir.name}: before/after exist (--force to redo)")
+            continue
+        last_err: Exception | None = None
+        for source_name in candidates:
             try:
-                out.write_bytes(render(key, source, prompt))
-                print(f"{zone_dir.name}/{out_name}: rendered from {source_name}")
+                rendered = [render(key, zone_dir / source_name, p) for _, p in jobs]
             except (requests.RequestException, RuntimeError) as err:
-                print(f"{zone_dir.name}/{out_name}: FAILED ({err}) — rerun later; "
-                      "the panel hides missing media, nothing breaks")
+                last_err = err
+                continue
+            for (out_name, _), data in zip(jobs, rendered):
+                (zone_dir / out_name).write_bytes(data)
+            print(f"{zone_dir.name}: before/after rendered from {source_name}")
+            break
+        else:
+            print(f"{zone_dir.name}: FAILED on all photos ({last_err}) — rerun later; "
+                  "the panel hides missing media, nothing breaks")
 
 
 if __name__ == "__main__":
