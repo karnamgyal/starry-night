@@ -5,6 +5,7 @@
 // from the cell center via viirs_duriscoe.server.
 import { useEffect, useState } from "react";
 import BeforeAfter from "@/components/BeforeAfter";
+import StreetSky from "@/components/StreetSky";
 import FixtureBreakdown from "@/components/FixtureBreakdown";
 import SavingsCard from "@/components/SavingsCard";
 import Timelapse from "@/components/Timelapse";
@@ -188,6 +189,12 @@ export default function ZonePanel({
 
       <SkyglowBlock state={skyglow} year={year} />
 
+      {/* Available for ANY clicked point, not just the pre-rendered zones:
+          the panorama and the star field are generated on demand. */}
+      <div className="mt-6">
+        <StreetSky lat={lat} lng={lng} cityId={cityId} label={summary.name} />
+      </div>
+
       {state.status === "loading" && (
         <p className="mt-6 text-sm text-muted-foreground">Loading zone…</p>
       )}
@@ -352,6 +359,8 @@ function ZoneContent({
 
   return (
     <div className="mt-6 space-y-6">
+      {/* Team call (merge of street-sky): keep the Gemini slider alongside
+          the StreetSky panorama above — compare, then delete one later. */}
       {media.before && media.after && (
         <>
           <div className="print:hidden">

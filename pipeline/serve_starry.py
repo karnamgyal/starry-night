@@ -1,0 +1,132 @@
+"""Local service: click anywhere on the map, get that street's real night sky.
+
+  python serve_starry.py [--port 8787]
+  GET /starry?lat=43.6545&lng=-79.3832   -> JSON summary + image URLs
+  GET /health                            -> {"ok": true}
+
+WHY A SEPARATE SERVER AND NOT A NEXT.JS ROUTE. next.config.ts sets
+`output: "export"`, so the site builds to static files with no server side.
+Adding a route handler would break `npm run build` and the deployment with it.
+This keeps that property: the site stays static, and this process is an optional
+local extra. If it is not running the map simply does not offer the feature.
+
+It writes into web/public/data/<city>/live/<hash>/, which the site already
+serves as static files, so the browser fetches the images the ordinary way.
+
+Results are cached by rounded location, because each miss costs Street View
+requests and a Gemini generation. Identical clicks are free; a click 10 m away
+is not.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import threading
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from common import PIPELINE_DIR
+
+# One generation at a time. The work is API-bound and a demo audience clicking
+# repeatedly should queue rather than fire off several paid pipelines at once.
+_lock = threading.Lock()
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def _send(self, code: int, payload: dict) -> None:
+        body = json.dumps(payload).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        # The site is served from a different port in development.
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_GET(self) -> None:  # noqa: N802
+        url = urllib.parse.urlparse(self.path)
+        query = urllib.parse.parse_qs(url.query)
+
+        if url.path == "/health":
+            self._send(200, {"ok": True})
+            return
+        if url.path != "/starry":
+            self._send(404, {"ok": False, "error": "not found"})
+            return
+
+        try:
+            lat = float(query["lat"][0])
+            lng = float(query["lng"][0])
+        except (KeyError, ValueError, IndexError):
+            self._send(400, {"ok": False, "error": "lat and lng are required"})
+            return
+        if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+            self._send(400, {"ok": False, "error": "lat/lng out of range"})
+            return
+
+        city = (query.get("city") or ["toronto"])[0]
+        if not city.replace("-", "").isalnum():
+            self._send(400, {"ok": False, "error": "bad city"})
+            return
+
+        cmd = [sys.executable, "starry_at.py", "--lat", str(lat), "--lng", str(lng),
+               "--city", city]
+        if query.get("date"):
+            cmd += ["--date", query["date"][0]]
+
+        with _lock:
+            proc = subprocess.run(cmd, cwd=PIPELINE_DIR, capture_output=True,
+                                  text=True, timeout=600)
+        if proc.returncode != 0:
+            self._send(500, {"ok": False, "error": "generation failed",
+                             "detail": proc.stderr[-600:]})
+            return
+        try:
+            summary = json.loads(proc.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            self._send(500, {"ok": False, "error": "unreadable result",
+                             "detail": proc.stdout[-400:]})
+            return
+
+        # Hand back URLs the static site can fetch, not filesystem paths.
+        if summary.get("ok") and summary.get("dir"):
+            base = "/" + summary["dir"].replace("\\", "/").removeprefix("data/")
+            base = "/data" + base if not base.startswith("/data") else base
+            for sky in summary.get("skies", {}).values():
+                sky["url"] = f"{base}/{sky['image']}"
+            summary["pano_url"] = f"{base}/pano.jpg"
+            summary["night_url"] = f"{base}/night.jpg"
+        self._send(200 if summary.get("ok") else 422, summary)
+
+    def log_message(self, fmt: str, *args) -> None:
+        sys.stderr.write("  %s\n" % (fmt % args))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--port", type=int, default=8787)
+    ap.add_argument("--host", default="127.0.0.1")
+    args = ap.parse_args()
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    print(f"starry service on http://{args.host}:{args.port}")
+    print("  GET /starry?lat=43.6545&lng=-79.3832")
+    print("  first click at a location takes ~40 s (panorama + relight); "
+          "repeats are cached")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nstopped")
+
+
+if __name__ == "__main__":
+    main()

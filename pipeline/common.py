@@ -24,12 +24,16 @@ M_PER_DEG_LAT = 111_320.0  # metres per degree of latitude (spherical earth)
 
 
 def load_constants() -> dict:
-    with open(PIPELINE_DIR / "constants.yaml") as f:
+    # encoding is explicit on purpose: constants.yaml holds en-dashes in the
+    # neighbourhood names, and Python's default encoding is cp1252 on Windows.
+    # Reading it as cp1252 mangles them, and they were then written back out as
+    # U+FFFD — "Carlton�Yonge" shipped in top.json.
+    with open(PIPELINE_DIR / "constants.yaml", encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 
 def load_city(city_id: str) -> City:
-    with open(CITIES_JSON) as f:
+    with open(CITIES_JSON, encoding="utf-8") as f:
         cities = [City(**c) for c in json.load(f)]
     for city in cities:
         if city.id == city_id:
@@ -103,7 +107,8 @@ def cell_grid_shape(
 
 def write_json(path: Path, payload) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w") as f:
+    # Same reason as load_constants(): never rely on the platform default here.
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(payload, f, separators=(",", ":"))
         f.write("\n")
     print(f"wrote {path.relative_to(REPO_DIR)}")

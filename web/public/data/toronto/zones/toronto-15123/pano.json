@@ -1,0 +1,64 @@
+{
+  "width": 2048,
+  "height": 626,
+  "leftAzimuthDeg": 0.0,
+  "centerAltDeg": 35.0,
+  "vFovDeg": 110.0,
+  "location": {
+    "lat": 43.65449938278561,
+    "lng": -79.38323659796073
+  },
+  "requested": {
+    "lat": 43.6545,
+    "lng": -79.38323
+  },
+  "pano_id": "EQ1ndGoIPZIaCFMtc9LkMA",
+  "date": "2026-04",
+  "attribution": "\u00a9 Google",
+  "source": "Google Street View Static API",
+  "tiles": [
+    {
+      "heading": 0.0,
+      "pitch": 25.0,
+      "fov": 90.0
+    },
+    {
+      "heading": 60.0,
+      "pitch": 25.0,
+      "fov": 90.0
+    },
+    {
+      "heading": 120.0,
+      "pitch": 25.0,
+      "fov": 90.0
+    },
+    {
+      "heading": 180.0,
+      "pitch": 25.0,
+      "fov": 90.0
+    },
+    {
+      "heading": 240.0,
+      "pitch": 25.0,
+      "fov": 90.0
+    },
+    {
+      "heading": 300.0,
+      "pitch": 25.0,
+      "fov": 90.0
+    },
+    {
+      "heading": 0.0,
+      "pitch": 90.0,
+      "fov": 90.0
+    }
+  ],
+  "tile_px": 640,
+  "stats": {
+    "coverage_pct": 99.15,
+    "overlap_pairs": 18,
+    "overlap_mean_abs_diff": 3.99,
+    "overlap_worst": 6.28
+  },
+  "note": "Stitched from perspective frames; heading is true compass degrees, so x maps to azimuth exactly."
+}

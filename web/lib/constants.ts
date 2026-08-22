@@ -28,6 +28,8 @@ export const CITIES_PATH = `${DATA_ROOT}/cities.json`;
 export const cityCellsPath = (cityId: string) =>
   `${DATA_ROOT}/${cityId}/cells.geojson`;
 export const cityTopPath = (cityId: string) => `${DATA_ROOT}/${cityId}/top.json`;
+export const cityCoveragePath = (cityId: string) =>
+  `${DATA_ROOT}/${cityId}/coverage.geojson`;
 export const cityStreetlightsPath = (cityId: string) =>
   `${DATA_ROOT}/${cityId}/streetlights.geojson`;
 export const zoneDir = (cityId: string, zoneId: string) =>
@@ -186,7 +188,12 @@ export const SPACE_FOG = {
   "high-color": "rgb(40, 52, 88)",
   "horizon-blend": 0.12,
   "space-color": "rgb(8, 10, 22)",
-  "star-intensity": 0.45,
+  // ZERO on purpose. Mapbox's fog draws its own decorative stars — randomly
+  // placed, not a catalog. This project's entire claim is that the sky above a
+  // street is the REAL sky, so shipping invented stars alongside catalogued
+  // ones would quietly undermine the one thing a judge is most likely to probe.
+  // lib/starfield/ supplies every star on screen.
+  "star-intensity": 0,
 } as const;
 
 // Camera tilt. Flat in space, a hint of depth over the city grid, and a real
@@ -210,6 +217,50 @@ export const CELL_FADE_OUT_ZOOM: [number, number] = [13.5, 15.5];
 export const CELL_STREET_OPACITY = 0.12;
 export const CELL_SELECTED_LINE_WIDTH = 2.5;
 export const TOOLTIP_OFFSET_PX = 12; // 12 px spacing grid (SPEC §8)
+
+// ── Real star field (lib/starfield/) ────────────────────────────────────────
+// HYG catalog stars at their true alt/az for this location and time, culled by
+// the per-cell `nelm_crumey` limiting magnitude the pipeline already computes
+// from measured VNL radiance. Nothing here is generated.
+export const STAR_CATALOG_PATH = `${DATA_ROOT}/stars/catalog.json`;
+
+// Extinction per airmass, V band, at a good site. Applied per star so low stars
+// dim the way they really do — without it the horizon claims thousands of stars.
+export const STAR_EXTINCTION_PER_AIRMASS = 0.2;
+
+// Distance the celestial sphere is drawn at, metres. Only has to clear the
+// tallest geometry so the depth test occludes stars behind buildings; the
+// shader anchors it to the camera each frame, so there is no parallax and the
+// exact value is not visible.
+export const STAR_RADIUS_M = 12000;
+
+export const STAR_MIN_POINT_PX = 1.1;
+export const STAR_MAX_POINT_PX = 5.5;
+// Stars fade out below this altitude: extinction is extreme there and the
+// horizon geometry is the least trustworthy part of the scene.
+export const STAR_HORIZON_FADE_DEG = 6;
+export const STAR_TWINKLE_SPEED = 1.7;
+
+// Used until a cell is selected. Toronto-wide naked-eye limit is around 4;
+// a real per-cell `nelm_crumey` replaces this the moment a zone is chosen.
+export const STAR_DEFAULT_LIMIT_MAG = 4.2;
+
+// Pitch at which the sky becomes worth showing at all.
+export const STAR_MIN_PITCH = 35;
+
+// ── Coverage mask ───────────────────────────────────────────────────────────
+// Everything outside the analysed grid is dimmed rather than cropped. A hard
+// crop would imply the world ends at Steeles Ave; dimming says "we measured
+// here, not there", which is the honest claim and keeps the surrounding
+// geography legible as context.
+export const COVERAGE_MASK_COLOR = "#05070e";
+export const COVERAGE_MASK_OPACITY = 0.82;
+export const COVERAGE_OUTLINE_COLOR = "#4a5a7a";
+export const COVERAGE_OUTLINE_WIDTH = 1.2;
+export const COVERAGE_OUTLINE_OPACITY = 0.55;
+// Padding around the coverage bbox when clamping the camera, in degrees —
+// enough that the edge cells are not jammed against the viewport border.
+export const COVERAGE_BOUNDS_PAD_DEG = 0.02;
 
 // ── Street lights (15_streetlights.py) ──────────────────────────────────────
 // ~18k OSM lamps drawn as actual light sources. Each lamp's glow is scaled by
@@ -287,6 +338,16 @@ export const STREETLIGHT_INTENSITY_FLOOR = 0.45;
 // dim lamps stay visible. Dimensions are metres of a typical cobra-head
 // installation.
 export const STREETLIGHT_MODEL_MIN_ZOOM = 15.5;
+
+// Zoom band over which the flat halo hands off to the 3D lamp posts.
+//
+// This is a CORRECTNESS fix, not a taste one. The halo is a `circle` layer in
+// the "top" slot, and circle layers are 2D: they never depth-test against 3D
+// geometry, so at street zoom every lamp glowed straight through the buildings
+// in front of it. The 3D lamp models are a renderingMode:"3d" custom layer and
+// occlude properly, so the halo fades out just as they arrive rather than being
+// cut at a hard maxzoom, which would pop.
+export const STREETLIGHT_HANDOFF_ZOOM: [number, number] = [14.4, 15.5];
 export const STREETLIGHT_MODEL_MAX_INSTANCES = 4000; // per-viewport cap
 export const LAMP_HEIGHT_M = 8;
 export const LAMP_POLE_RADIUS_M = 0.14;
@@ -340,3 +401,10 @@ export const NUMBER_MAX_DECIMALS = 1;
 function range(start: number, end: number): number[] {
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 }
+
+// Where pipeline/serve_starry.py listens. It is a LOCAL, OPTIONAL companion to
+// the static site: next.config.ts sets `output: "export"`, so the app itself
+// has no server side, and the street-sky feature hides itself when this is not
+// running rather than breaking the map.
+export const STARRY_SERVICE_URL =
+  process.env.NEXT_PUBLIC_STARRY_SERVICE_URL ?? "http://127.0.0.1:8787";

@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# On-demand street-sky renders: a runtime cache, rebuilt by
+# pipeline/serve_starry.py. Not shipped data.
+public/data/*/live/

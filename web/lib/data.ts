@@ -8,6 +8,8 @@ import {
   SKYGLOW_RADIUS_KM,
   SKYGLOW_URL,
   cityCellsPath,
+  cityCoveragePath,
+  STAR_CATALOG_PATH,
   cityStreetlightsPath,
   cityTopPath,
   zoneDir,
@@ -20,16 +22,19 @@ import {
   FixturesSchema,
   SavingsSchema,
   SkyglowSchema,
+  CoverageGeoJSONSchema,
   StreetlightsGeoJSONSchema,
   TopZonesSchema,
   ZoneSchema,
   type CellsGeoJSON,
   type City,
   type Skyglow,
+  type CoverageGeoJSON,
   type StreetlightsGeoJSON,
   type Zone,
   type ZoneSummary,
 } from "./schemas";
+import type { StarCatalog } from "./starfield/sky";
 
 async function loadJson<T>(
   url: string,
@@ -83,6 +88,21 @@ export async function loadStreetlights(
   cityId: string,
 ): Promise<StreetlightsGeoJSON | null> {
   return loadJsonIfPresent(cityStreetlightsPath(cityId), StreetlightsGeoJSONSchema);
+}
+
+/** Outline of the analysed grid; null when 12_coverage.py has not been run. */
+export async function loadCoverage(cityId: string): Promise<CoverageGeoJSON | null> {
+  return loadJsonIfPresent(cityCoveragePath(cityId), CoverageGeoJSONSchema);
+}
+
+/** HYG star catalog. Static and location-independent — fetched once. */
+let starCatalogPromise: Promise<StarCatalog> | null = null;
+export function loadStarCatalog(): Promise<StarCatalog> {
+  starCatalogPromise ??= fetch(STAR_CATALOG_PATH).then((r) => {
+    if (!r.ok) throw new Error(`star catalog: ${r.status}`);
+    return r.json() as Promise<StarCatalog>;
+  });
+  return starCatalogPromise;
 }
 
 export function loadTopZones(cityId: string): Promise<ZoneSummary[]> {

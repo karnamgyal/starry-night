@@ -69,6 +69,12 @@ export const CellPropertiesSchema = z.object({
   years: yearRecord(OBSERVED_YEAR_START, OBSERVED_YEAR_END).optional(),
   proj: yearRecord(PROJECTED_YEAR_START, PROJECTED_YEAR_END).optional(),
   proj_source: z.string().optional(),
+  // Duriscoe sky-quality fields. Optional because 10_grid.py output alone must
+  // still validate, but `nelm_crumey` in particular is load-bearing: it is the
+  // naked-eye limiting magnitude derived from this cell's measured radiance,
+  // and it is what decides how many real stars the star field draws.
+  mu_allsky: z.number().optional(),
+  nelm_crumey: z.number().optional(),
 });
 export type CellProperties = z.infer<typeof CellPropertiesSchema>;
 
@@ -126,6 +132,39 @@ export const StreetlightsGeoJSONSchema = z.object({
   features: z.array(StreetlightFeatureSchema),
 });
 export type StreetlightsGeoJSON = z.infer<typeof StreetlightsGeoJSONSchema>;
+
+// ── coverage.geojson (12_coverage.py) ───────────────────────────────────────
+// The exact outline of the analysed grid. Two features: a "mask" polygon that
+// covers the world with the coverage punched out as holes, and an "outline"
+// MultiLineString of the same rings for a border stroke.
+
+export const CoverageGeoJSONSchema = z.object({
+  type: z.literal("FeatureCollection"),
+  coverage: z.object({
+    n_cells: z.number().int().nonnegative(),
+    n_rings: z.number().int().nonnegative(),
+    cell_size_m: z.number().positive(),
+    bbox: Bbox,
+    note: z.string(),
+  }),
+  features: z.array(
+    z.object({
+      type: z.literal("Feature"),
+      properties: z.object({ role: z.enum(["mask", "outline"]) }),
+      geometry: z.union([
+        z.object({
+          type: z.literal("Polygon"),
+          coordinates: z.array(z.array(LngLat)),
+        }),
+        z.object({
+          type: z.literal("MultiLineString"),
+          coordinates: z.array(z.array(LngLat)),
+        }),
+      ]),
+    }),
+  ),
+});
+export type CoverageGeoJSON = z.infer<typeof CoverageGeoJSONSchema>;
 
 // ── top.json (SPEC §7: top 10 zone ids with summary) ────────────────────────
 

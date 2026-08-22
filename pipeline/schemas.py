@@ -157,6 +157,29 @@ class StreetlightsGeoJSON(StrictModel):
     features: list[StreetlightFeature]
 
 
+# -- coverage.geojson (12_coverage.py) ----------------------------------------
+
+
+class CoverageMeta(StrictModel):
+    n_cells: int = Field(ge=0)
+    n_rings: int = Field(ge=0)
+    cell_size_m: float = Field(gt=0)
+    bbox: Bbox
+    note: str
+
+
+class CoverageFeature(StrictModel):
+    type: Literal["Feature"]
+    properties: dict
+    geometry: dict
+
+
+class CoverageGeoJSON(StrictModel):
+    type: Literal["FeatureCollection"]
+    coverage: CoverageMeta
+    features: list[CoverageFeature]
+
+
 # -- top.json (SPEC section 7: top 10 zone ids with summary) -------------------
 
 
