@@ -5,17 +5,17 @@
   "model": "claude-opus-5",
   "audio": "narration.mp3",
   "timing": "measured",
-  "durationMs": 88815,
+  "durationMs": 98708,
   "segments": [
     {
-      "text": "You're standing at College and University, and tonight there are twelve stars above you.",
+      "text": "You're standing at College and University. Twelve stars are bright enough to reach you here tonight.",
       "startMs": 0,
-      "endMs": 4725
+      "endMs": 5468
     },
     {
-      "text": "Start almost straight up. Capella sits eighty-five degrees high toward the north-east, and at magnitude 0.28 it's the brightest thing in your sky tonight.",
-      "startMs": 4946,
-      "endMs": 17113,
+      "text": "Start almost straight up. Capella sits eighty-five degrees above you, toward the north-east, and at magnitude 0.28 it's the brightest thing in your sky tonight.",
+      "startMs": 5642,
+      "endMs": 19540,
       "star": {
         "name": "Capella",
         "constellation": "Aur",
@@ -30,12 +30,12 @@
         "altitudeDeg": 85.14,
         "fovDeg": 42.0
       },
-      "highlightMs": 7790
+      "highlightMs": 8162
     },
     {
-      "text": "Now drop your eyes south. Aldebaran is sixty-three degrees up, magnitude 1.1, the second brightest star you can see from this corner.",
-      "startMs": 17334,
-      "endMs": 27655,
+      "text": "Now drop your eyes to the south. Aldebaran is sixty-three degrees up, magnitude 1.1, the second brightest star above this corner.",
+      "startMs": 19726,
+      "endMs": 29501,
       "star": {
         "name": "Aldebaran",
         "constellation": "Tau",
@@ -50,12 +50,12 @@
         "altitudeDeg": 62.66,
         "fovDeg": 42.0
       },
-      "highlightMs": 20108
+      "highlightMs": 21792
     },
     {
-      "text": "Turn east. Pollux is fifty-two degrees above the horizon at magnitude 1.41. Just above it, at fifty-six degrees, is Castor.",
-      "startMs": 27817,
-      "endMs": 37581,
+      "text": "Turn east. Pollux is fifty-two degrees up, magnitude 1.41. Just above it, at fifty-six degrees, is Castor.",
+      "startMs": 29675,
+      "endMs": 39439,
       "star": {
         "name": "Pollux",
         "constellation": "Gem",
@@ -70,12 +70,12 @@
         "altitudeDeg": 52.23,
         "fovDeg": 42.0
       },
-      "highlightMs": 29536
+      "highlightMs": 31069
     },
     {
-      "text": "High in the south-east, seventy-four degrees up, is Elnath, at magnitude 1.86.",
-      "startMs": 37837,
-      "endMs": 44141,
+      "text": "High in the south-east, seventy-four degrees up, is Elnath, magnitude 1.86. It belongs to the same constellation as Aldebaran, Taurus.",
+      "startMs": 39648,
+      "endMs": 49064,
       "star": {
         "name": "Elnath",
         "constellation": "Tau",
@@ -90,43 +90,37 @@
         "altitudeDeg": 73.56,
         "fovDeg": 42.0
       },
-      "highlightMs": 41819
+      "highlightMs": 42655
     },
     {
-      "text": "Look west, past that lamp sixteen metres away. Mirfak is seventy-four degrees up in the north-west, magnitude 2, and Algol hangs west at seventy-one degrees.",
-      "startMs": 44443,
-      "endMs": 56482,
+      "text": "Look west, seventy-one degrees up, for Algol, magnitude 2.3. A little lower, at fifty-one degrees, sits Hamal.",
+      "startMs": 49203,
+      "endMs": 58654,
+      "star": {
+        "name": "Algol",
+        "constellation": "Per",
+        "magnitude": 2.3,
+        "x": 3859.79,
+        "y": 276.52,
+        "azimuthDeg": 271.39,
+        "altitudeDeg": 70.55
+      },
+      "look": {
+        "azimuthDeg": 271.39,
+        "altitudeDeg": 70.55,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 52767
+    },
+    {
+      "text": "Now look east again, seventy-six degrees up. Mahasim is there, magnitude 2.86, and you can't see it. That street light sixteen metres west of you, and the thirty-eight others in this block, have pushed the faintest visible star down to magnitude 2.61. Mahasim falls just under the line.",
+      "startMs": 58863,
+      "endMs": 81699,
       "lamp": {
         "distance_m": 16,
         "compass": "west",
         "azimuthDeg": 262.13,
         "altitudeDeg": 24.47
-      },
-      "star": {
-        "name": "Mirfak",
-        "constellation": "Per",
-        "magnitude": 2,
-        "x": 4273,
-        "y": 232,
-        "azimuthDeg": 300.45,
-        "altitudeDeg": 73.68
-      },
-      "look": {
-        "azimuthDeg": 300.45,
-        "altitudeDeg": 73.68,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 48054
-    },
-    {
-      "text": "Now look east again, seventy-six degrees up, and find nothing. Mahasim is there, at magnitude 2.86, but tonight the street lighting only lets through stars brighter than 2.61. It's the lamps that are hiding it, not cloud.",
-      "startMs": 56679,
-      "endMs": 72968,
-      "lamp": {
-        "distance_m": 39,
-        "compass": "east",
-        "azimuthDeg": 85.06,
-        "altitudeDeg": 10.8
       },
       "star": {
         "name": "Mahasim",
@@ -142,17 +136,35 @@
         "altitudeDeg": 75.78,
         "fovDeg": 42.0
       },
-      "highlightMs": 61347
+      "highlightMs": 62427
     },
     {
-      "text": "Eighty-one more named stars are simply behind the buildings around you, whatever the lighting does.",
-      "startMs": 73177,
-      "endMs": 80224
+      "text": "There are eighty-one more named stars up there tonight, hidden behind the buildings around you. Those aren't the lighting's fault.",
+      "startMs": 81850,
+      "endMs": 89884
     },
     {
-      "text": "So: twelve stars tonight. With the lighting around you shielded, it would be one thousand four hundred and fifteen.",
-      "startMs": 80468,
-      "endMs": 88815
+      "text": "Twelve stars tonight. If the lamps on this corner were shielded to point their light downward, it would be one thousand four hundred and fifteen.",
+      "startMs": 90093,
+      "endMs": 98708,
+      "lamp": {
+        "distance_m": 24,
+        "compass": "north-west",
+        "azimuthDeg": 310.08,
+        "altitudeDeg": 17.0
+      },
+      "star": {
+        "name": "street light, 24 m north-west",
+        "magnitude": 0,
+        "azimuthDeg": 310.08,
+        "altitudeDeg": 17.0
+      },
+      "look": {
+        "azimuthDeg": 310.08,
+        "altitudeDeg": 17.0,
+        "fovDeg": 62.0
+      },
+      "highlightMs": 90793
     }
   ],
   "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."

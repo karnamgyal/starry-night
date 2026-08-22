@@ -5,17 +5,17 @@
   "model": "claude-opus-5",
   "audio": "narration.mp3",
   "timing": "measured",
-  "durationMs": 91277,
+  "durationMs": 83580,
   "segments": [
     {
-      "text": "You're standing at University and Queen. Eleven stars are above you tonight.",
+      "text": "You're standing at University and Queen. Tonight, eleven stars are bright enough to reach you here.",
       "startMs": 0,
-      "endMs": 5062
+      "endMs": 6931
     },
     {
-      "text": "Start almost straight up. That's Capella, eighty-five degrees high toward the north-east, and at magnitude 0.28 it's the brightest thing on this list.",
-      "startMs": 5283,
-      "endMs": 18100,
+      "text": "Start almost straight up. That's Capella, nearly overhead to the north-east, sitting 85 degrees above the horizon.",
+      "startMs": 7024,
+      "endMs": 16289,
       "star": {
         "name": "Capella",
         "constellation": "Aur",
@@ -30,12 +30,12 @@
         "altitudeDeg": 85.14,
         "fovDeg": 42.0
       },
-      "highlightMs": 8940
+      "highlightMs": 10403
     },
     {
-      "text": "Now turn to the south-east and drop your eyes a little. Betelgeuse sits fifty-one degrees up, magnitude 0.71.",
-      "startMs": 18286,
-      "endMs": 26807,
+      "text": "Now drop your eyes to the south-east, about halfway up. Betelgeuse is there, at magnitude 0.71 the second brightest thing on your list tonight.",
+      "startMs": 16440,
+      "endMs": 26656,
       "star": {
         "name": "Betelgeuse",
         "constellation": "Ori",
@@ -50,12 +50,12 @@
         "altitudeDeg": 51.3,
         "fovDeg": 42.0
       },
-      "highlightMs": 21699
+      "highlightMs": 20468
     },
     {
-      "text": "Face south. Three stars in a short line: Alnilam at forty-four degrees, with Alnitak just below at forty-three. Alnilam is magnitude 1.98.",
-      "startMs": 27063,
-      "endMs": 38336,
+      "text": "Turn to the south. Alnilam sits 44 degrees up, with Alnitak just below it at 43 degrees and Mintaka just above at 45.",
+      "startMs": 26784,
+      "endMs": 37059,
       "star": {
         "name": "Alnilam",
         "constellation": "Ori",
@@ -70,12 +70,32 @@
         "altitudeDeg": 44.14,
         "fovDeg": 42.0
       },
-      "highlightMs": 30778
+      "highlightMs": 28340
     },
     {
-      "text": "Turn to the north for Polaris, forty-four degrees above the horizon, magnitude 2.26.",
-      "startMs": 38557,
-      "endMs": 45790,
+      "text": "Lower in the same direction, 35 degrees above the horizon, is Saiph. It's magnitude 2.42, close to the faintest your eyes can pull out from this corner.",
+      "startMs": 37303,
+      "endMs": 48843,
+      "star": {
+        "name": "Saiph",
+        "constellation": "Ori",
+        "magnitude": 2.42,
+        "x": 2325.64,
+        "y": 778.13,
+        "azimuthDeg": 163.52,
+        "altitudeDeg": 35.27
+      },
+      "look": {
+        "azimuthDeg": 163.52,
+        "altitudeDeg": 35.27,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 41923
+    },
+    {
+      "text": "Face north and look 44 degrees up for Polaris, at magnitude 2.26.",
+      "startMs": 49040,
+      "endMs": 55113,
       "star": {
         "name": "Polaris",
         "constellation": "UMi",
@@ -90,84 +110,43 @@
         "altitudeDeg": 44.21,
         "fovDeg": 42.0
       },
-      "highlightMs": 40855
+      "highlightMs": 52697
     },
     {
-      "text": "Look north-west, about twenty-nine degrees up. Alderamin is there right now, magnitude 2.87, and you cannot see it. That lamp seventy-six metres from you, and the one sixty-seven metres out, are the reason.",
-      "startMs": 46033,
-      "endMs": 60545,
+      "text": "Now look east, high up, 76 degrees above you. There's a star called Mahasim there, magnitude 2.86, and you cannot see it. There are 72 street lights in this one 250-metre block, and one of them is that lamp 100 metres north of you.",
+      "startMs": 55403,
+      "endMs": 71738,
       "lamp": {
-        "distance_m": 76,
-        "compass": "north-west",
-        "azimuthDeg": 302.92,
-        "altitudeDeg": 5.58
+        "distance_m": 100,
+        "compass": "north",
+        "azimuthDeg": 21.19,
+        "altitudeDeg": 4.22
       },
       "star": {
-        "name": "Alderamin",
-        "constellation": "Cep",
-        "magnitude": 2.87,
-        "x": 4713.97,
-        "y": 872.62,
-        "azimuthDeg": 331.45,
-        "altitudeDeg": 28.63
-      },
-      "look": {
-        "azimuthDeg": 331.45,
-        "altitudeDeg": 28.63,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 49458
-    },
-    {
-      "text": "The same is true of Hassaleh, eighty degrees up toward the south. Magnitude 2.89. Tonight the sky here only gives up stars brighter than magnitude 2.61.",
-      "startMs": 60720,
-      "endMs": 74547,
-      "star": {
-        "name": "Hassaleh",
+        "name": "Mahasim",
         "constellation": "Aur",
-        "magnitude": 2.89,
-        "x": 2493.7,
-        "y": 148.96,
-        "azimuthDeg": 175.34,
-        "altitudeDeg": 79.52
+        "magnitude": 2.86,
+        "x": 1581.84,
+        "y": 202.22,
+        "azimuthDeg": 111.22,
+        "altitudeDeg": 75.78
       },
       "look": {
-        "azimuthDeg": 175.34,
-        "altitudeDeg": 79.52,
+        "azimuthDeg": 111.22,
+        "altitudeDeg": 75.78,
         "fovDeg": 42.0
       },
-      "highlightMs": 62171
+      "highlightMs": 59211
     },
     {
-      "text": "Low in the south-east, Mirzam is holding on at twenty-five degrees, magnitude 2.45. It's one of the faintest you'll get from this corner.",
-      "startMs": 74872,
-      "endMs": 83766,
-      "lamp": {
-        "distance_m": 64,
-        "compass": "south",
-        "azimuthDeg": 160.79,
-        "altitudeDeg": 6.63
-      },
-      "star": {
-        "name": "Mirzam",
-        "constellation": "CMa",
-        "magnitude": 2.45,
-        "x": 2225.99,
-        "y": 923.12,
-        "azimuthDeg": 156.51,
-        "altitudeDeg": 25.07
-      },
-      "look": {
-        "azimuthDeg": 156.51,
-        "altitudeDeg": 25.07,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 76730
+      "text": "Mahasim isn't faint. It's just quietly outshone from the ground.",
+      "startMs": 71947,
+      "endMs": 76916
     },
     {
-      "text": "Eleven stars tonight. If the lights around you were shielded, one thousand and sixty.",
-      "startMs": 83940,
-      "endMs": 91277
+      "text": "Eleven stars tonight. If the lights around you were shielded, it would be one thousand and sixty.",
+      "startMs": 77090,
+      "endMs": 83580
     }
   ],
   "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."

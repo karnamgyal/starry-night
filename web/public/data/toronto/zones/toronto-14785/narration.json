@@ -5,100 +5,22 @@
   "model": "claude-opus-5",
   "audio": "narration.mp3",
   "timing": "measured",
-  "durationMs": 78136,
+  "durationMs": 84091,
   "segments": [
     {
-      "text": "You're standing at Bloor\u2013Yonge. Tonight, above this corner, the number of stars you can see is zero.",
+      "text": "You're standing at Bloor\u2013Yonge, and tonight the number of stars you can see from here is zero.",
       "startMs": 0,
-      "endMs": 7744
+      "endMs": 6200
     },
     {
-      "text": "That isn't because the sky is empty. Look almost straight up, a little to the south-east \u2014 87 degrees above the horizon, near enough overhead that you'd have to lean back.",
-      "startMs": 7988,
-      "endMs": 20979,
-      "star": {
-        "name": "Haedus",
-        "constellation": "Aur",
-        "magnitude": 3.38,
-        "x": 1881.1,
-        "y": 49.41,
-        "azimuthDeg": 132.26,
-        "altitudeDeg": 86.52
-      },
-      "look": {
-        "azimuthDeg": 132.26,
-        "altitudeDeg": 86.52,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 8588
+      "text": "That's not a figure of speech. Not one star in the catalogue for this corner clears the glow above you.",
+      "startMs": 6444,
+      "endMs": 14710
     },
     {
-      "text": "There's a star there called Haedus, in the constellation Auriga. Its brightness is magnitude 3.38.",
-      "startMs": 21060,
-      "endMs": 29512,
-      "star": {
-        "name": "Haedus",
-        "constellation": "Aur",
-        "magnitude": 3.38,
-        "x": 1881.1,
-        "y": 49.41,
-        "azimuthDeg": 132.26,
-        "altitudeDeg": 86.52
-      },
-      "look": {
-        "azimuthDeg": 132.26,
-        "altitudeDeg": 86.52,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 23440
-    },
-    {
-      "text": "Tonight the faintest thing this sky will show you is magnitude 2.61. Haedus sits just past that line, so it is there and you cannot see it. The street lighting is what's hiding it.",
-      "startMs": 29803,
-      "endMs": 43422,
-      "star": {
-        "name": "Haedus",
-        "constellation": "Aur",
-        "magnitude": 3.38,
-        "x": 1881.1,
-        "y": 49.41,
-        "azimuthDeg": 132.26,
-        "altitudeDeg": 86.52
-      },
-      "look": {
-        "azimuthDeg": 132.26,
-        "altitudeDeg": 86.52,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 35573
-    },
-    {
-      "text": "Some of that lighting is close enough to point at. Turn east \u2014 about 69 metres away, low down, six degrees above the horizon.",
-      "startMs": 43526,
-      "endMs": 53453,
-      "lamp": {
-        "distance_m": 69,
-        "compass": "east",
-        "azimuthDeg": 80.66,
-        "altitudeDeg": 6.16
-      },
-      "star": {
-        "name": "street light, 69 m east",
-        "magnitude": 0,
-        "azimuthDeg": 80.66,
-        "altitudeDeg": 6.16
-      },
-      "look": {
-        "azimuthDeg": 80.66,
-        "altitudeDeg": 6.16,
-        "fovDeg": 62.0
-      },
-      "highlightMs": 44226
-    },
-    {
-      "text": "And behind you to the south-west, another one, 66 metres off. This corner is Bortle class 9, the brightest step on the scale.",
-      "startMs": 53511,
-      "endMs": 63193,
+      "text": "Part of the reason is right there, about sixty-six metres to the south-west, low down, just above the rooftops.",
+      "startMs": 14988,
+      "endMs": 23754,
       "lamp": {
         "distance_m": 66,
         "compass": "south-west",
@@ -116,17 +38,100 @@
         "altitudeDeg": 6.36,
         "fovDeg": 62.0
       },
-      "highlightMs": 54211
+      "highlightMs": 15688
     },
     {
-      "text": "There are also 119 named stars up there right now that the buildings themselves are blocking. Those ones no lamp can give back.",
-      "startMs": 63251,
-      "endMs": 71727
+      "text": "And another, sixty-nine metres east of you, at almost the same low angle. There are sixty-four street lights inside this one two-hundred-and-fifty-metre square.",
+      "startMs": 23963,
+      "endMs": 36584,
+      "lamp": {
+        "distance_m": 69,
+        "compass": "east",
+        "azimuthDeg": 80.66,
+        "altitudeDeg": 6.16
+      },
+      "star": {
+        "name": "street light, 69 m east",
+        "magnitude": 0,
+        "azimuthDeg": 80.66,
+        "altitudeDeg": 6.16
+      },
+      "look": {
+        "azimuthDeg": 80.66,
+        "altitudeDeg": 6.16,
+        "fovDeg": 62.0
+      },
+      "highlightMs": 24663
     },
     {
-      "text": "Visible tonight: zero. Visible if the lighting here were shielded: eight.",
-      "startMs": 71773,
-      "endMs": 78136
+      "text": "Now look almost straight up. Eighty-seven degrees above the horizon, leaning very slightly to the south-east, there is a star called Haedus.",
+      "startMs": 36758,
+      "endMs": 47741,
+      "star": {
+        "name": "Haedus",
+        "constellation": "Aur",
+        "magnitude": 3.38,
+        "x": 1881.1,
+        "y": 49.41,
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52
+      },
+      "look": {
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 47160
+    },
+    {
+      "text": "Haedus sits in the constellation Auriga, and its brightness measures 3.38. It is above you right now, and you cannot see it.",
+      "startMs": 48019,
+      "endMs": 58491,
+      "star": {
+        "name": "Haedus",
+        "constellation": "Aur",
+        "magnitude": 3.38,
+        "x": 1881.1,
+        "y": 49.41,
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52
+      },
+      "look": {
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 48019
+    },
+    {
+      "text": "Tonight this sky only gives up stars brighter than magnitude 2.61. Shield the lamps and that goes to 7.0. Haedus, at 3.38, falls in the gap.",
+      "startMs": 58712,
+      "endMs": 70600,
+      "star": {
+        "name": "Haedus",
+        "constellation": "Aur",
+        "magnitude": 3.38,
+        "x": 1881.1,
+        "y": 49.41,
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52
+      },
+      "look": {
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 67315
+    },
+    {
+      "text": "There are also 119 named stars that the buildings themselves are blocking. Those ones no lamp shade can fix.",
+      "startMs": 70786,
+      "endMs": 78693
+    },
+    {
+      "text": "So: zero stars visible tonight. Eight, if the lighting here were shielded.",
+      "startMs": 78902,
+      "endMs": 84091
     }
   ],
   "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."

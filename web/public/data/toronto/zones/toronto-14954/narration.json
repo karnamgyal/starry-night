@@ -5,17 +5,17 @@
   "model": "claude-opus-5",
   "audio": "narration.mp3",
   "timing": "measured",
-  "durationMs": 85136,
+  "durationMs": 81375,
   "segments": [
     {
-      "text": "You're standing at Carlton and Yonge, and tonight there are nine stars above you.",
+      "text": "You're standing at Carlton and Yonge. Nine stars are bright enough to reach you here tonight.",
       "startMs": 0,
-      "endMs": 4122
+      "endMs": 5457
     },
     {
-      "text": "Start almost straight up, tilted a little toward the north-east. That's Capella, at eighty-five degrees above the horizon, and at magnitude 0.28 it's the brightest thing in this sky.",
-      "startMs": 4331,
-      "endMs": 17763,
+      "text": "Start with Capella, almost straight up, a little toward the north-east at 85 degrees above the horizon. At magnitude 0.28 it's the brightest thing in your sky tonight.",
+      "startMs": 5701,
+      "endMs": 18216,
       "star": {
         "name": "Capella",
         "constellation": "Aur",
@@ -30,12 +30,12 @@
         "altitudeDeg": 85.14,
         "fovDeg": 42.0
       },
-      "highlightMs": 9660
+      "highlightMs": 6687
     },
     {
-      "text": "Now drop your eyes east, about halfway up. Pollux sits fifty-two degrees high, magnitude 1.41.",
-      "startMs": 17925,
-      "endMs": 25658,
+      "text": "Now look east, about halfway up. Pollux sits 52 degrees high, at magnitude 1.41.",
+      "startMs": 18425,
+      "endMs": 25415,
       "star": {
         "name": "Pollux",
         "constellation": "Gem",
@@ -50,12 +50,12 @@
         "altitudeDeg": 52.24,
         "fovDeg": 42.0
       },
-      "highlightMs": 20863
+      "highlightMs": 21072
     },
     {
-      "text": "Just above it and a touch fainter is Castor, fifty-six degrees up in the east, magnitude 1.82.",
-      "startMs": 25959,
-      "endMs": 33413,
+      "text": "Just above it, a touch higher at 56 degrees, is Castor. It's fainter than Pollux, magnitude 1.82.",
+      "startMs": 25705,
+      "endMs": 33193,
       "star": {
         "name": "Castor",
         "constellation": "Gem",
@@ -70,12 +70,12 @@
         "altitudeDeg": 56.32,
         "fovDeg": 42.0
       },
-      "highlightMs": 28757
+      "highlightMs": 29060
     },
     {
-      "text": "Swing to the south-east and look high, seventy-four degrees. That's Elnath, magnitude 1.86.",
-      "startMs": 33715,
-      "endMs": 41761,
+      "text": "Swing to the south-east and look high, 74 degrees up. That's Elnath, magnitude 1.86, in Taurus.",
+      "startMs": 33402,
+      "endMs": 42214,
       "star": {
         "name": "Elnath",
         "constellation": "Tau",
@@ -90,17 +90,17 @@
         "altitudeDeg": 73.56,
         "fovDeg": 42.0
       },
-      "highlightMs": 39114
+      "highlightMs": 38313
     },
     {
-      "text": "Now the one you can't see. Mahasim is seventy-six degrees up in the east, magnitude 2.86 \u2014 bright enough, but the street lighting here washes it out. That lamp six metres to the south of you is part of why.",
-      "startMs": 42121,
-      "endMs": 57248,
+      "text": "Now find that street light 28 metres east of you, low at 15 degrees. Somewhere high in the east, 76 degrees up, is a star called Mahasim, magnitude 2.86. It's above you right now, and the lighting on this street is what's hiding it.",
+      "startMs": 42388,
+      "endMs": 58422,
       "lamp": {
-        "distance_m": 6,
-        "compass": "south",
-        "azimuthDeg": 171.77,
-        "altitudeDeg": 52.77
+        "distance_m": 28,
+        "compass": "east",
+        "azimuthDeg": 83.05,
+        "altitudeDeg": 15.02
       },
       "star": {
         "name": "Mahasim",
@@ -116,32 +116,32 @@
         "altitudeDeg": 75.78,
         "fovDeg": 42.0
       },
-      "highlightMs": 44129
+      "highlightMs": 51630
     },
     {
-      "text": "Turn west and look about halfway up. Hamal is fifty-one degrees high at magnitude 2.27.",
-      "startMs": 57562,
-      "endMs": 66408,
+      "text": "Turn west and look up 71 degrees for Algol, magnitude 2.30.",
+      "startMs": 58573,
+      "endMs": 63925,
       "star": {
-        "name": "Hamal",
-        "constellation": "Ari",
-        "magnitude": 2.27,
-        "x": 3599.92,
-        "y": 560.13,
-        "azimuthDeg": 253.12,
-        "altitudeDeg": 50.6
+        "name": "Algol",
+        "constellation": "Per",
+        "magnitude": 2.3,
+        "x": 3859.83,
+        "y": 276.55,
+        "azimuthDeg": 271.39,
+        "altitudeDeg": 70.55
       },
       "look": {
-        "azimuthDeg": 253.12,
-        "altitudeDeg": 50.6,
+        "azimuthDeg": 271.39,
+        "altitudeDeg": 70.55,
         "fovDeg": 42.0
       },
-      "highlightMs": 61079
+      "highlightMs": 61429
     },
     {
-      "text": "Low in the east, only nineteen degrees above the horizon, Algieba is the faintest star you can still pick out tonight at magnitude 2.61.",
-      "startMs": 66780,
-      "endMs": 76080,
+      "text": "The faintest one you can still catch is Algieba, low in the east at 19 degrees, magnitude 2.61. That's the limit here tonight.",
+      "startMs": 64250,
+      "endMs": 74629,
       "star": {
         "name": "Algieba",
         "constellation": "Leo",
@@ -156,12 +156,12 @@
         "altitudeDeg": 19.35,
         "fovDeg": 42.0
       },
-      "highlightMs": 71052
+      "highlightMs": 66619
     },
     {
-      "text": "So: nine stars tonight. If the lights on this corner were shielded and pointed down, it would be one thousand one hundred.",
-      "startMs": 76358,
-      "endMs": 85136
+      "text": "Nine stars tonight. With the lighting shielded, it would be one thousand one hundred.",
+      "startMs": 74804,
+      "endMs": 81375
     }
   ],
   "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."

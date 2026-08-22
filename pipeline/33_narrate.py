@@ -35,7 +35,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from common import DATA_DIR, PIPELINE_DIR
+from common import DATA_DIR, PIPELINE_DIR, load_constants
 
 try:
     from dotenv import load_dotenv
@@ -185,7 +185,7 @@ def cell_facts(zdir: Path) -> dict:
         "severity": props.get("severity"),
         "growth_pct_per_year": props.get("growth_pct_yr"),
         "street_lights_in_this_cell": props.get("fixtures"),
-        "cell_size_m": 350,
+        "cell_size_m": load_constants()["grid"]["cell_size_m"],
         "lamps": nearby_lamps(city_id, lat, lng),
     }
 
