@@ -32,6 +32,7 @@ export default function LandingScreen({ exiting, onExplore }: LandingScreenProps
       {/* The planet is an anchor, not an illustration slotted into a column:
           it is oversized and crosses the right edge on purpose. */}
       <div
+        data-globe
         className={`pointer-events-none absolute right-[-22vmin] top-1/2 h-[92vmin] w-[92vmin]
                     -translate-y-1/2 transition-[opacity,transform] duration-1000
                     lg:right-[-14vmin] lg:h-[86vmin] lg:w-[86vmin] ${

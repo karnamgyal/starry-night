@@ -47,6 +47,24 @@ export default function CursorSky() {
     let stars: Star[] = [];
     let clouds: { x: number; y: number; r: number; lit: number }[] = [];
 
+    // The Earth occupies a disc on the right. Stars belong BEHIND it, but this
+    // canvas has to sit above the scrim for the reveal to reach the copy — so
+    // rather than reorder the layers, the field simply keeps clear of the
+    // planet. Measured from the element so it tracks the responsive size.
+    let globe = { x: 0, y: 0, r: 0 };
+    const findGlobe = () => {
+      const el = document.querySelector("[data-globe]");
+      if (!el) { globe = { x: 0, y: 0, r: 0 }; return; }
+      const g = el.getBoundingClientRect();
+      const c = canvas.getBoundingClientRect();
+      globe = {
+        x: g.left + g.width / 2 - c.left,
+        y: g.top + g.height / 2 - c.top,
+        // The sphere is inscribed in its square container, plus the glow shell.
+        r: Math.min(g.width, g.height) / 2 * 0.94,
+      };
+    };
+
     /** Distance from the Milky Way's centre line, 0 at the spine, 1 at the edge. */
     const bandDistance = (x: number, y: number) => {
       const cx = width / 2;
@@ -59,6 +77,7 @@ export default function CursorSky() {
     };
 
     const build = () => {
+      findGlobe();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
@@ -67,7 +86,7 @@ export default function CursorSky() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       stars = [];
-      for (let i = 0; i < STAR_COUNT; i++) {
+      for (let i = 0; i < STAR_COUNT * 2 && stars.length < STAR_COUNT; i++) {
         // Two thirds scattered, one third crowded into the galactic band, which
         // is what makes crossing it feel like finding something.
         const inBand = i % 3 === 0;
@@ -80,6 +99,9 @@ export default function CursorSky() {
           }
         }
         // Skewed so most stars are faint and a few blaze; uniform reads as noise.
+        if (globe.r > 0 && Math.hypot(x - globe.x, y - globe.y) < globe.r) {
+          continue;            // behind the Earth: not our sky to reveal
+        }
         const t = Math.random() ** 2.4;
         const warm = Math.random() < 0.18;
         stars.push({
@@ -96,12 +118,14 @@ export default function CursorSky() {
       const diag = Math.hypot(width, height);
       for (let i = 0; i < 14; i++) {
         const t = (i / 13 - 0.5) * diag * 0.95;
-        clouds.push({
-          x: width / 2 + Math.cos(BAND_TILT) * t + (Math.random() - 0.5) * 90,
-          y: height / 2 + Math.sin(BAND_TILT) * t + (Math.random() - 0.5) * 90,
-          r: 150 + Math.random() * 190,
-          lit: reduced ? 0.18 : 0,
-        });
+        const cx = width / 2 + Math.cos(BAND_TILT) * t + (Math.random() - 0.5) * 90;
+        const cy = height / 2 + Math.sin(BAND_TILT) * t + (Math.random() - 0.5) * 90;
+        const cr = 150 + Math.random() * 190;
+        // Skip glow blobs whose bulk would wash over the planet.
+        if (globe.r > 0 && Math.hypot(cx - globe.x, cy - globe.y) < globe.r + cr * 0.35) {
+          continue;
+        }
+        clouds.push({ x: cx, y: cy, r: cr, lit: reduced ? 0.18 : 0 });
       }
     };
 
