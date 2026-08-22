@@ -20,12 +20,14 @@ import {
   loadCells,
   loadCities,
   loadGlobalCells,
+  loadStreetlights,
   loadTopZones,
 } from "@/lib/data";
 import type {
   CellProperties,
   CellsGeoJSON,
   City,
+  StreetlightsGeoJSON,
   ZoneSummary,
 } from "@/lib/schemas";
 
@@ -41,9 +43,11 @@ export default function Home() {
   const [cityId, setCityId] = useState(DEFAULT_CITY_ID);
   const [cells, setCells] = useState<CellsGeoJSON | null>(null);
   const [topZones, setTopZones] = useState<ZoneSummary[]>([]);
+  const [streetlights, setStreetlights] = useState<StreetlightsGeoJSON | null>(null);
+  const [showCells, setShowCells] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [layer, setLayer] = useState<MapLayer>("severity");
+  const [layer, setLayer] = useState<MapLayer>("vnl");
   const [year, setYear] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [selectedCell, setSelectedCell] = useState<CellProperties | null>(null);
@@ -65,6 +69,10 @@ export default function Home() {
   useEffect(() => {
     setCells(null);
     setTopZones([]);
+    setStreetlights(null);
+    // Lamps are optional per city: a city without the 15_streetlights.py step
+    // still works, it just has no light sources (SPEC §5 rule 6).
+    loadStreetlights(cityId).then(setStreetlights).catch(() => setStreetlights(null));
     Promise.all([loadCells(cityId), loadTopZones(cityId)])
       .then(([loadedCells, loadedTop]) => {
         setCells(loadedCells);
@@ -96,8 +104,11 @@ export default function Home() {
     <main className="relative h-dvh w-dvw overflow-hidden">
       <WorldMap
         ref={mapRef}
+        city={city}
         globalCells={globalCells}
         cells={cells}
+        streetlights={streetlights}
+        showCells={showCells}
         layer={layer}
         year={year}
         selectedId={selectedCell?.id ?? null}
@@ -105,36 +116,41 @@ export default function Home() {
         onSelectCell={setSelectedCell}
       />
 
-      {/* Space chrome: wordmark + city picker */}
+      {/* Space chrome: wordmark + city picker — glass so text stays readable
+          over the night globe (bare dark text vanished on the map). */}
       {view === "space" && (
-        <div className="absolute left-6 top-6 max-w-sm space-y-3 animate-in fade-in duration-500">
-          <h1 className="text-3xl font-semibold">Starry Night</h1>
-          <p className="text-sm text-muted-foreground">
-            Where the night is disappearing, measured from orbit — and what
-            fixing it saves.
-          </p>
-          <div className="flex items-center gap-3">
-            <select
-              value={cityId}
-              onChange={(e) => setCityId(e.target.value)}
-              className="glass rounded-lg px-3 py-2 text-sm"
-            >
-              {cities.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={explore}
-              disabled={!city || flying}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
-            >
-              {flying ? "Flying…" : "Explore"}
-            </button>
+        <div className="pointer-events-none absolute left-6 top-6 z-20 max-w-sm animate-in fade-in duration-500">
+          <div className="glass-strong pointer-events-auto space-y-3 rounded-xl p-5 text-foreground">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+              Starry Night
+            </h1>
+            <p className="text-sm leading-relaxed text-foreground/80">
+              Where the night is disappearing, measured from orbit — and what
+              fixing it saves.
+            </p>
+            <div className="flex items-center gap-3">
+              <select
+                value={cityId}
+                onChange={(e) => setCityId(e.target.value)}
+                className="rounded-lg border border-border bg-white px-3 py-2 text-sm text-foreground shadow-sm"
+              >
+                {cities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={explore}
+                disabled={!city || flying}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+              >
+                {flying ? "Flying…" : "Explore"}
+              </button>
+            </div>
+            {loadError && <p className="text-xs text-destructive">{loadError}</p>}
           </div>
-          {loadError && <p className="text-xs text-destructive">{loadError}</p>}
         </div>
       )}
 
@@ -152,14 +168,19 @@ export default function Home() {
                 ← Globe
               </button>
             </div>
-            <LayerToggle layer={layer} onLayerChange={setLayer} />
+            <LayerToggle
+              layer={layer}
+              onLayerChange={setLayer}
+              showCells={showCells}
+              onShowCellsChange={setShowCells}
+            />
             <div className="mt-3 space-y-1">
               <div className="num text-[10px] uppercase tracking-wide text-muted-foreground">
-                {layer === "severity"
-                  ? "EOG VNL 2024 · dark = less light up"
+                {layer === "vnl"
+                  ? "EOG VNL · dark = less light up"
                   : "Growth %/yr"}
               </div>
-              {layer === "severity" ? (
+              {layer === "vnl" ? (
                 <>
                   <div
                     className="h-2 rounded-lg"
@@ -246,7 +267,9 @@ export default function Home() {
       {view === "city" && selectedCell && (
         <ZonePanel
           cityId={cityId}
+          city={city}
           cell={selectedCell}
+          streetlights={streetlights}
           topZones={topZones}
           year={year}
           onClose={() => setSelectedCell(null)}

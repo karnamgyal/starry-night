@@ -1,50 +1,92 @@
 "use client";
 
-// One continuous camera from space to the streetlight: a single MapLibre map
-// in globe projection. In space the NASA night-lights texture drapes the
-// globe with the worldwide hotspot cells; flying into a city the night layer
-// fades into the light basemap and the 250 m city cells fade in. No view
-// swap, no crossfade — just one flight.
-import * as maplibregl from "maplibre-gl";
-import type { Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+// One continuous camera from space to the streetlight: a single Mapbox GL map
+// in globe projection. In space the NASA night-lights texture drapes the globe
+// with the worldwide hotspot cells; flying into a city the night layer fades
+// into the Standard basemap under its `night` light preset, the 250 m city
+// cells fade in, and at zone zoom the camera tilts into real 3D buildings.
+// No view swap, no crossfade — just one flight.
+//
+// Mapbox rather than MapLibre (supersedes SPEC §5) for two things MapLibre +
+// Carto could not give us: physically-lit night rendering and 3D buildings.
+import mapboxgl, {
+  type ExpressionSpecification,
+  type FogSpecification,
+  type GeoJSONSource,
+  type Map as MapboxMap,
+  type MapMouseEvent,
+} from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 import {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import {
-  BASEMAP_STYLE_URL,
+  CELL_FADE_OUT_ZOOM,
   CELL_FILL_OPACITY,
   CELL_SELECTED_LINE_WIDTH,
+  CELL_SLOT,
+  CELL_STREET_OPACITY,
   CITY_CELLS_FADE_ZOOM,
+  CITY_PITCH,
   CITY_ZOOM,
   COLORS,
   FLY_TO_CITY_MS,
   GLOBAL_CELLS_FADE_ZOOM,
   GLOBAL_CELL_OPACITY,
   GROWTH_RAMP,
+  LIGHTS_FADE_ZOOM,
+  LIGHTS_SLOT,
+  LIGHT_BLOOM_BLUR,
+  LIGHT_BLOOM_OPACITY,
+  LIGHT_BLOOM_RADIUS,
+  LIGHT_COLOR_RAMP,
+  LIGHT_CORE_OPACITY,
+  LIGHT_CORE_RADIUS,
+  LIGHT_GLOW_BLUR,
+  LIGHT_GLOW_OPACITY,
+  LIGHT_GLOW_RADIUS,
+  LIGHT_MIN_SCALE,
+  MAPBOX_BASEMAP_CONFIG,
+  MAPBOX_STYLE_URL,
+  MAPBOX_TOKEN,
   MAP_FLY_MS,
-  MAX_DEVICE_PIXEL_RATIO,
+  MAX_PITCH,
   MERCATOR_MAX_LAT,
   NIGHT_FADE_ZOOM,
   NIGHT_TEXTURE_PATH,
   OBSERVED_YEAR_END,
   RADIANCE_RAMP,
+  SPACE_FOG,
+  SPACE_PITCH,
   SPACE_ZOOM,
   SPIN_DEG_PER_SEC,
   TIER_COLORS,
   TIER_MAX,
   TIER_MIN,
   TOOLTIP_OFFSET_PX,
+  ZONE_BEARING,
+  ZONE_PITCH,
   ZONE_ZOOM,
 } from "@/lib/constants";
 import { radianceForYear } from "@/lib/radiance";
-import type { CellProperties, CellsGeoJSON, City } from "@/lib/schemas";
+import {
+  buildCellGridIndex,
+  remapStreetlightIntensity,
+} from "@/lib/lampIntensity";
+import type {
+  CellProperties,
+  CellsGeoJSON,
+  City,
+  StreetlightsGeoJSON,
+} from "@/lib/schemas";
+import { buildNightLut } from "@/lib/nightLut";
 
-export type MapLayer = "severity" | "growth";
+export type MapLayer = "vnl" | "growth";
 
 export interface WorldMapHandle {
   flyToCity: (city: City, onArrive: () => void) => void;
@@ -52,11 +94,14 @@ export interface WorldMapHandle {
 }
 
 interface WorldMapProps {
+  city: City | null; // bbox + center for lamp→cell grid join
   globalCells: CellsGeoJSON | null;
   cells: CellsGeoJSON | null; // current city's cells (may still be loading)
+  streetlights: StreetlightsGeoJSON | null; // OSM lamps, null until loaded
   layer: MapLayer;
   year: number | null;
   selectedId: string | null;
+  showCells: boolean; // the VNL/growth grid can be switched off entirely
   interactive: boolean; // false while in space: clicks/hovers are city-only
   onSelectCell: (cell: CellProperties) => void;
 }
@@ -65,15 +110,29 @@ const NIGHT_SOURCE = "night";
 const NIGHT_LAYER = "night-lights";
 const GLOBAL_SOURCE = "global-cells";
 const GLOBAL_LAYER = "global-cells-fill";
+const LIGHTS_SOURCE = "streetlights";
+const LIGHTS_BLOOM_LAYER = "streetlights-bloom";
+const LIGHTS_GLOW_LAYER = "streetlights-glow";
+const LIGHTS_CORE_LAYER = "streetlights-core";
 const CELLS_SOURCE = "cells";
 const FILL_LAYER = "cells-fill";
 const OUTLINE_LAYER = "cells-selected-outline";
 const EMPTY_FC: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
-type Expression = maplibregl.ExpressionSpecification;
+type Expression = ExpressionSpecification;
 
 function zoomFade(range: [number, number], from: number, to: number): Expression {
   return ["interpolate", ["linear"], ["zoom"], range[0], from, range[1], to,
+  ] as unknown as Expression;
+}
+
+/** Fade the grid in over the city, then back down again at street level. */
+function cellOpacity(): Expression {
+  return ["interpolate", ["linear"], ["zoom"],
+    CITY_CELLS_FADE_ZOOM[0], 0,
+    CITY_CELLS_FADE_ZOOM[1], CELL_FILL_OPACITY,
+    CELL_FADE_OUT_ZOOM[0], CELL_FILL_OPACITY,
+    CELL_FADE_OUT_ZOOM[1], CELL_STREET_OPACITY,
   ] as unknown as Expression;
 }
 
@@ -88,6 +147,44 @@ function tierMatch(): Expression {
   return byTier as unknown as Expression;
 }
 
+/**
+ * Per-lamp size multiplier from its intensity, floored so the dimmest lamps
+ * still read as lamps. Multiplying a zoom interpolation by a data-driven scale
+ * is the only way to get "bigger as you descend AND bigger where it is brighter"
+ * out of one paint property.
+ */
+function intensityScale(): Expression {
+  return ["+", LIGHT_MIN_SCALE,
+    ["*", 1 - LIGHT_MIN_SCALE, ["coalesce", ["get", "i"], 0]],
+  ] as unknown as Expression;
+}
+
+function lampRadius([near, far]: [number, number]): Expression {
+  const scale = intensityScale();
+  return ["interpolate", ["linear"], ["zoom"],
+    LIGHTS_FADE_ZOOM[0], ["*", near, scale],
+    18, ["*", far, scale],
+  ] as unknown as Expression;
+}
+
+/**
+ * A ["zoom"] expression is only legal as the OUTERMOST expression in a paint
+ * property — nesting it inside a multiply throws at addLayer, and because that
+ * happens inside the style.load handler it aborts the whole handler: no lights,
+ * no mapReady, and therefore no data in any source. A blank map from one bad
+ * paint value.
+ *
+ * So the zoom interpolation stays on the outside and the per-lamp term rides in
+ * the stop values instead. Same result, legal shape. lampRadius() above already
+ * had this shape, which is why it did not trip.
+ */
+function lampOpacity(max: number): Expression {
+  return ["interpolate", ["linear"], ["zoom"],
+    LIGHTS_FADE_ZOOM[0], 0,
+    LIGHTS_FADE_ZOOM[1], ["*", max, intensityScale()],
+  ] as unknown as Expression;
+}
+
 function fillColorExpression(layer: MapLayer, year: number | null): Expression {
   if (layer === "growth") {
     return rampExpression(["coalesce", ["get", "growth_pct_yr"], 0], GROWTH_RAMP);
@@ -97,7 +194,7 @@ function fillColorExpression(layer: MapLayer, year: number | null): Expression {
     return rampExpression(
       ["coalesce", ["get", String(year), ["get", bucket]], 0], RADIANCE_RAMP);
   }
-  // Default: local VIIRS radiance — dark = less upward light, light = more.
+  // Default: EOG VNL radiance (stored as radiance or legacy severity field).
   return rampExpression(
     ["coalesce", ["get", "radiance"], ["get", "severity"], 0],
     RADIANCE_RAMP,
@@ -105,11 +202,14 @@ function fillColorExpression(layer: MapLayer, year: number | null): Expression {
 }
 
 const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
-  { globalCells, cells, layer, year, selectedId, interactive, onSelectCell },
+  {
+    city, globalCells, cells, streetlights, layer, year, selectedId, showCells,
+    interactive, onSelectCell,
+  },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<MapLibreMap | null>(null);
+  const mapRef = useRef<MapboxMap | null>(null);
   const spinRef = useRef<number | null>(null);
   const interactiveRef = useRef(interactive);
   interactiveRef.current = interactive;
@@ -117,6 +217,17 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
   onSelectCellRef.current = onSelectCell;
   const [mapReady, setMapReady] = useState(false);
   const [hovered, setHovered] = useState<{ cell: CellProperties; x: number; y: number } | null>(null);
+
+  // Glow tracks the same VNL (and scrubber year) as the cell fill.
+  const cellGridIndex = useMemo(() => {
+    if (!city || !cells) return null;
+    return buildCellGridIndex(city, cells);
+  }, [city, cells]);
+
+  const litStreetlights = useMemo(() => {
+    if (!streetlights || !cellGridIndex) return streetlights;
+    return remapStreetlightIntensity(streetlights, cellGridIndex, year);
+  }, [streetlights, cellGridIndex, year]);
 
   const stopSpin = () => {
     if (spinRef.current !== null) cancelAnimationFrame(spinRef.current);
@@ -138,19 +249,46 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
 
   // Create the map once.
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const map = new maplibregl.Map({
+    if (!containerRef.current || mapRef.current || !MAPBOX_TOKEN) return;
+    mapboxgl.accessToken = MAPBOX_TOKEN;
+    const nightLut = buildNightLut();
+
+    const map = new mapboxgl.Map({
       container: containerRef.current,
-      style: BASEMAP_STYLE_URL,
+      style: MAPBOX_STYLE_URL,
+      // Applied at construction so the basemap never flashes daylight before
+      // switching to the night preset.
+      // Fall back to the built-in monochrome theme if the LUT cannot be built
+      // (no canvas), rather than shipping theme:"custom" with no data.
+      config: {
+        basemap: nightLut
+          ? { ...MAPBOX_BASEMAP_CONFIG, "theme-data": nightLut }
+          : { ...MAPBOX_BASEMAP_CONFIG, theme: "monochrome" },
+      },
+      projection: "globe",
       center: [0, 20],
       zoom: SPACE_ZOOM,
-      pixelRatio: Math.min(window.devicePixelRatio, MAX_DEVICE_PIXEL_RATIO),
-      attributionControl: { compact: true },
+      pitch: SPACE_PITCH,
+      maxPitch: MAX_PITCH,
+      // Mapbox takes a boolean here (MapLibre took an options object), so the
+      // compact form is added as a control instead.
+      attributionControl: false,
     });
+    map.addControl(new mapboxgl.AttributionControl({ compact: true }));
     mapRef.current = map;
+    // Dev-only handle so the map can be inspected from the console.
+    if (process.env.NODE_ENV === "development") {
+      (window as unknown as { __map?: MapboxMap }).__map = map;
+    }
+
+    // Without this a bad layer spec fails silently: the exception aborts
+    // style.load, mapReady stays false, and every source sits empty.
+    map.on("error", (e: { error?: Error }) => {
+      console.error("[map]", e.error?.message ?? e);
+    });
 
     map.on("style.load", () => {
-      map.setProjection({ type: "globe" });
+      map.setFog(SPACE_FOG as unknown as FogSpecification);
 
       map.addSource(NIGHT_SOURCE, {
         type: "image",
@@ -164,6 +302,7 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         id: NIGHT_LAYER,
         type: "raster",
         source: NIGHT_SOURCE,
+        slot: CELL_SLOT,
         paint: {
           "raster-opacity": zoomFade(NIGHT_FADE_ZOOM, 1, 0),
           "raster-fade-duration": 0,
@@ -175,8 +314,10 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         id: GLOBAL_LAYER,
         type: "fill",
         source: GLOBAL_SOURCE,
+        slot: CELL_SLOT,
         paint: {
           "fill-color": tierMatch(),
+          "fill-color-use-theme": "none",
           "fill-opacity": zoomFade(GLOBAL_CELLS_FADE_ZOOM, GLOBAL_CELL_OPACITY, 0),
         },
       });
@@ -186,31 +327,77 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         id: FILL_LAYER,
         type: "fill",
         source: CELLS_SOURCE,
+        slot: CELL_SLOT,
         paint: {
-          "fill-color": fillColorExpression("severity", null),
-          "fill-opacity": zoomFade(CITY_CELLS_FADE_ZOOM, 0, CELL_FILL_OPACITY),
+          "fill-color": fillColorExpression("vnl", null),
+          "fill-color-use-theme": "none",
+          "fill-opacity": cellOpacity(),
         },
       });
       map.addLayer({
         id: OUTLINE_LAYER,
         type: "line",
         source: CELLS_SOURCE,
+        slot: CELL_SLOT,
         paint: {
           "line-color": COLORS.accent,
+          "line-color-use-theme": "none",
           "line-width": CELL_SELECTED_LINE_WIDTH,
         },
         filter: ["==", ["get", "id"], ""],
       });
+
+      // Street lamps last so they sit above the cell grid: the grid is the
+      // measurement, the lamps are what produced it.
+      map.addSource(LIGHTS_SOURCE, { type: "geojson", data: EMPTY_FC });
+
+      const lampColor = rampExpression(
+        ["coalesce", ["get", "i"], 0] as unknown as Expression, LIGHT_COLOR_RAMP);
+
+      // Bloom -> glow -> core, drawn in that order so the bright core lands on
+      // top. Additive stacking of three translucent discs is what turns a dot
+      // into something that reads as emitting light.
+      for (const lamp of [
+        { id: LIGHTS_BLOOM_LAYER, radius: LIGHT_BLOOM_RADIUS,
+          blur: LIGHT_BLOOM_BLUR, opacity: LIGHT_BLOOM_OPACITY },
+        { id: LIGHTS_GLOW_LAYER, radius: LIGHT_GLOW_RADIUS,
+          blur: LIGHT_GLOW_BLUR, opacity: LIGHT_GLOW_OPACITY },
+        { id: LIGHTS_CORE_LAYER, radius: LIGHT_CORE_RADIUS,
+          blur: 0, opacity: LIGHT_CORE_OPACITY },
+      ]) {
+        map.addLayer({
+          id: lamp.id,
+          type: "circle",
+          source: LIGHTS_SOURCE,
+          slot: LIGHTS_SLOT,
+          paint: {
+            "circle-color": lampColor,
+            "circle-radius": lampRadius(lamp.radius),
+            "circle-blur": lamp.blur,
+            "circle-opacity": lampOpacity(lamp.opacity),
+            // Glow lies on the ground rather than billboarding, so it stays
+            // anchored to the street when the camera tilts.
+            "circle-pitch-alignment": "map",
+            // Opt OUT of the basemap's monochrome colour theme. The theme LUT
+            // otherwise desaturates custom layers too, which would grey the
+            // lamps into invisibility — and the whole point of a monochrome
+            // city is that emitted light is the only colour left.
+            "circle-color-use-theme": "none",
+          },
+        });
+      }
+
       setMapReady(true);
       startSpin();
     });
 
     const cellFromEvent = (e: MapMouseEvent): CellProperties | null => {
       if (!interactiveRef.current || !map.getLayer(FILL_LAYER)) return null;
+      if (map.getLayoutProperty(FILL_LAYER, "visibility") === "none") return null;
       const feature = map.queryRenderedFeatures(e.point, { layers: [FILL_LAYER] })[0];
       if (!feature) return null;
       const props = feature.properties as Record<string, unknown>;
-      // MapLibre serializes nested objects to JSON strings in properties.
+      // Vector tiles serialize nested objects to JSON strings in properties.
       const revive = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);
       return {
         ...props,
@@ -245,16 +432,32 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
   useImperativeHandle(ref, () => ({
     flyToCity: (city, onArrive) => {
       const map = mapRef.current;
-      if (!map) return;
+      if (!map) {
+        onArrive(); // no map (missing token): don't strand the UI in the globe state
+        return;
+      }
       stopSpin();
       map.once("moveend", onArrive);
-      map.flyTo({ center: city.center, zoom: CITY_ZOOM, duration: FLY_TO_CITY_MS, essential: true });
+      map.flyTo({
+        center: city.center,
+        zoom: CITY_ZOOM,
+        pitch: CITY_PITCH,
+        bearing: 0,
+        duration: FLY_TO_CITY_MS,
+        essential: true,
+      });
     },
     flyToSpace: () => {
       const map = mapRef.current;
       if (!map) return;
       map.once("moveend", startSpin);
-      map.flyTo({ zoom: SPACE_ZOOM, duration: FLY_TO_CITY_MS / 2, essential: true });
+      map.flyTo({
+        zoom: SPACE_ZOOM,
+        pitch: SPACE_PITCH,
+        bearing: 0,
+        duration: FLY_TO_CITY_MS / 2,
+        essential: true,
+      });
     },
   }));
 
@@ -262,14 +465,32 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !globalCells) return;
-    (map.getSource(GLOBAL_SOURCE) as maplibregl.GeoJSONSource).setData(globalCells as GeoJSON.FeatureCollection);
+    (map.getSource(GLOBAL_SOURCE) as GeoJSONSource).setData(globalCells as GeoJSON.FeatureCollection);
   }, [mapReady, globalCells]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    (map.getSource(CELLS_SOURCE) as maplibregl.GeoJSONSource).setData((cells as GeoJSON.FeatureCollection | null) ?? EMPTY_FC);
+    (map.getSource(CELLS_SOURCE) as GeoJSONSource).setData((cells as GeoJSON.FeatureCollection | null) ?? EMPTY_FC);
   }, [mapReady, cells]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    (map.getSource(LIGHTS_SOURCE) as GeoJSONSource).setData(
+      (litStreetlights as unknown as GeoJSON.FeatureCollection | null) ?? EMPTY_FC);
+  }, [mapReady, litStreetlights]);
+
+  // Grid visibility. Hiding it also disables its hover/click targets below, so
+  // a hidden grid cannot be selected by accident.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const visibility = showCells ? "visible" : "none";
+    for (const id of [FILL_LAYER, OUTLINE_LAYER, GLOBAL_LAYER]) {
+      map.setLayoutProperty(id, "visibility", visibility);
+    }
+  }, [mapReady, showCells]);
 
   // Layer toggle + year scrub: swap the paint expression in place.
   useEffect(() => {
@@ -278,7 +499,7 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
     map.setPaintProperty(FILL_LAYER, "fill-color", fillColorExpression(layer, year));
   }, [mapReady, layer, year]);
 
-  // Selection: outline + zoom to the cell, back out to city view on deselect.
+  // Selection: outline + tilt into the cell, back out to city view on deselect.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !interactive) return;
@@ -286,13 +507,39 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
     if (selectedId && cells) {
       const cell = cells.features.find((f) => f.properties.id === selectedId);
       if (cell) {
-        map.flyTo({ center: cell.properties.center, zoom: ZONE_ZOOM, duration: MAP_FLY_MS });
+        // The oblique is the point of switching to Mapbox: at this pitch and
+        // zoom the 3D buildings around the zone are actually visible.
+        map.flyTo({
+          center: cell.properties.center,
+          zoom: ZONE_ZOOM,
+          pitch: ZONE_PITCH,
+          bearing: ZONE_BEARING,
+          duration: MAP_FLY_MS,
+        });
       }
     } else if (map.getZoom() > CITY_ZOOM) {
-      map.flyTo({ zoom: CITY_ZOOM, duration: MAP_FLY_MS });
+      map.flyTo({ zoom: CITY_ZOOM, pitch: CITY_PITCH, bearing: 0, duration: MAP_FLY_MS });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- camera reacts to selection only
   }, [mapReady, selectedId]);
+
+  // Without a token there is no map to render. Say so plainly rather than
+  // leaving a blank rectangle that reads as a broken build.
+  if (!MAPBOX_TOKEN) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-muted p-8">
+        <div className="max-w-md space-y-2 text-center">
+          <p className="text-sm font-medium">Map needs a Mapbox token</p>
+          <p className="text-sm text-muted-foreground">
+            Add <code className="num">NEXT_PUBLIC_MAPBOX_TOKEN</code> to{" "}
+            <code className="num">web/.env.local</code> and restart the dev server.
+            See <code className="num">web/.env.example</code>. Everything else on the
+            site runs from committed data.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative h-full w-full">

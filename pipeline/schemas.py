@@ -60,6 +60,9 @@ class CellProperties(StrictModel):
     rank: int = Field(ge=1)
     bortle: int = Field(ge=BORTLE_MIN, le=BORTLE_MAX)
     stars_visible: int = Field(ge=0)
+    # Real per-cell light-emitting pole count (15_streetlights.py). Optional so
+    # 10_grid.py output alone still validates before the join has run.
+    fixtures: Optional[int] = Field(default=None, ge=0)
     center: LngLat
     # Added by 20_trend.py — optional so 10_grid.py output alone validates.
     growth_pct_yr: Optional[float] = None
@@ -93,6 +96,52 @@ class CellsGeoJSON(StrictModel):
     features: list[CellFeature]
 
 
+# -- streetlights.geojson (15_streetlights.py) --------------------------------
+# OSM `highway=street_lamp` nodes joined to the grid cell containing them.
+# Property names are terse on purpose: ~18k features ship to the browser.
+
+
+class PointGeometry(StrictModel):
+    type: Literal["Point"]
+    coordinates: LngLat
+
+
+class StreetlightProperties(StrictModel):
+    t: int = Field(ge=TIER_MIN, le=TIER_MAX)  # tier of the containing cell
+    i: float = Field(ge=0, le=1)  # intensity from that cell's severity
+
+
+class StreetlightFeature(StrictModel):
+    type: Literal["Feature"]
+    geometry: PointGeometry
+    properties: StreetlightProperties
+
+
+class IntensityScale(StrictModel):
+    severity_at_0: float
+    severity_at_1: float
+    relative_to: str
+
+
+class StreetlightCoverage(StrictModel):
+    """Provenance travels with the data: OSM coverage is crowdsourced and
+    incomplete, and the UI should be able to say so without hardcoding it."""
+
+    source: str
+    license: str
+    note: str
+    n_total: int = Field(ge=0)
+    n_rendered: int = Field(ge=0)
+    n_cells_with_fixtures: int = Field(ge=0)
+    intensity_scale: IntensityScale
+
+
+class StreetlightsGeoJSON(StrictModel):
+    type: Literal["FeatureCollection"]
+    coverage: StreetlightCoverage
+    features: list[StreetlightFeature]
+
+
 # -- top.json (SPEC section 7: top 10 zone ids with summary) -------------------
 
 
@@ -104,6 +153,9 @@ class ZoneSummary(StrictModel):
     severity: float = Field(ge=0)
     bortle: int = Field(ge=BORTLE_MIN, le=BORTLE_MAX)
     stars_visible: int = Field(ge=0)
+    # Real per-cell light-emitting pole count (15_streetlights.py). Optional so
+    # 10_grid.py output alone still validates before the join has run.
+    fixtures: Optional[int] = Field(default=None, ge=0)
     center: LngLat
     growth_pct_yr: Optional[float] = None
 
@@ -140,7 +192,7 @@ class Savings(StrictModel):
     dollars_yr: float = Field(ge=0)
     co2_t_yr: float = Field(ge=0)
     retrofit_cost: float = Field(ge=0)
-    payback_years: float = Field(ge=0)
+    payback_years: Optional[float] = Field(default=None, ge=0)
     stars_before: int = Field(ge=0)
     stars_after: int = Field(ge=0)
 

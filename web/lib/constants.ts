@@ -28,6 +28,8 @@ export const CITIES_PATH = `${DATA_ROOT}/cities.json`;
 export const cityCellsPath = (cityId: string) =>
   `${DATA_ROOT}/${cityId}/cells.geojson`;
 export const cityTopPath = (cityId: string) => `${DATA_ROOT}/${cityId}/top.json`;
+export const cityStreetlightsPath = (cityId: string) =>
+  `${DATA_ROOT}/${cityId}/streetlights.geojson`;
 export const zoneDir = (cityId: string, zoneId: string) =>
   `${DATA_ROOT}/${cityId}/zones/${zoneId}`;
 
@@ -37,7 +39,7 @@ export const DEFAULT_CITY_ID = "toronto";
 export const GLOBAL_ID = "global";
 // Rank-1 cell whose folder is fully populated. Not special-cased anywhere:
 // every top-10 zone gets the same treatment (SPEC §5 rule 2).
-export const DEMO_ZONE_ID = "toronto-11007"; // Weston (rank 1 after VIIRS recolor)
+export const DEMO_ZONE_ID = "toronto-15123"; // Downtown Yonge — has before/after renders
 
 // ── Visual direction (SPEC §8) ──────────────────────────────────────────────
 // Mirrored as CSS variables in app/globals.css — change both together.
@@ -82,15 +84,17 @@ export const BORTLE_COLORS: Record<number, string> = {
 
 // EOG VNL annual radiance (nW cm^-2 sr^-1) for the static map.
 // Dark = less upward light, light = more. Stops fit Toronto VNL 2024
-// (median ~44, core peaks ~150–230).
+// (median ~44, core peaks ~150–230). High end punched hard so core cells
+// read clearly over the night basemap.
 export const RADIANCE_RAMP: Array<[number, string]> = [
   [15, "#050814"],
-  [30, "#121a3a"],
-  [45, "#2a3366"],
-  [65, "#5c4d9a"],
-  [90, "#e8c547"],
-  [140, "#f5e6a8"],
-  [220, "#fffdf5"],
+  [30, "#0e1630"],
+  [45, "#1e2860"],
+  [60, "#4a3d8c"],
+  [75, "#ffb000"],
+  [100, "#ffe14a"],
+  [140, "#fff7a8"],
+  [200, "#ffffff"],
 ];
 
 export const FIXTURE_COLORS: Record<FixtureLabel, string> = {
@@ -113,15 +117,140 @@ export const CITY_CELLS_FADE_ZOOM: [number, number] = [6.5, 8.5]; // hand-off in
 export const GLOBAL_CELL_OPACITY = 0.65;
 export const MAX_DEVICE_PIXEL_RATIO = 1.5; // keep recording smooth (SPEC §14)
 
+/** City grid cell size — must match pipeline/constants.yaml `grid.cell_size_m`. */
+export const CELL_SIZE_M = 250;
+/** Metres per degree of latitude (spherical earth), same as pipeline/common.py. */
+export const M_PER_DEG_LAT = 111_320;
+
+// ── Mapbox basemap: 3D night view + 3D buildings ────────────────────────────
+// Supersedes the SPEC §5 MapLibre + Carto choice. That pick existed to avoid an
+// API key; Mapbox Standard buys real 3D buildings and a physically-lit night
+// preset, which is what sells "the same street, fixed" at zone zoom.
+//
+// TRADE-OFF, stated so nobody rediscovers it in the demo: this breaks the SPEC
+// §13 promise that a fresh clone runs with no API keys. The map now needs a
+// token; every other part of the site still works from committed static data,
+// and the map area explains itself when the token is absent instead of failing
+// blank. `pk.*` tokens are public by design — restrict yours by URL on the
+// Mapbox token page before committing or deploying one.
+export const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
+export const MAPBOX_STYLE_URL = "mapbox://styles/mapbox/standard";
+
+// Style config applied at construction rather than after style.load, so the
+// map never flashes daylight before switching to night.
+export const MAPBOX_BASEMAP_CONFIG = {
+  // Dusk keeps water blue and land readable; full night crushed both to black.
+  // Custom LUT below still grades windows warm and holds a night feel.
+  lightPreset: "dusk",
+  // A custom colour grade rather than the built-in "monochrome". Monochrome
+  // greys out Standard's lit-window textures along with everything else; our
+  // LUT lifts land, keeps water blue, and sends bright pixels warm. See
+  // lib/nightLut.ts. `theme-data` is filled in at map init (needs a canvas).
+  theme: "custom",
+  // Standard's own 3D buildings (default windows + landmarks). Custom
+  // per-window shader layer was removed in favour of these.
+  show3dObjects: true,
+  show3dBuildings: true,
+  show3dLandmarks: true,
+  show3dFacades: true,
+  showPointOfInterestLabels: false,
+  showTransitLabels: false,
+} as const;
+
+// Standard style slot for ground overlays. NOT "bottom": despite the docs
+// describing it as "above polygons", Standard's basemap draws over anything in
+// that slot — the cell grid renders (queryRenderedFeatures returns it) but is
+// invisible. "middle" puts it above roads and below 3D buildings, which is also
+// what you want physically: the grid lies on the ground, buildings occlude it.
+export const CELL_SLOT = "middle";
+
+// Lights draw ABOVE the buildings rather than with the grid. In "middle" they
+// sit under Standard's 3D objects, which occlude the ground almost completely
+// downtown — 1,000 lamps rendering and none of them visible. Putting the glow
+// on top is also closer to how light behaves: it scatters toward the viewer
+// rather than being neatly hidden behind the nearest wall.
+export const LIGHTS_SLOT = "top";
+
+// Night sky around the globe (SPEC §8 — it is a night product, and stars are
+// literally the subject). Lifted slightly so the horizon / distant land edge
+// does not read as a black void.
+export const SPACE_FOG = {
+  color: "rgb(28, 36, 58)",
+  "high-color": "rgb(40, 52, 88)",
+  "horizon-blend": 0.12,
+  "space-color": "rgb(8, 10, 22)",
+  "star-intensity": 0.45,
+} as const;
+
+// Camera tilt. Flat in space, a hint of depth over the city grid, and a real
+// oblique at zone zoom where the buildings actually exist.
+export const SPACE_PITCH = 0;
+export const CITY_PITCH = 30;
+export const ZONE_PITCH = 60;
+export const ZONE_BEARING = -18;
+export const MAX_PITCH = 80;
+
 // ── City map (SPEC §8 state 2) ──────────────────────────────────────────────
-export const BASEMAP_STYLE_URL =
-  "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 export const CITY_ZOOM = 11;
-export const ZONE_ZOOM = 15;
+export const ZONE_ZOOM = 16; // 3D buildings need ~15+ to render
 export const MAP_FLY_MS = 1200;
-export const CELL_FILL_OPACITY = 0.55;
+export const CELL_FILL_OPACITY = 0.78;
+// The grid is the city-scale story; the lamps are the street-scale one. Held at
+// full strength both compete for the same warm end of the palette and the lamps
+// never read. So the grid fades back as the camera descends — still legible as
+// context, no longer washing the ground it sits on.
+export const CELL_FADE_OUT_ZOOM: [number, number] = [13.5, 15.5];
+export const CELL_STREET_OPACITY = 0.12;
 export const CELL_SELECTED_LINE_WIDTH = 2.5;
 export const TOOLTIP_OFFSET_PX = 12; // 12 px spacing grid (SPEC §8)
+
+// ── Street lights (15_streetlights.py) ──────────────────────────────────────
+// ~18k OSM lamps drawn as actual light sources. Each lamp's glow is scaled by
+// the measured sky brightness of the cell it sits in, so the map shows the
+// causal chain directly: these are the fixtures making that cell bright.
+//
+// Pointless in space and unreadable at city zoom, so they fade in as the camera
+// descends past the point where individual streets resolve.
+export const LIGHTS_FADE_ZOOM: [number, number] = [11.5, 13.5];
+
+// Warm sodium through to blown-out white as intensity rises. One hue family —
+// intensity is brightness here, not colour temperature, and implying otherwise
+// would be a claim the data does not support.
+// Matched to the warmth and brightness of Standard's lit windows so lamps and
+// windows read as the same kind of thing — which they are. A lamp that is much
+// dimmer than the windows above it looks like a bug, not like a streetlight.
+export const LIGHT_COLOR_RAMP: Array<[number, string]> = [
+  [0, "#ff9e21"],
+  [0.5, "#ffd071"],
+  [1, "#ffffff"],
+];
+
+/** Single source for anything that should read as "this is lamp light". */
+export const LAMP_GLOW_COLOR = "#ffb347";
+
+// Three stacked circle layers, because a single disc reads as a dot and never
+// as a light. Radii are kept tight on purpose: with ~1,000 lamps on screen a
+// generous bloom stops being light sources and becomes one undifferentiated
+// smear over the whole downtown. Real fixtures give a blown-out core, a tight glow, and a wide
+// atmospheric halo — that halo IS the skyglow this project is about, so drawing
+// it is not decoration.
+//
+// Radii are px at the fade-in zoom and at street zoom, before each lamp's
+// intensity multiplier is applied.
+export const LIGHT_BLOOM_RADIUS: [number, number] = [12, 90];
+export const LIGHT_GLOW_RADIUS: [number, number] = [6, 38];
+export const LIGHT_CORE_RADIUS: [number, number] = [2.4, 9];
+
+export const LIGHT_BLOOM_BLUR = 1.0;
+export const LIGHT_GLOW_BLUR = 0.95;
+
+export const LIGHT_BLOOM_OPACITY = 0.72;
+export const LIGHT_GLOW_OPACITY = 1.0;
+export const LIGHT_CORE_OPACITY = 1.0;
+
+// Floor so the dimmest lamps still register as lamps rather than vanishing.
+// Kept low so low-VNL tiles read clearly dimmer than downtown cores.
+export const LIGHT_MIN_SCALE = 0.25;
 
 // ── Time-lapse playback (SPEC §10.3) ────────────────────────────────────────
 export const YEAR_FRAME_MS = 300;

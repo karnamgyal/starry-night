@@ -6,17 +6,24 @@ import type { Savings } from "@/lib/schemas";
 
 interface SavingsCardProps {
   savings: Savings;
+  /** Short provenance line (e.g. poles × survey × Duriscoe Bortle). */
+  sourceNote?: string;
 }
 
 const fmt = (n: number) =>
   n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: NUMBER_MAX_DECIMALS });
 
-export default function SavingsCard({ savings }: SavingsCardProps) {
+export default function SavingsCard({ savings, sourceNote }: SavingsCardProps) {
   const tiles: Array<{ label: string; value: string }> = [
     { label: "kWh / yr", value: fmt(savings.wasted_kwh_yr) },
     { label: "CAD / yr", value: `$${fmt(savings.dollars_yr)}` },
     { label: "t CO2 / yr", value: fmt(savings.co2_t_yr) },
-    { label: "payback yrs", value: fmt(savings.payback_years) },
+    // "n/a", not "0" — see the schema note. A zone with no unshielded stock has
+    // no payback period, which is a different statement from an instant one.
+    {
+      label: "payback yrs",
+      value: savings.payback_years === null ? "n/a" : fmt(savings.payback_years),
+    },
   ];
 
   return (
@@ -36,6 +43,9 @@ export default function SavingsCard({ savings }: SavingsCardProps) {
         {fmt(savings.unshielded_est)} of ~{fmt(savings.fixtures_est)} fixtures
         unshielded · retrofit ${fmt(savings.retrofit_cost)}
       </p>
+      {sourceNote && (
+        <p className="text-[10px] text-muted-foreground">{sourceNote}</p>
+      )}
     </div>
   );
 }
