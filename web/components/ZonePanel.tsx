@@ -137,7 +137,7 @@ export default function ZonePanel({
 
   return (
     <aside
-      className="glass-strong absolute inset-y-0 right-0 z-20 overflow-y-auto p-6 animate-in slide-in-from-right duration-300"
+      className="zone-panel glass-strong absolute inset-y-0 right-0 z-20 overflow-y-auto p-6 animate-in slide-in-from-right duration-300"
       style={{ width: PANEL_WIDTH_PX }}
     >
       <div className="mb-6 flex items-start justify-between gap-3">
@@ -167,14 +167,23 @@ export default function ZonePanel({
             )}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close panel"
-          className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-        >
-          ✕
-        </button>
+        <div className="flex items-center gap-1 print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+          >
+            Export one-pager
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close panel"
+            className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+          >
+            ✕
+          </button>
+        </div>
       </div>
 
       <SkyglowBlock state={skyglow} year={year} />
@@ -218,8 +227,11 @@ function SkyglowBlock({
   year: number | null;
 }) {
   const yearLabel = year ?? OBSERVED_YEAR_END;
+  // Loading/error states are screen-only: a one-pager shouldn't print a
+  // "start the local API" hint.
+  const printClass = state.status === "loaded" ? "" : " print:hidden";
   return (
-    <section className="space-y-3 rounded-lg border border-border/60 bg-secondary/30 p-4">
+    <section className={`space-y-3 rounded-lg border border-border/60 bg-secondary/30 p-4${printClass}`}>
       <div>
         <h3 className="text-sm font-medium">Duriscoe sky glow</h3>
         <p className="text-xs text-muted-foreground">
@@ -341,7 +353,17 @@ function ZoneContent({
   return (
     <div className="mt-6 space-y-6">
       {media.before && media.after && (
-        <BeforeAfter beforeUrl={media.before} afterUrl={media.after} />
+        <>
+          <div className="print:hidden">
+            <BeforeAfter beforeUrl={media.before} afterUrl={media.after} />
+          </div>
+          <div className="hidden grid-cols-2 gap-2 print:grid">
+            {/* eslint-disable-next-line @next/next/no-img-element -- print layout */}
+            <img src={media.before} alt="Tonight" className="w-full rounded" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- print layout */}
+            <img src={media.after} alt="After shielding" className="w-full rounded" />
+          </div>
+        </>
       )}
 
       {media.streetview.length > 0 && (
@@ -418,7 +440,20 @@ function ZoneContent({
         <p className="text-xs italic text-muted-foreground">{diagnosis.caveat}</p>
       </div>
 
-      {media.timelapse && <Timelapse src={media.timelapse} />}
+      {media.timelapse && (
+        <div className="print:hidden">
+          <Timelapse src={media.timelapse} />
+        </div>
+      )}
+
+      <footer className="hidden border-t pt-3 text-[10px] leading-4 text-muted-foreground print:block">
+        Sources: EOG VIIRS VNL 2013–2024 (radiance) · Falchi et al. 2016 atlas
+        (severity/Bortle) · City of Toronto pole census (fixture counts) ·
+        Google Street View (fixture photos; detector boxes from our fine-tuned
+        YOLOv11n) · savings are arithmetic from sourced constants
+        (pipeline/constants.yaml). Before/after images are AI renders of a real
+        photo and feed no numbers. starry-night · Ignition Hacks 2026.
+      </footer>
     </div>
   );
 }

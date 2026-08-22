@@ -45,6 +45,8 @@ export default function Home() {
   const [topZones, setTopZones] = useState<ZoneSummary[]>([]);
   const [streetlights, setStreetlights] = useState<StreetlightsGeoJSON | null>(null);
   const [showCells, setShowCells] = useState(true);
+  // Lite fallback for weak machines/recording: 3D buildings + lamp models off.
+  const [threeD, setThreeD] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [layer, setLayer] = useState<MapLayer>("vnl");
@@ -109,6 +111,7 @@ export default function Home() {
         cells={cells}
         streetlights={streetlights}
         showCells={showCells}
+        threeD={threeD}
         layer={layer}
         year={year}
         selectedId={selectedCell?.id ?? null}
@@ -173,6 +176,8 @@ export default function Home() {
               onLayerChange={setLayer}
               showCells={showCells}
               onShowCellsChange={setShowCells}
+              threeD={threeD}
+              onThreeDChange={setThreeD}
             />
             <div className="mt-3 space-y-1">
               <div className="num text-[10px] uppercase tracking-wide text-muted-foreground">

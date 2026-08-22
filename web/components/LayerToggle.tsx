@@ -9,6 +9,8 @@ interface LayerToggleProps {
   onLayerChange: (layer: MapLayer) => void;
   showCells: boolean;
   onShowCellsChange: (show: boolean) => void;
+  threeD: boolean;
+  onThreeDChange: (on: boolean) => void;
 }
 
 export default function LayerToggle({
@@ -16,6 +18,8 @@ export default function LayerToggle({
   onLayerChange,
   showCells,
   onShowCellsChange,
+  threeD,
+  onThreeDChange,
 }: LayerToggleProps) {
   return (
     <div className="space-y-2">
@@ -50,6 +54,31 @@ export default function LayerToggle({
           }}
         >
           {showCells ? "ON" : "OFF"}
+        </span>
+      </button>
+
+      {/* Lite fallback: 3D buildings + lamp models can stutter on weaker
+          machines (e.g. while screen-recording); everything else still works. */}
+      <button
+        type="button"
+        onClick={() => onThreeDChange(!threeD)}
+        aria-pressed={threeD}
+        className="num flex w-full items-center justify-between rounded-lg border-2 px-3 py-2 text-xs font-medium tracking-wide transition-colors"
+        style={{
+          borderColor: threeD ? COLORS.accent : "var(--border)",
+          color: threeD ? COLORS.accent : "var(--muted-foreground)",
+        }}
+      >
+        <span>3D EFFECTS</span>
+        <span
+          className="rounded px-2 py-0.5 text-[10px]"
+          style={{
+            background: threeD ? COLORS.accent : "transparent",
+            color: threeD ? "#fff" : "inherit",
+            border: threeD ? "none" : "1px solid var(--border)",
+          }}
+        >
+          {threeD ? "ON" : "OFF"}
         </span>
       </button>
     </div>
