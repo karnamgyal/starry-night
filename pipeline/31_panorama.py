@@ -220,13 +220,27 @@ def build(lat: float, lng: float, key: str, width: int | None = None,
 
     acc = np.zeros((height, width, 3), np.float32)
     wsum = np.zeros((height, width, 1), np.float32)
+
+    # The overlap check below compares every pair of frames, but keeping each
+    # frame's full-canvas arrays to do it is ruinous: at 5120x1564 that is
+    # 96 MB of colour plus 32 MB of weight per frame, and 37 frames retains
+    # 4.7 GB. It survives a workstation and is killed instantly on a 512 MB
+    # instance -- which surfaces as a 502 with no CORS header, i.e. as a
+    # "CORS error" in the browser, nowhere near the real cause.
+    #
+    # A decimated sample answers the same question. The statistic is an
+    # agreement average over the overlap band; tens of thousands of points
+    # measure that as well as millions do, at ~1/140th the memory.
+    stride = max(1, int(round(math.sqrt(width * height / 60_000))))
     per_tile = []
     for tile, shot in zip(tiles, plan):
         colour, weight = sample_tile(dirs, tile, shot["heading"], shot["pitch"], shot["fov"])
         w = weight[..., None]
         acc += colour * w
         wsum += w
-        per_tile.append((colour, weight))
+        per_tile.append((colour[::stride, ::stride].copy(),
+                         weight[::stride, ::stride].copy()))
+        del colour, weight, w
 
     covered = wsum[..., 0] > 1e-6
     out = np.zeros_like(acc)
@@ -239,7 +253,7 @@ def build(lat: float, lng: float, key: str, width: int | None = None,
     for i in range(len(per_tile)):
         for j in range(i + 1, len(per_tile)):
             both = (per_tile[i][1] > 0.05) & (per_tile[j][1] > 0.05)
-            if both.sum() < 500:
+            if both.sum() < 40:
                 continue
             d = np.abs(per_tile[i][0][both] - per_tile[j][0][both]).mean()
             overlap_err.append((d, int(both.sum()), i, j))
@@ -247,6 +261,7 @@ def build(lat: float, lng: float, key: str, width: int | None = None,
     stats = {
         "coverage_pct": round(float(covered.mean()) * 100, 2),
         "overlap_pairs": len(overlap_err),
+        "overlap_sample_stride": stride,
         "overlap_mean_abs_diff": round(float(np.mean([e[0] for e in overlap_err])), 2)
         if overlap_err else None,
         "overlap_worst": round(float(max(e[0] for e in overlap_err)), 2) if overlap_err else None,

@@ -35,6 +35,19 @@ from common import DATA_DIR, PIPELINE_DIR
 # repeatedly should queue rather than fire off several paid pipelines at once.
 _lock = threading.Lock()
 
+# Panorama size for ON-DEMAND generation, which is memory-bound in a way the
+# offline pipeline is not. Stitching holds the direction grid, the accumulator
+# and several full-canvas temporaries at once; at 5120x1564 that is comfortably
+# past a 512 MB instance, and the process is OOM-killed mid-request. The host
+# then answers 502 with no CORS header, so the browser reports a CORS error and
+# the real cause is invisible.
+#
+# 2560 wide is the native resolution of a 13-frame fov-90 plan: about a sixth
+# of the memory and a third of the Street View calls, still 7.1 px/degree.
+# Raise both on a larger instance.
+GEN_WIDTH = int(os.environ.get("STARRY_WIDTH", 2560))
+GEN_TILE_FOV = float(os.environ.get("STARRY_TILE_FOV", 90))
+
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -128,7 +141,8 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         cmd = [sys.executable, "starry_at.py", "--lat", str(lat), "--lng", str(lng),
-               "--city", city]
+               "--city", city, "--width", str(GEN_WIDTH),
+               "--tile-fov", str(GEN_TILE_FOV)]
         if query.get("date"):
             cmd += ["--date", query["date"][0]]
 
@@ -136,8 +150,17 @@ class Handler(BaseHTTPRequestHandler):
             proc = subprocess.run(cmd, cwd=PIPELINE_DIR, capture_output=True,
                                   text=True, timeout=600)
         if proc.returncode != 0:
-            self._send(500, {"ok": False, "error": "generation failed",
-                             "detail": proc.stderr[-600:]})
+            # Negative return codes are signals -- on a small instance that is
+            # almost always the OOM killer, which is worth naming rather than
+            # reporting as a generic failure.
+            killed = proc.returncode < 0
+            self._send(500, {
+                "ok": False,
+                "error": ("ran out of memory building the panorama"
+                          if killed else "generation failed"),
+                "returncode": proc.returncode,
+                "detail": proc.stderr[-600:],
+            })
             return
         try:
             summary = json.loads(proc.stdout.strip().splitlines()[-1])
