@@ -54,15 +54,34 @@ export const CITY_MIN_ZOOM = 9.8;
 
 // ── Visual direction (SPEC §8) ──────────────────────────────────────────────
 // Mirrored as CSS variables in app/globals.css — change both together.
+// Mirrors the CSS custom properties in app/globals.css. The map and canvas
+// layers cannot read CSS variables, so these must be changed together.
 export const COLORS = {
   ground: "#ffffff",
   panel: "#ffffff",
   text: "#272b33",
-  accent: "#1a74e9", // Eco-Pulse blue: selected zone, primary actions, slider handle
+  accent: "#1a74e9", // selected zone outline, slider handle — map-facing
 } as const;
 
-// Severity ramp, tier 1 = worst — Eco-Pulse red→green→blue (team call,
-// supersedes the SPEC §8 sodium ramp; red reads instantly as "worst").
+// Interface chrome only. Kept separate from COLORS above, which the map layers
+// read: the map's appearance is a data decision and must not move when the
+// surrounding interface is restyled.
+export const UI = {
+  ground: "#0b0a16",
+  surface: "#121225",
+  surface2: "#1a1930",
+  text: "#ede9f2",
+  muted: "#9d98bd",
+  cyan: "#28e6d5",
+  magenta: "#f52d79",
+  orange: "#ff8b63",
+  yellow: "#f6d878",
+} as const;
+
+// Severity ramp, tier 1 = worst — red→green→blue (team call, supersedes the
+// SPEC §8 sodium ramp; red reads instantly as "worst"). This is a DATA
+// encoding, not chrome: it is deliberately left outside the interface palette
+// so a restyle cannot silently change what the map means.
 export const TIER_COLORS: Record<number, string> = {
   1: "#ef4444",
   2: "#f97316",

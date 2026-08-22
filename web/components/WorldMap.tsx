@@ -725,7 +725,7 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         const tip = radianceForYear(hovered.cell, year);
         return (
           <div
-            className="glass pointer-events-none absolute z-10 rounded-lg px-3 py-2 text-popover-foreground"
+            className="panel pointer-events-none absolute z-10 rounded-md px-3 py-2 text-popover-foreground"
             style={{ left: hovered.x + TOOLTIP_OFFSET_PX, top: hovered.y + TOOLTIP_OFFSET_PX }}
           >
             <div className="num text-xs text-muted-foreground">

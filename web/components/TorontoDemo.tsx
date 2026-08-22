@@ -146,7 +146,7 @@ export default function TorontoDemo({
 
       {active && city && cells && (
         <div className="absolute inset-y-0 left-0 z-10 flex w-72 flex-col gap-3 overflow-y-auto p-3 pt-16 animate-in fade-in slide-in-from-left-4 duration-700">
-          <div className="glass rounded-lg p-3">
+          <div className="panel rounded-md p-3">
             <div className="mb-1 flex items-baseline justify-between gap-2">
               <h1 className="text-lg font-semibold">{city.name}</h1>
               <button
@@ -202,7 +202,7 @@ export default function TorontoDemo({
             )}
           </div>
 
-          <div className="glass rounded-lg p-3">
+          <div className="panel rounded-md p-3">
             <YearScrubber
               year={year}
               playing={playing}
@@ -211,7 +211,7 @@ export default function TorontoDemo({
             />
           </div>
 
-          <div className="glass rounded-lg p-3">
+          <div className="panel rounded-md p-3">
             <h2 className="mb-2 text-sm font-semibold">Top {topZones.length} zones</h2>
             <ol className="space-y-1">
               {topZones.map((zone) => (

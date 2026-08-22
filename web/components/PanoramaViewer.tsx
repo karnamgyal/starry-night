@@ -65,6 +65,25 @@ interface PanoramaViewerProps {
 }
 
 const DEG = Math.PI / 180;
+
+/**
+ * Unit direction for a compass azimuth and altitude, in the viewer's world.
+ *
+ * Must agree with THREE.SphereGeometry after the inside-out `scale(-1,1,1)`:
+ * texture column u lands at phi = u*2pi measured from +X, and the panorama
+ * declares u = 0 as due north. So north is +X and east is +Z — NOT the
+ * textbook -Z-is-north convention, and assuming that convention rotates the
+ * whole sky by 90 degrees while still looking entirely plausible.
+ */
+function directionOf(azimuthDeg: number, altitudeDeg: number): [number, number, number] {
+  const phi = azimuthDeg * DEG;
+  const theta = (90 - altitudeDeg) * DEG;
+  return [
+    Math.cos(phi) * Math.sin(theta),
+    Math.cos(theta),
+    Math.sin(phi) * Math.sin(theta),
+  ];
+}
 const MIN_FOV = 35;
 const MAX_FOV = 85;
 
@@ -273,13 +292,8 @@ export default function PanoramaViewer({
 
       const spot = tour.highlight;
       if (spot) {
-        const a = spot.azimuthDeg * DEG;
-        const t = spot.altitudeDeg * DEG;
-        ring.position.set(
-          Math.sin(a) * Math.cos(t) * RADIUS * 0.9,
-          Math.sin(t) * RADIUS * 0.9,
-          -Math.cos(a) * Math.cos(t) * RADIUS * 0.9,
-        );
+        const [rx, ry, rz] = directionOf(spot.azimuthDeg, spot.altitudeDeg);
+        ring.position.set(rx * RADIUS * 0.9, ry * RADIUS * 0.9, rz * RADIUS * 0.9);
         // Keep the ring the same size on screen however far the view is zoomed.
         ring.scale.setScalar(RADIUS * 0.075 * (camera.fov / 65));
         ringMat.opacity = Math.min(1, ringMat.opacity + 0.06);
@@ -287,12 +301,8 @@ export default function PanoramaViewer({
         ringMat.opacity = Math.max(0, ringMat.opacity - 0.06);
       }
 
-      const target = new THREE.Vector3(
-        Math.sin(yaw) * Math.cos(pitch),
-        Math.sin(pitch),
-        -Math.cos(yaw) * Math.cos(pitch),
-      );
-      camera.lookAt(target);
+      const [tx, ty, tz] = directionOf(yaw / DEG, pitch / DEG);
+      camera.lookAt(new THREE.Vector3(tx, ty, tz));
       renderer.render(scene, camera);
     };
     tick();

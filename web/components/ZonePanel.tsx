@@ -127,7 +127,7 @@ export default function ZonePanel({
 
   return (
     <aside
-      className="glass-strong absolute inset-y-0 right-0 z-20 overflow-y-auto p-6 animate-in slide-in-from-right duration-300"
+      className="panel-edge absolute inset-y-0 right-0 z-20 overflow-y-auto p-7 animate-in slide-in-from-right duration-300"
       style={{ width: PANEL_WIDTH_PX }}
     >
       <div className="mb-6 flex items-start justify-between gap-3">
@@ -166,8 +166,6 @@ export default function ZonePanel({
           ✕
         </button>
       </div>
-
-      <SkyglowBlock state={skyglow} year={year} />
 
       {/* Available for ANY clicked point, not just the pre-rendered zones:
           the panorama and the star field are generated on demand. */}
