@@ -1,41 +1,21 @@
 {
   "zone": "toronto-15123",
   "place": "Downtown Yonge",
-  "voice": null,
+  "voice": "HKFOb9iktHA85uKXydRT",
   "model": "claude-opus-5",
-  "audio": null,
-  "timing": "estimated",
-  "durationMs": 81292,
+  "audio": "narration.mp3",
+  "timing": "measured",
+  "durationMs": 71402,
   "segments": [
     {
       "text": "You're standing at Downtown Yonge, and tonight there are sixteen stars above you.",
       "startMs": 0,
-      "endMs": 5000
+      "endMs": 6211
     },
     {
-      "text": "Start in the south-east, about a quarter of the way up the sky. That's Sirius, and at magnitude minus zero point nine six it is the brightest star over this corner tonight.",
-      "startMs": 5450,
-      "endMs": 17758,
-      "star": {
-        "name": "Sirius",
-        "constellation": "CMa",
-        "magnitude": -0.96,
-        "x": 2140.55,
-        "y": 932.47,
-        "azimuthDeg": 150.51,
-        "altitudeDeg": 24.42
-      },
-      "look": {
-        "azimuthDeg": 150.51,
-        "altitudeDeg": 24.42,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 6050
-    },
-    {
-      "text": "Now look almost straight up, tilted a little to the north-east. Capella sits eighty-five degrees high, near enough overhead that you have to lean back for it.",
-      "startMs": 18208,
-      "endMs": 28592,
+      "text": "Start almost straight up. That's Capella, 85 degrees above you toward the north-east, and at magnitude 0.28 it's the brightest thing in your sky tonight.",
+      "startMs": 6455,
+      "endMs": 18634,
       "star": {
         "name": "Capella",
         "constellation": "Aur",
@@ -50,32 +30,12 @@
         "altitudeDeg": 85.14,
         "fovDeg": 42.0
       },
-      "highlightMs": 18808
+      "highlightMs": 9810
     },
     {
-      "text": "Turn to the south and look about a third of the way up. Rigel is there, at magnitude zero point five.",
-      "startMs": 29042,
-      "endMs": 37119,
-      "star": {
-        "name": "Rigel",
-        "constellation": "Ori",
-        "magnitude": 0.5,
-        "x": 2465.61,
-        "y": 740.01,
-        "azimuthDeg": 173.36,
-        "altitudeDeg": 37.95
-      },
-      "look": {
-        "azimuthDeg": 173.36,
-        "altitudeDeg": 37.95,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 29642
-    },
-    {
-      "text": "Higher and to the south-east is Betelgeuse, fifty-one degrees up, at magnitude zero point seven one.",
-      "startMs": 37569,
-      "endMs": 43723,
+      "text": "Now turn to the south-east and drop your eyes a little, to about 51 degrees. That's Betelgeuse, magnitude 0.71.",
+      "startMs": 18878,
+      "endMs": 26355,
       "star": {
         "name": "Betelgeuse",
         "constellation": "Ori",
@@ -90,32 +50,12 @@
         "altitudeDeg": 51.31,
         "fovDeg": 42.0
       },
-      "highlightMs": 38169
+      "highlightMs": 24254
     },
     {
-      "text": "Back in the south-east, a little lower, Procyon sits thirty-seven degrees above the street.",
-      "startMs": 44173,
-      "endMs": 49558,
-      "star": {
-        "name": "Procyon",
-        "constellation": "CMi",
-        "magnitude": 0.73,
-        "x": 1767.39,
-        "y": 753.6,
-        "azimuthDeg": 124.27,
-        "altitudeDeg": 37.0
-      },
-      "look": {
-        "azimuthDeg": 124.27,
-        "altitudeDeg": 37.0,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 44773
-    },
-    {
-      "text": "And due south, well up at sixty-three degrees, is Aldebaran, magnitude one point one.",
-      "startMs": 50008,
-      "endMs": 55392,
+      "text": "Face south and look up 63 degrees for Aldebaran, magnitude 1.1. It sits in Taurus.",
+      "startMs": 26611,
+      "endMs": 32868,
       "star": {
         "name": "Aldebaran",
         "constellation": "Tau",
@@ -130,38 +70,83 @@
         "altitudeDeg": 62.66,
         "fovDeg": 42.0
       },
-      "highlightMs": 50608
+      "highlightMs": 29025
     },
     {
-      "text": "There's one you won't find. Wezen is out there in the south-east, thirteen degrees up, at magnitude two point six eight \u2014 just under tonight's limit of two point six one. The street lighting is what's hiding it, including the lamp forty-seven metres north of you.",
-      "startMs": 55842,
-      "endMs": 73535,
-      "lamp": {
-        "distance_m": 47,
-        "compass": "north",
-        "azimuthDeg": 13.88,
-        "altitudeDeg": 8.95
-      },
+      "text": "Due east, 52 degrees up, is Pollux. Just above it at 56 degrees is Castor.",
+      "startMs": 33066,
+      "endMs": 39428,
       "star": {
-        "name": "Wezen",
-        "constellation": "CMa",
-        "magnitude": 2.68,
-        "x": 2123.23,
-        "y": 1089.14,
-        "azimuthDeg": 149.29,
-        "altitudeDeg": 13.4
+        "name": "Pollux",
+        "constellation": "Gem",
+        "magnitude": 1.41,
+        "x": 1421.98,
+        "y": 536.93,
+        "azimuthDeg": 99.98,
+        "altitudeDeg": 52.24
       },
       "look": {
-        "azimuthDeg": 149.29,
-        "altitudeDeg": 13.4,
+        "azimuthDeg": 99.98,
+        "altitudeDeg": 52.24,
         "fovDeg": 42.0
       },
-      "highlightMs": 56442
+      "highlightMs": 36189
     },
     {
-      "text": "Sixteen stars tonight. If the lights around you were shielded, it would be one thousand six hundred and ninety-eight.",
-      "startMs": 73985,
-      "endMs": 81292
+      "text": "To the north, 44 degrees up, is Polaris, at magnitude 2.26.",
+      "startMs": 39579,
+      "endMs": 44165,
+      "star": {
+        "name": "Polaris",
+        "constellation": "UMi",
+        "magnitude": 2.26,
+        "x": 5114.3,
+        "y": 651.05,
+        "azimuthDeg": 359.6,
+        "altitudeDeg": 44.21
+      },
+      "look": {
+        "azimuthDeg": 359.6,
+        "altitudeDeg": 44.21,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 42145
+    },
+    {
+      "text": "Now look east and high, 76 degrees up. Mahasim is there right now, magnitude 2.86, and you can't see it. That lamp on the corner, and the ones down the street, are what's hiding it.",
+      "startMs": 44444,
+      "endMs": 55693,
+      "lamp": {
+        "distance_m": 71,
+        "compass": "north-east",
+        "azimuthDeg": 41.16,
+        "altitudeDeg": 5.95
+      },
+      "star": {
+        "name": "Mahasim",
+        "constellation": "Aur",
+        "magnitude": 2.86,
+        "x": 1581.93,
+        "y": 202.18,
+        "azimuthDeg": 111.23,
+        "altitudeDeg": 75.78
+      },
+      "look": {
+        "azimuthDeg": 111.23,
+        "altitudeDeg": 75.78,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 47195
+    },
+    {
+      "text": "Tonight the faintest star you can see here is magnitude 2.61. If the lights were shielded, it would be magnitude 7.",
+      "startMs": 55867,
+      "endMs": 65399
+    },
+    {
+      "text": "Sixteen stars tonight. One thousand six hundred and ninety-eight if the lighting were shielded.",
+      "startMs": 65608,
+      "endMs": 71402
     }
   ],
   "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."

@@ -1,41 +1,21 @@
 {
   "zone": "toronto-14784",
   "place": "Yorkville",
-  "voice": "21m00Tcm4TlvDq8ikWAM",
+  "voice": "HKFOb9iktHA85uKXydRT",
   "model": "claude-opus-5",
   "audio": "narration.mp3",
   "timing": "measured",
-  "durationMs": 76556,
+  "durationMs": 87528,
   "segments": [
     {
-      "text": "You're standing in Yorkville, and tonight seventeen stars are bright enough to reach you here.",
+      "text": "You're standing in Yorkville, and tonight there are seventeen stars above you.",
       "startMs": 0,
-      "endMs": 4865
+      "endMs": 4156
     },
     {
-      "text": "Start low in the south-east, about a quarter of the way up from the horizon. That's Sirius, and at magnitude minus zero point nine six it's the brightest star above you tonight.",
-      "startMs": 4981,
-      "endMs": 19423,
-      "star": {
-        "name": "Sirius",
-        "constellation": "CMa",
-        "magnitude": -0.96,
-        "x": 2140.52,
-        "y": 932.54,
-        "azimuthDeg": 150.51,
-        "altitudeDeg": 24.41
-      },
-      "look": {
-        "azimuthDeg": 150.51,
-        "altitudeDeg": 24.41,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 10832
-    },
-    {
-      "text": "Now tip your head almost straight back, toward the north-east. Capella sits eighty-five degrees up, nearly at the top of the sky.",
-      "startMs": 19597,
-      "endMs": 28525,
+      "text": "Start with the brightest. Capella sits almost straight up, 85 degrees above the horizon toward the north-east, at magnitude 0.28.",
+      "startMs": 4365,
+      "endMs": 14838,
       "star": {
         "name": "Capella",
         "constellation": "Aur",
@@ -50,32 +30,12 @@
         "altitudeDeg": 85.14,
         "fovDeg": 42.0
       },
-      "highlightMs": 23742
+      "highlightMs": 6629
     },
     {
-      "text": "Face south and look about a third of the way up. Rigel is there, in Orion, at magnitude zero point five.",
-      "startMs": 28676,
-      "endMs": 36490,
-      "star": {
-        "name": "Rigel",
-        "constellation": "Ori",
-        "magnitude": 0.5,
-        "x": 2465.56,
-        "y": 740.08,
-        "azimuthDeg": 173.36,
-        "altitudeDeg": 37.95
-      },
-      "look": {
-        "azimuthDeg": 173.36,
-        "altitudeDeg": 37.95,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 31672
-    },
-    {
-      "text": "Swing a little east and higher, to fifty-one degrees. That's Betelgeuse, the other bright corner of Orion.",
-      "startMs": 36571,
-      "endMs": 43027,
+      "text": "Now drop your eyes to the south-east. Betelgeuse is there, 51 degrees up, the second brightest thing you can see from this corner at magnitude 0.71.",
+      "startMs": 15151,
+      "endMs": 25740,
       "star": {
         "name": "Betelgeuse",
         "constellation": "Ori",
@@ -90,12 +50,12 @@
         "altitudeDeg": 51.3,
         "fovDeg": 42.0
       },
-      "highlightMs": 40298
+      "highlightMs": 17856
     },
     {
-      "text": "Due south and higher still, sixty-three degrees up, you'll find Aldebaran in Taurus at magnitude one point one.",
-      "startMs": 43177,
-      "endMs": 50574,
+      "text": "Turn south and look high. Aldebaran is 63 degrees above the horizon, magnitude 1.1.",
+      "startMs": 25995,
+      "endMs": 33077,
       "star": {
         "name": "Aldebaran",
         "constellation": "Tau",
@@ -110,52 +70,83 @@
         "altitudeDeg": 62.66,
         "fovDeg": 42.0
       },
-      "highlightMs": 47439
+      "highlightMs": 28387
     },
     {
-      "text": "Now, thirty-four degrees up in the north-east, there's a star called Merak. It's up there right now, but you can't see it \u2014 the street lighting is what's hiding it.",
-      "startMs": 50701,
-      "endMs": 60790,
+      "text": "Face east for a pair. Pollux is 52 degrees up at magnitude 1.41, and Castor is just above it at 56 degrees, magnitude 1.82.",
+      "startMs": 33333,
+      "endMs": 44060,
       "star": {
-        "name": "Merak",
-        "constellation": "UMa",
-        "magnitude": 2.7,
-        "x": 597.71,
-        "y": 796.79,
-        "azimuthDeg": 42.03,
-        "altitudeDeg": 33.96
+        "name": "Pollux",
+        "constellation": "Gem",
+        "magnitude": 1.41,
+        "x": 1422.03,
+        "y": 536.97,
+        "azimuthDeg": 99.99,
+        "altitudeDeg": 52.23
       },
       "look": {
-        "azimuthDeg": 42.03,
-        "altitudeDeg": 33.96,
+        "azimuthDeg": 99.99,
+        "altitudeDeg": 52.23,
         "fovDeg": 42.0
       },
-      "highlightMs": 54962
+      "highlightMs": 35074
     },
     {
-      "text": "Turn to face north and look forty-four degrees up for Polaris, at magnitude two point two six.",
-      "startMs": 60906,
-      "endMs": 67164,
+      "text": "South-west, 44 degrees up, there is a star called Menkar. It is magnitude 2.83, and tonight you cannot see it. That lamp 25 metres to your west is part of the reason, along with every other light on this street.",
+      "startMs": 44362,
+      "endMs": 59083,
+      "lamp": {
+        "distance_m": 25,
+        "compass": "west",
+        "azimuthDeg": 262.38,
+        "altitudeDeg": 16.37
+      },
       "star": {
-        "name": "Polaris",
-        "constellation": "UMi",
-        "magnitude": 2.26,
-        "x": 5114.3,
-        "y": 650.98,
-        "azimuthDeg": 359.6,
-        "altitudeDeg": 44.21
+        "name": "Menkar",
+        "constellation": "Cet",
+        "magnitude": 2.83,
+        "x": 3126.73,
+        "y": 660.41,
+        "azimuthDeg": 219.85,
+        "altitudeDeg": 43.55
       },
       "look": {
-        "azimuthDeg": 359.6,
-        "altitudeDeg": 44.21,
+        "azimuthDeg": 219.85,
+        "altitudeDeg": 43.55,
         "fovDeg": 42.0
       },
-      "highlightMs": 64761
+      "highlightMs": 48518
     },
     {
-      "text": "Seventeen stars tonight. If the lights around you were shielded, it would be one thousand eight hundred and ninety-one.",
-      "startMs": 67408,
-      "endMs": 76556
+      "text": "High in the north-west, Mirfak is still holding on at 74 degrees, magnitude 2. Below it, Schedar sits at 49 degrees.",
+      "startMs": 59269,
+      "endMs": 70403,
+      "star": {
+        "name": "Mirfak",
+        "constellation": "Per",
+        "magnitude": 2,
+        "x": 4272.9,
+        "y": 231.98,
+        "azimuthDeg": 300.44,
+        "altitudeDeg": 73.68
+      },
+      "look": {
+        "azimuthDeg": 300.44,
+        "altitudeDeg": 73.68,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 61428
+    },
+    {
+      "text": "Tonight the faintest star this sky will give you is magnitude 2.61. With shielded lighting, it would be magnitude 7.",
+      "startMs": 70623,
+      "endMs": 79656
+    },
+    {
+      "text": "So: seventeen stars tonight. One thousand, eight hundred and ninety-one if the lights pointed down.",
+      "startMs": 79981,
+      "endMs": 87528
     }
   ],
   "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."

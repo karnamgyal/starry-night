@@ -35,6 +35,8 @@ type Result = {
   skies?: { now: Sky; restored: Sky };
   /** Guided tour, when one has been generated for this spot. */
   narration?: Narration | null;
+  /** Committed detector output for this panorama, when present. */
+  fixtures?: PanoFixtures | null;
   /** Folder the assets live in, for resolving the audio file. */
   assetBase?: string;
 };
@@ -70,10 +72,10 @@ async function loadPrecomputed(
 ): Promise<Result | null> {
   const base = zoneDir(cityId, zoneId);
   const [panoRes, starsRes, nowHead, restoredHead] = await Promise.all([
-    fetch(`${base}/pano.json`, { cache: "force-cache" }),
-    fetch(`${base}/starfield.json`, { cache: "force-cache" }),
-    fetch(`${base}/starry_now.jpg`, { method: "HEAD", cache: "force-cache" }),
-    fetch(`${base}/starry_restored.jpg`, { method: "HEAD", cache: "force-cache" }),
+    fetch(`${base}/pano.json`, { cache: "no-cache" }),
+    fetch(`${base}/starfield.json`, { cache: "no-cache" }),
+    fetch(`${base}/starry_now.jpg`, { method: "HEAD", cache: "no-cache" }),
+    fetch(`${base}/starry_restored.jpg`, { method: "HEAD", cache: "no-cache" }),
   ]);
 
   if (!panoRes.ok || !starsRes.ok || !nowHead.ok || !restoredHead.ok) {
@@ -83,10 +85,21 @@ async function loadPrecomputed(
   const pano = (await panoRes.json()) as PanoMeta;
   const stars = (await starsRes.json()) as StarfieldMeta;
 
+  // Optional: committed detector output. Read as a plain static file so the
+  // markers work on a static deploy with no generator running; the live
+  // /detect endpoint remains the fallback for arbitrary clicked points.
+  let fixtures: PanoFixtures | null = null;
+  try {
+    const res = await fetch(`${base}/pano_boxes.json`, { cache: "no-cache" });
+    if (res.ok) fixtures = (await res.json()) as PanoFixtures;
+  } catch {
+    // no detections for this spot
+  }
+
   // Optional: a zone without a narration file simply has no tour button.
   let narration: Narration | null = null;
   try {
-    const res = await fetch(`${base}/narration.json`, { cache: "force-cache" });
+    const res = await fetch(`${base}/narration.json`, { cache: "no-cache" });
     if (res.ok) narration = (await res.json()) as Narration;
   } catch {
     // no tour for this spot
@@ -95,6 +108,7 @@ async function loadPrecomputed(
   return {
     ok: true,
     cached: true,
+    fixtures,
     narration,
     assetBase: base,
     pano: {
@@ -149,6 +163,7 @@ export default function StreetSky({
           const pre = await loadPrecomputed(cityId, zoneId);
           if (cancelled) return;
           if (pre?.skies && pre.band) {
+            setFixtures(pre.fixtures ?? null);
             setState({ status: "done", result: pre });
             return;
           }

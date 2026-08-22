@@ -31,6 +31,25 @@ WEIGHTS = REPO_DIR / "model" / "detect" / "shield_yolo11n.pt"
 # own confidence) rather than the counted statistics.
 CONF_MIN = 0.12
 NMS_IOU = 0.5
+
+# Inference size for each tile. This matters more than anything else here:
+# ultralytics defaults to 640, and a tile is the panorama's full height, so at
+# 5120x1564 every tile was being downscaled 2.4x before the model saw it. A
+# luminaire ~30 px wide arrived as ~12 px and went undetected -- one box found
+# across the whole of Yorkville. Running near the tile's native size keeps the
+# fixtures at roughly the scale the model was fine-tuned on.
+IMGSZ = 1536
+
+# A street light is SMALL in the sky. On a 5120x1564 equirect the real ones
+# measured 0.6-1.5 degrees wide and 2-12 degrees tall; the false positives were
+# 4-17 degrees wide and 17-44 degrees tall -- window bays and whole facades that
+# happen to be lit. Nothing 44 degrees across is a luminaire, so bounding the
+# angular size discards them without touching a single genuine detection.
+#
+# Equirectangular panoramas from 31_panorama.py have square angular pixels
+# (360/5120 == 110/1564 == 0.0703 deg), so one scale serves both axes.
+MAX_BOX_WIDTH_DEG = 3.0
+MAX_BOX_HEIGHT_DEG = 15.0
 CACHE_NAME = "pano_boxes.json"
 
 
@@ -67,7 +86,8 @@ def _tiles(w: int, h: int) -> list[int]:
     return xs
 
 
-def detect_equirect(pano_path: Path, force: bool = False) -> dict:
+def detect_equirect(pano_path: Path, force: bool = False,
+                    imgsz: int = IMGSZ) -> dict:
     cache = pano_path.parent / CACHE_NAME
     if cache.exists() and not force:
         return json.loads(cache.read_text())
@@ -80,7 +100,7 @@ def detect_equirect(pano_path: Path, force: bool = False) -> dict:
 
     def run(tile: np.ndarray, x_offset: int) -> None:
         result = model.predict(source=Image.fromarray(tile), conf=CONF_MIN,
-                               verbose=False)[0]
+                               imgsz=imgsz, verbose=False)[0]
         for b in result.boxes:
             x1, y1, x2, y2 = b.xyxy[0].tolist()
             label = result.names[int(b.cls[0])]
@@ -105,7 +125,13 @@ def detect_equirect(pano_path: Path, force: bool = False) -> dict:
         if b["xyxy"][2] < b["xyxy"][0]:
             b["xyxy"][2] = w
 
-    payload = {"w": w, "h": h, "boxes": _nms(boxes)}
+    deg_per_px = 360.0 / w
+    plausible = [
+        box for box in _nms(boxes)
+        if (box["xyxy"][2] - box["xyxy"][0]) * deg_per_px <= MAX_BOX_WIDTH_DEG
+        and (box["xyxy"][3] - box["xyxy"][1]) * deg_per_px <= MAX_BOX_HEIGHT_DEG
+    ]
+    payload = {"w": w, "h": h, "boxes": plausible}
     cache.write_text(json.dumps(payload))
     return payload
 

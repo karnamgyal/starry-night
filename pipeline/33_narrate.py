@@ -190,6 +190,30 @@ def cell_facts(zdir: Path) -> dict:
     }
 
 
+def visible_sky(zdir: Path, pano: dict):
+    """The sky mask for this panorama, or None if the night frame is missing.
+
+    The narrator must not point at a star a building is standing in front of.
+    The compositor already refuses to draw those -- roughly half of them at
+    street level, walled in by towers -- so a tour that names one sends the
+    camera to a wall and the ring lands on brickwork. Same mask, same answer.
+    """
+    night_path = zdir / "night.jpg"
+    if not night_path.exists():
+        return None
+    import importlib.util  # noqa: PLC0415 -- module name starts with a digit
+    spec = importlib.util.spec_from_file_location("n32", PIPELINE_DIR / "32_starry_pano.py")
+    n32 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(n32)
+
+    import numpy as np  # noqa: PLC0415
+    from PIL import Image  # noqa: PLC0415
+    night = np.asarray(
+        Image.open(night_path).convert("RGB")
+        .resize((pano["width"], pano["height"]), Image.LANCZOS), np.float32)
+    return n32.sky_mask(night)
+
+
 def gather_facts(zdir: Path) -> dict | None:
     """Everything true about this corner's sky, and nothing else."""
     pano = json.loads((zdir / "pano.json").read_text(encoding="utf-8"))
@@ -207,11 +231,21 @@ def gather_facts(zdir: Path) -> dict | None:
     named = [s for s in stars if s.get("name")]
     named.sort(key=lambda s: s["mag"])
 
+    mask = visible_sky(zdir, pano)
     catalogue = []
-    for s in named[:40]:
+    occluded = 0
+    for s in named[:120]:
         az, alt = az_alt(s, pano)
         if alt < 5:
             continue           # too low to point at honestly
+        if mask is not None:
+            x = int(round(s["x"])) % pano["width"]
+            y = int(round(s["y"]))
+            if not (0 <= y < mask.shape[0] and mask[y, x]):
+                occluded += 1  # behind a building; the compositor drew nothing
+                continue
+        if len(catalogue) >= 40:
+            break
         catalogue.append({
             "name": s["name"],
             "constellation": s.get("constellation"),
@@ -240,6 +274,7 @@ def gather_facts(zdir: Path) -> dict | None:
         "limiting_magnitude_if_shielded": field["skies"]["restored"]["limiting_mag"],
         "catalogue_source": field.get("catalog"),
         "stars": catalogue,
+        "named_stars_behind_buildings": occluded,
         "constellations_overhead": sorted(
             (c for c, n in counts.items() if n >= 4), key=lambda c: -counts[c])[:8],
         "pano": pano,

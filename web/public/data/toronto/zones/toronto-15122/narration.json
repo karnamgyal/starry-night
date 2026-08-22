@@ -1,41 +1,21 @@
 {
   "zone": "toronto-15122",
   "place": "University\u2013Queen",
-  "voice": "21m00Tcm4TlvDq8ikWAM",
+  "voice": "HKFOb9iktHA85uKXydRT",
   "model": "claude-opus-5",
   "audio": "narration.mp3",
   "timing": "measured",
-  "durationMs": 84219,
+  "durationMs": 91277,
   "segments": [
     {
-      "text": "You're standing at University and Queen, and eleven stars are bright enough to reach you here tonight.",
+      "text": "You're standing at University and Queen. Eleven stars are above you tonight.",
       "startMs": 0,
-      "endMs": 5178
+      "endMs": 5062
     },
     {
-      "text": "Start low in the south-east, about a quarter of the way up from the horizon. That's Sirius, at magnitude minus zero point nine six, the brightest star in this whole sky.",
-      "startMs": 5329,
-      "endMs": 18925,
-      "star": {
-        "name": "Sirius",
-        "constellation": "CMa",
-        "magnitude": -0.96,
-        "x": 2140.5,
-        "y": 932.49,
-        "azimuthDeg": 150.5,
-        "altitudeDeg": 24.42
-      },
-      "look": {
-        "azimuthDeg": 150.5,
-        "altitudeDeg": 24.42,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 10809
-    },
-    {
-      "text": "Now tip your head almost straight back, a little toward the north-east. Capella sits eighty-five degrees up, which is close to directly overhead.",
-      "startMs": 19099,
-      "endMs": 27377,
+      "text": "Start almost straight up. That's Capella, eighty-five degrees high toward the north-east, and at magnitude 0.28 it's the brightest thing on this list.",
+      "startMs": 5283,
+      "endMs": 18100,
       "star": {
         "name": "Capella",
         "constellation": "Aur",
@@ -50,32 +30,12 @@
         "altitudeDeg": 85.14,
         "fovDeg": 42.0
       },
-      "highlightMs": 23035
+      "highlightMs": 8940
     },
     {
-      "text": "Turn to face south. Rigel is thirty-eight degrees up, and it belongs to the constellation Orion.",
-      "startMs": 27551,
-      "endMs": 34377,
-      "star": {
-        "name": "Rigel",
-        "constellation": "Ori",
-        "magnitude": 0.5,
-        "x": 2465.54,
-        "y": 740.02,
-        "azimuthDeg": 173.36,
-        "altitudeDeg": 37.95
-      },
-      "look": {
-        "azimuthDeg": 173.36,
-        "altitudeDeg": 37.95,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 29211
-    },
-    {
-      "text": "Higher and to the south-east is Betelgeuse, fifty-one degrees above you. It's another of Orion's stars, at magnitude zero point seven one.",
-      "startMs": 34551,
-      "endMs": 44536,
+      "text": "Now turn to the south-east and drop your eyes a little. Betelgeuse sits fifty-one degrees up, magnitude 0.71.",
+      "startMs": 18286,
+      "endMs": 26807,
       "star": {
         "name": "Betelgeuse",
         "constellation": "Ori",
@@ -90,72 +50,124 @@
         "altitudeDeg": 51.3,
         "fovDeg": 42.0
       },
-      "highlightMs": 36955
+      "highlightMs": 21699
     },
     {
-      "text": "Just below it, also south-east, look for Procyon at thirty-seven degrees up. It's the one bright star of its small constellation, Canis Minor.",
-      "startMs": 44606,
-      "endMs": 55020,
+      "text": "Face south. Three stars in a short line: Alnilam at forty-four degrees, with Alnitak just below at forty-three. Alnilam is magnitude 1.98.",
+      "startMs": 27063,
+      "endMs": 38336,
       "star": {
-        "name": "Procyon",
-        "constellation": "CMi",
-        "magnitude": 0.73,
-        "x": 1767.34,
-        "y": 753.63,
-        "azimuthDeg": 124.27,
-        "altitudeDeg": 37.0
+        "name": "Alnilam",
+        "constellation": "Ori",
+        "magnitude": 1.98,
+        "x": 2346.33,
+        "y": 652,
+        "azimuthDeg": 164.98,
+        "altitudeDeg": 44.14
       },
       "look": {
-        "azimuthDeg": 124.27,
-        "altitudeDeg": 37.0,
+        "azimuthDeg": 164.98,
+        "altitudeDeg": 44.14,
         "fovDeg": 42.0
       },
-      "highlightMs": 47961
+      "highlightMs": 30778
     },
     {
-      "text": "Back to the south, sixty-three degrees high, is Aldebaran, in Taurus, at magnitude one point one.",
-      "startMs": 55194,
-      "endMs": 62195,
+      "text": "Turn to the north for Polaris, forty-four degrees above the horizon, magnitude 2.26.",
+      "startMs": 38557,
+      "endMs": 45790,
       "star": {
-        "name": "Aldebaran",
-        "constellation": "Tau",
-        "magnitude": 1.1,
-        "x": 2688.27,
-        "y": 388.68,
-        "azimuthDeg": 189.02,
-        "altitudeDeg": 62.66
+        "name": "Polaris",
+        "constellation": "UMi",
+        "magnitude": 2.26,
+        "x": 5114.3,
+        "y": 651.05,
+        "azimuthDeg": 359.6,
+        "altitudeDeg": 44.21
       },
       "look": {
-        "azimuthDeg": 189.02,
-        "altitudeDeg": 62.66,
+        "azimuthDeg": 359.6,
+        "altitudeDeg": 44.21,
         "fovDeg": 42.0
       },
-      "highlightMs": 58561
+      "highlightMs": 40855
     },
     {
-      "text": "There's a star called Wezen low in the south-east, thirteen degrees up, and you won't find it. At magnitude two point six eight it's just under the line the street lighting draws across this sky.",
-      "startMs": 62253,
-      "endMs": 76103,
+      "text": "Look north-west, about twenty-nine degrees up. Alderamin is there right now, magnitude 2.87, and you cannot see it. That lamp seventy-six metres from you, and the one sixty-seven metres out, are the reason.",
+      "startMs": 46033,
+      "endMs": 60545,
+      "lamp": {
+        "distance_m": 76,
+        "compass": "north-west",
+        "azimuthDeg": 302.92,
+        "altitudeDeg": 5.58
+      },
       "star": {
-        "name": "Wezen",
+        "name": "Alderamin",
+        "constellation": "Cep",
+        "magnitude": 2.87,
+        "x": 4713.97,
+        "y": 872.62,
+        "azimuthDeg": 331.45,
+        "altitudeDeg": 28.63
+      },
+      "look": {
+        "azimuthDeg": 331.45,
+        "altitudeDeg": 28.63,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 49458
+    },
+    {
+      "text": "The same is true of Hassaleh, eighty degrees up toward the south. Magnitude 2.89. Tonight the sky here only gives up stars brighter than magnitude 2.61.",
+      "startMs": 60720,
+      "endMs": 74547,
+      "star": {
+        "name": "Hassaleh",
+        "constellation": "Aur",
+        "magnitude": 2.89,
+        "x": 2493.7,
+        "y": 148.96,
+        "azimuthDeg": 175.34,
+        "altitudeDeg": 79.52
+      },
+      "look": {
+        "azimuthDeg": 175.34,
+        "altitudeDeg": 79.52,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 62171
+    },
+    {
+      "text": "Low in the south-east, Mirzam is holding on at twenty-five degrees, magnitude 2.45. It's one of the faintest you'll get from this corner.",
+      "startMs": 74872,
+      "endMs": 83766,
+      "lamp": {
+        "distance_m": 64,
+        "compass": "south",
+        "azimuthDeg": 160.79,
+        "altitudeDeg": 6.63
+      },
+      "star": {
+        "name": "Mirzam",
         "constellation": "CMa",
-        "magnitude": 2.68,
-        "x": 2123.19,
-        "y": 1089.16,
-        "azimuthDeg": 149.29,
-        "altitudeDeg": 13.4
+        "magnitude": 2.45,
+        "x": 2225.99,
+        "y": 923.12,
+        "azimuthDeg": 156.51,
+        "altitudeDeg": 25.07
       },
       "look": {
-        "azimuthDeg": 149.29,
-        "altitudeDeg": 13.4,
+        "azimuthDeg": 156.51,
+        "altitudeDeg": 25.07,
         "fovDeg": 42.0
       },
-      "highlightMs": 63541
+      "highlightMs": 76730
     },
     {
-      "text": "So: eleven stars tonight. Shield the lights on this corner, and it would be one thousand and sixty.",
-      "startMs": 76312,
-      "endMs": 84219
+      "text": "Eleven stars tonight. If the lights around you were shielded, one thousand and sixty.",
+      "startMs": 83940,
+      "endMs": 91277
     }
   ],
   "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."

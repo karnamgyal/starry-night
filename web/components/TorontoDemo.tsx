@@ -5,12 +5,10 @@ import LayerToggle from "@/components/LayerToggle";
 import WorldMap, { type MapLayer, type WorldMapHandle } from "@/components/WorldMap";
 import YearScrubber from "@/components/YearScrubber";
 import ZonePanel from "@/components/ZonePanel";
-import { Badge } from "@/components/ui/badge";
 import {
   DEFAULT_CITY_ID,
   GROWTH_RAMP,
   RADIANCE_RAMP,
-  TIER_COLORS,
 } from "@/lib/constants";
 import {
   loadCells,
@@ -52,6 +50,13 @@ export default function TorontoDemo({
   const [cities, setCities] = useState<City[]>([]);
   const [cells, setCells] = useState<CellsGeoJSON | null>(null);
   const [topZones, setTopZones] = useState<ZoneSummary[]>([]);
+
+  // The demo features one corner. Yorkville by name, falling back to the
+  // highest-ranked zone if the dataset ever stops containing it.
+  const featuredZone =
+    topZones.find((z) => z.name.toLowerCase().includes("yorkville")) ??
+    topZones[0] ??
+    null;
   const [streetlights, setStreetlights] = useState<StreetlightsGeoJSON | null>(null);
   const [coverage, setCoverage] = useState<CoverageGeoJSON | null>(null);
   const [showCells, setShowCells] = useState(true);
@@ -218,48 +223,34 @@ export default function TorontoDemo({
             />
           </div>
 
-          <div className="panel rounded-md p-3">
-            <h2 className="mb-2 text-sm font-semibold">Top {topZones.length} zones</h2>
-            <ol className="space-y-1">
-              {topZones.map((zone) => (
-                <li key={zone.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const cell = cells?.features.find(
-                        (f) => f.properties.id === zone.id,
-                      );
-                      if (cell) setSelectedCell(cell.properties);
-                    }}
-                    className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-sm hover:bg-secondary/60 ${
-                      selectedCell?.id === zone.id ? "bg-secondary/60" : ""
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="num w-5 text-muted-foreground">{zone.rank}</span>
-                      {zone.name}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Badge
-                        className="num"
-                        style={{
-                          backgroundColor: TIER_COLORS[zone.tier],
-                          color: "var(--background)",
-                        }}
-                      >
-                        T{zone.tier}
-                      </Badge>
-                      {zone.growth_pct_yr !== undefined && (
-                        <span className="num text-xs text-muted-foreground">
-                          {zone.growth_pct_yr > 0 ? "▲" : "▼"}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </div>
+          {/* One featured corner rather than a ranked list. The list invited
+              reading six rows of near-identical numbers; a single named place
+              is what the demo is actually about. */}
+          {featuredZone && (
+            <button
+              type="button"
+              onClick={() => {
+                const cell = cells?.features.find(
+                  (f) => f.properties.id === featuredZone.id,
+                );
+                if (cell) setSelectedCell(cell.properties);
+              }}
+              className={`panel w-full rounded-md p-3 text-left transition-colors
+                          hover:bg-[var(--surface-2)] ${
+                            selectedCell?.id === featuredZone.id
+                              ? "bg-[var(--surface-2)]"
+                              : ""
+                          }`}
+            >
+              <span className="meta">Featured corner</span>
+              <span className="mt-1.5 block text-base text-foreground">
+                {featuredZone.name}
+              </span>
+              <span className="num mt-1 block text-xs text-muted-foreground">
+                Bortle {featuredZone.bortle} · {featuredZone.stars_visible} stars visible
+              </span>
+            </button>
+          )}
         </div>
       )}
 

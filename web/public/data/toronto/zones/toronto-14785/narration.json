@@ -1,141 +1,132 @@
 {
   "zone": "toronto-14785",
   "place": "Bloor\u2013Yonge",
-  "voice": "21m00Tcm4TlvDq8ikWAM",
+  "voice": "HKFOb9iktHA85uKXydRT",
   "model": "claude-opus-5",
   "audio": "narration.mp3",
   "timing": "measured",
-  "durationMs": 62102,
+  "durationMs": 78136,
   "segments": [
     {
-      "text": "You're standing at Bloor\u2013Yonge. Forty stars are over this corner right now.",
+      "text": "You're standing at Bloor\u2013Yonge. Tonight, above this corner, the number of stars you can see is zero.",
       "startMs": 0,
-      "endMs": 4296
+      "endMs": 7744
     },
     {
-      "text": "Start in the south-east, about a quarter of the way up the sky. That's Sirius, at magnitude -0.96, the brightest star above you tonight.",
-      "startMs": 4505,
-      "endMs": 14803,
+      "text": "That isn't because the sky is empty. Look almost straight up, a little to the south-east \u2014 87 degrees above the horizon, near enough overhead that you'd have to lean back.",
+      "startMs": 7988,
+      "endMs": 20979,
       "star": {
-        "name": "Sirius",
-        "constellation": "CMa",
-        "magnitude": -0.96,
-        "x": 2140.56,
-        "y": 932.52,
-        "azimuthDeg": 150.51,
-        "altitudeDeg": 24.41
-      },
-      "look": {
-        "azimuthDeg": 150.51,
-        "altitudeDeg": 24.41,
-        "fovDeg": 42.0
-      },
-      "highlightMs": 8893
-    },
-    {
-      "text": "Now tip your head right back toward the north-east. Capella is 85 degrees up, almost directly overhead.",
-      "startMs": 14954,
-      "endMs": 21130,
-      "star": {
-        "name": "Capella",
+        "name": "Haedus",
         "constellation": "Aur",
-        "magnitude": 0.28,
-        "x": 835.76,
-        "y": 69.1,
-        "azimuthDeg": 58.76,
-        "altitudeDeg": 85.14
+        "magnitude": 3.38,
+        "x": 1881.1,
+        "y": 49.41,
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52
       },
       "look": {
-        "azimuthDeg": 58.76,
-        "altitudeDeg": 85.14,
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52,
         "fovDeg": 42.0
       },
-      "highlightMs": 17705
+      "highlightMs": 8588
     },
     {
-      "text": "Face south and drop to about 38 degrees. Rigel is there, in Orion, at magnitude 0.5.",
-      "startMs": 21246,
-      "endMs": 27724,
+      "text": "There's a star there called Haedus, in the constellation Auriga. Its brightness is magnitude 3.38.",
+      "startMs": 21060,
+      "endMs": 29512,
       "star": {
-        "name": "Rigel",
-        "constellation": "Ori",
-        "magnitude": 0.5,
-        "x": 2465.62,
-        "y": 740.08,
-        "azimuthDeg": 173.36,
-        "altitudeDeg": 37.95
+        "name": "Haedus",
+        "constellation": "Aur",
+        "magnitude": 3.38,
+        "x": 1881.1,
+        "y": 49.41,
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52
       },
       "look": {
-        "azimuthDeg": 173.36,
-        "altitudeDeg": 37.95,
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52,
         "fovDeg": 42.0
       },
-      "highlightMs": 24102
+      "highlightMs": 23440
     },
     {
-      "text": "Back to the south-east, higher up, 51 degrees. Betelgeuse, magnitude 0.71.",
-      "startMs": 27875,
-      "endMs": 34052,
+      "text": "Tonight the faintest thing this sky will show you is magnitude 2.61. Haedus sits just past that line, so it is there and you cannot see it. The street lighting is what's hiding it.",
+      "startMs": 29803,
+      "endMs": 43422,
       "star": {
-        "name": "Betelgeuse",
-        "constellation": "Ori",
-        "magnitude": 0.71,
-        "x": 2203.8,
-        "y": 550.22,
-        "azimuthDeg": 154.95,
-        "altitudeDeg": 51.3
+        "name": "Haedus",
+        "constellation": "Aur",
+        "magnitude": 3.38,
+        "x": 1881.1,
+        "y": 49.41,
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52
       },
       "look": {
-        "azimuthDeg": 154.95,
-        "altitudeDeg": 51.3,
+        "azimuthDeg": 132.26,
+        "altitudeDeg": 86.52,
         "fovDeg": 42.0
       },
-      "highlightMs": 31312
+      "highlightMs": 35573
     },
     {
-      "text": "Due south and well up, 63 degrees, sits Aldebaran, in Taurus, at magnitude 1.1.",
-      "startMs": 34261,
-      "endMs": 40298,
+      "text": "Some of that lighting is close enough to point at. Turn east \u2014 about 69 metres away, low down, six degrees above the horizon.",
+      "startMs": 43526,
+      "endMs": 53453,
+      "lamp": {
+        "distance_m": 69,
+        "compass": "east",
+        "azimuthDeg": 80.66,
+        "altitudeDeg": 6.16
+      },
       "star": {
-        "name": "Aldebaran",
-        "constellation": "Tau",
-        "magnitude": 1.1,
-        "x": 2688.36,
-        "y": 388.75,
-        "azimuthDeg": 189.03,
-        "altitudeDeg": 62.66
+        "name": "street light, 69 m east",
+        "magnitude": 0,
+        "azimuthDeg": 80.66,
+        "altitudeDeg": 6.16
       },
       "look": {
-        "azimuthDeg": 189.03,
-        "altitudeDeg": 62.66,
-        "fovDeg": 42.0
+        "azimuthDeg": 80.66,
+        "altitudeDeg": 6.16,
+        "fovDeg": 62.0
       },
-      "highlightMs": 37500
+      "highlightMs": 44226
     },
     {
-      "text": "Low in the south-east, 13 degrees up, is Wezen. You won't find it tonight. At magnitude 2.68 it falls just past the limit of 2.61 that the street lighting here allows through.",
-      "startMs": 40542,
-      "endMs": 52733,
+      "text": "And behind you to the south-west, another one, 66 metres off. This corner is Bortle class 9, the brightest step on the scale.",
+      "startMs": 53511,
+      "endMs": 63193,
+      "lamp": {
+        "distance_m": 66,
+        "compass": "south-west",
+        "azimuthDeg": 247.3,
+        "altitudeDeg": 6.36
+      },
       "star": {
-        "name": "Wezen",
-        "constellation": "CMa",
-        "magnitude": 2.68,
-        "x": 2123.24,
-        "y": 1089.2,
-        "azimuthDeg": 149.29,
-        "altitudeDeg": 13.39
+        "name": "street light, 66 m south-west",
+        "magnitude": 0,
+        "azimuthDeg": 247.3,
+        "altitudeDeg": 6.36
       },
       "look": {
-        "azimuthDeg": 149.29,
-        "altitudeDeg": 13.39,
-        "fovDeg": 42.0
+        "azimuthDeg": 247.3,
+        "altitudeDeg": 6.36,
+        "fovDeg": 62.0
       },
-      "highlightMs": 44129
+      "highlightMs": 54211
     },
     {
-      "text": "Tonight, the number of these stars visible from this corner is zero. Shield the lights, and the limit drops to magnitude 7.0, and eight of them come back.",
-      "startMs": 52884,
-      "endMs": 62102
+      "text": "There are also 119 named stars up there right now that the buildings themselves are blocking. Those ones no lamp can give back.",
+      "startMs": 63251,
+      "endMs": 71727
+    },
+    {
+      "text": "Visible tonight: zero. Visible if the lighting here were shielded: eight.",
+      "startMs": 71773,
+      "endMs": 78136
     }
   ],
   "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."

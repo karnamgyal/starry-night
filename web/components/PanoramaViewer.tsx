@@ -158,11 +158,14 @@ export default function PanoramaViewer({
   // The tour drives the camera by writing targets here; the render loop eases
   // toward them. Kept in a ref rather than state so a 60 fps ease never
   // re-renders React.
+  // `target` is null until a segment actually names something to look at.
+  // Holding null rather than defaulting to (0,0) matters: the opening line
+  // names no star, and a zeroed target made the camera swing to due north
+  // before the tour had said anything — which read as "it just faces forward".
+  // With null the view simply stays where the viewer left it.
   const tourRef = useRef({
     active: false,
-    yaw: 0,
-    pitch: 0,
-    fov: 65,
+    target: null as { yaw: number; pitch: number; fov: number } | null,
     highlight: null as { azimuthDeg: number; altitudeDeg: number } | null,
   });
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -279,9 +282,10 @@ export default function PanoramaViewer({
     let lastY = 0;
 
     const onDown = (e: PointerEvent) => {
-      // Taking hold of the view ends the tour's control of it. Fighting the
-      // user for the camera is worse than losing the choreography.
-      tourRef.current.active = false;
+      // Dragging does NOT end the tour. An earlier version cancelled it on any
+      // pointer press, which meant brushing the mouse killed the camera work
+      // for the rest of the narration. The drag still moves the view directly;
+      // the tour simply re-asserts on the next segment that names something.
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -329,14 +333,14 @@ export default function PanoramaViewer({
       frame = requestAnimationFrame(tick);
       const tour = tourRef.current;
 
-      if (tour.active) {
+      if (tour.active && tour.target) {
         // Ease, never jump. A cut to a new heading is disorienting inside a
         // sphere; a slow turn reads as someone pointing.
         const shortest = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-        yaw += shortest(tour.yaw - yaw) * 0.045;
-        pitch += (tour.pitch - pitch) * 0.045;
-        if (Math.abs(camera.fov - tour.fov) > 0.05) {
-          camera.fov += (tour.fov - camera.fov) * 0.045;
+        yaw += shortest(tour.target.yaw - yaw) * 0.045;
+        pitch += (tour.target.pitch - pitch) * 0.045;
+        if (Math.abs(camera.fov - tour.target.fov) > 0.05) {
+          camera.fov += (tour.target.fov - camera.fov) * 0.045;
           camera.updateProjectionMatrix();
         }
       }
@@ -399,13 +403,15 @@ export default function PanoramaViewer({
 
       const seg = narration.segments[i];
       const tour = tourRef.current;
-      if (seg?.look) {
-        // Only steer while the tour still owns the camera; a drag releases it.
-        if (tour.active) {
-          tour.yaw = seg.look.azimuthDeg * DEG;
-          tour.pitch = seg.look.altitudeDeg * DEG;
-          tour.fov = seg.look.fovDeg;
-        }
+      // Only steer while the tour still owns the camera; a drag releases it.
+      // A segment with no look target leaves the previous one in place, so the
+      // view holds on the last thing named instead of drifting.
+      if (seg?.look && tour.active) {
+        tour.target = {
+          yaw: seg.look.azimuthDeg * DEG,
+          pitch: seg.look.altitudeDeg * DEG,
+          fov: seg.look.fovDeg,
+        };
       }
       tour.highlight =
         seg?.star && ms >= (seg.highlightMs ?? seg.startMs) ? seg.star : null;
@@ -415,6 +421,7 @@ export default function PanoramaViewer({
         setCurrent(-1);
         tour.highlight = null;
         tour.active = false;
+        tour.target = null;
       }
     };
     step();
@@ -424,6 +431,7 @@ export default function PanoramaViewer({
   const startTour = () => {
     const tour = tourRef.current;
     tour.active = true;
+    tour.target = null;      // hold the current view until something is named
     setPlaying(true);
     const audio = audioRef.current;
     if (audio) {
@@ -439,6 +447,7 @@ export default function PanoramaViewer({
     setCurrent(-1);
     tourRef.current.highlight = null;
     tourRef.current.active = false;
+    tourRef.current.target = null;
     audioRef.current?.pause();
   };
   // Fixture highlights: each detector box becomes a border plane on the pano
