@@ -27,7 +27,7 @@ RULES: list[tuple[str, TypeAdapter | None]] = [
     (r"^[^/]+/zones/[^/]+/fixtures\.json$", TypeAdapter(schemas.Fixtures)),
     (r"^[^/]+/zones/[^/]+/savings\.json$", TypeAdapter(schemas.Savings)),
     (r"^[^/]+/zones/[^/]+/diagnosis\.json$", TypeAdapter(schemas.Diagnosis)),
-    (r"^[^/]+/zones/[^/]+/(sv_\d+|before|after)\.jpg$", None),
+    (r"^[^/]+/zones/[^/]+/(sv_\d+|sv_aim_\d+|before|after)\.jpg$", None),
     (r"^[^/]+/zones/[^/]+/timelapse\.mp4$", None),
     (r"^(README|DATA)\.md$", None),
 ]

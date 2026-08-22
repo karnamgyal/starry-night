@@ -323,6 +323,11 @@ export const SKYGLOW_URL =
   process.env.NEXT_PUBLIC_SKYGLOW_URL ?? "http://localhost:8000";
 export const SKYGLOW_RADIUS_KM = 3;
 
+// ── Fixture box overlay (45_detect.py boxes on Street View thumbs) ──────────
+export const SV_IMG_SIZE_PX = 640; // Street View Static request size (square)
+export const BOX_STROKE_UNSHIELDED = COLORS.accent; // flagged fixture
+export const BOX_STROKE_SHIELDED = "#9ca3af"; // neutral: nothing to fix
+
 // ── Zone panel (SPEC §8 state 3) ────────────────────────────────────────────
 export const PANEL_WIDTH_PX = 420;
 export const STARS_COUNTER_MS = 1800;

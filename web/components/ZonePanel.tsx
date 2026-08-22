@@ -9,7 +9,15 @@ import FixtureBreakdown from "@/components/FixtureBreakdown";
 import SavingsCard from "@/components/SavingsCard";
 import Timelapse from "@/components/Timelapse";
 import { Badge } from "@/components/ui/badge";
-import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS, OBSERVED_YEAR_END, PANEL_WIDTH_PX } from "@/lib/constants";
+import {
+  BOX_STROKE_SHIELDED,
+  BOX_STROKE_UNSHIELDED,
+  NUMBER_LOCALE,
+  NUMBER_MAX_DECIMALS,
+  OBSERVED_YEAR_END,
+  PANEL_WIDTH_PX,
+  SV_IMG_SIZE_PX,
+} from "@/lib/constants";
 import { fetchSkyglow, loadZone } from "@/lib/data";
 import { liveDiagnosisCopy } from "@/lib/diagnosisLive";
 import { estimateCellPoleCount } from "@/lib/lampIntensity";
@@ -340,16 +348,47 @@ function ZoneContent({
         <div className="space-y-2">
           <h3 className="text-sm font-medium">Street View samples</h3>
           <div className="grid grid-cols-5 gap-2">
-            {media.streetview.map((url, i) => (
-              // eslint-disable-next-line @next/next/no-img-element -- local static thumbs
-              <img
-                key={url}
-                src={url}
-                alt={`Street View sample ${i + 1}: ${fixtures.per_image[i]?.label ?? ""}`}
-                title={fixtures.per_image[i]?.label}
-                className="aspect-square rounded-lg object-cover"
-              />
-            ))}
+            {media.streetview.map((url, i) => {
+              const detected =
+                fixtures.boxes?.find((b) => url.endsWith(`/${b.file}`))?.boxes ?? [];
+              return (
+                <div key={url} className="relative aspect-square overflow-hidden rounded-lg">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local static thumbs */}
+                  <img
+                    src={url}
+                    alt={`Street View sample ${i + 1}: ${fixtures.per_image[i]?.label ?? ""}`}
+                    title={fixtures.per_image[i]?.label}
+                    className="h-full w-full object-cover"
+                  />
+                  {detected.map((box, j) => {
+                    const [x1, y1, x2, y2] = box.xyxy;
+                    const stroke =
+                      box.label === "unshielded" ? BOX_STROKE_UNSHIELDED : BOX_STROKE_SHIELDED;
+                    return (
+                      <div
+                        key={j}
+                        className="pointer-events-none absolute rounded-sm border"
+                        style={{
+                          left: `${(x1 / SV_IMG_SIZE_PX) * 100}%`,
+                          top: `${(y1 / SV_IMG_SIZE_PX) * 100}%`,
+                          width: `${((x2 - x1) / SV_IMG_SIZE_PX) * 100}%`,
+                          height: `${((y2 - y1) / SV_IMG_SIZE_PX) * 100}%`,
+                          borderColor: stroke,
+                        }}
+                        title={`${box.label3} ${(box.confidence * 100).toFixed(0)}%`}
+                      >
+                        <span
+                          className="num absolute -top-3 left-0 text-[7px] leading-3"
+                          style={{ color: stroke }}
+                        >
+                          {(box.confidence * 100).toFixed(0)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
           </div>
           <div className="num flex justify-between text-[10px] text-muted-foreground">
             {fixtures.per_image.map((p) => (

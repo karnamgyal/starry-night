@@ -20,6 +20,10 @@ pipeline/*.log
 
 # training data + weights artifacts stay local
 model/data/
+# auto-downloaded detector weights (ultralytics fetches on first use)
+yolov8s-worldv2.pt
+mobileclip*
+yolo11n.pt
 
 # local AI-assistant tooling (installed per-machine, not app code)
 .agents/
@@ -28,3 +32,6 @@ skills-lock.json
 
 # stray root lockfile (the real one lives in web/)
 /package-lock.json
+
+# auto-downloaded CLIP weights (openai clip package)
+weights/

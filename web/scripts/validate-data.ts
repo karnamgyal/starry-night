@@ -26,7 +26,7 @@ const RULES: Array<{ pattern: RegExp; schema: ZodType | "media" | "docs" }> = [
   { pattern: /^[^/]+\/zones\/[^/]+\/fixtures\.json$/, schema: FixturesSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/savings\.json$/, schema: SavingsSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/diagnosis\.json$/, schema: DiagnosisSchema },
-  { pattern: /^[^/]+\/zones\/[^/]+\/(sv_\d+|before|after)\.jpg$/, schema: "media" },
+  { pattern: /^[^/]+\/zones\/[^/]+\/(sv_\d+|sv_aim_\d+|before|after)\.jpg$/, schema: "media" },
   { pattern: /^[^/]+\/zones\/[^/]+\/timelapse\.mp4$/, schema: "media" },
   { pattern: /^(README|DATA)\.md$/, schema: "docs" },
 ];
