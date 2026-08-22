@@ -162,3 +162,24 @@ export const ZoneSchema = z.object({
   media: ZoneMediaSchema,
 });
 export type Zone = z.infer<typeof ZoneSchema>;
+
+// ── Duriscoe /skyglow live response (viirs_duriscoe.pipeline.skyglow_payload) ─
+
+export const SkyglowSchema = z.object({
+  lat: z.number(),
+  lon: z.number(),
+  place: z.string().nullable().optional(),
+  nasa_date: z.string().nullable().optional(),
+  source: z.string().nullable().optional(),
+  radius_km: z.number(),
+  alr: z.number(),
+  class: z.string(),
+  asl_artificial_ucd_m2: z.number(),
+  mu_allsky: z.number(),
+  nelm_crumey: z.number(),
+  table3_nelm_lo: z.number().nullable().optional(),
+  table3_nelm_hi: z.number().nullable().optional(),
+  bortle_class: z.string(),
+  tiles: z.array(z.string()).optional(),
+});
+export type Skyglow = z.infer<typeof SkyglowSchema>;

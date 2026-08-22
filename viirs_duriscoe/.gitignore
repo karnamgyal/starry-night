@@ -1,0 +1,9 @@
+.cache/
+*.h5
+*.h5.part
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+venv/
+data/wards_raw.geojson

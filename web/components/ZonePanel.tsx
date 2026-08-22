@@ -1,7 +1,8 @@
 "use client";
 
-// State 3 (SPEC §8): right panel that slides in on cell click. Everything it
-// shows comes from loadZone(); media that's missing is simply not rendered.
+// State 3 (SPEC §8): right panel that slides in on cell click. Street-level
+// analysis still comes from loadZone(); Duriscoe metrics are computed live
+// from the cell center via viirs_duriscoe.server.
 import { useEffect, useState } from "react";
 import BeforeAfter from "@/components/BeforeAfter";
 import FixtureBreakdown from "@/components/FixtureBreakdown";
@@ -9,9 +10,9 @@ import SavingsCard from "@/components/SavingsCard";
 import StarsCounter from "@/components/StarsCounter";
 import Timelapse from "@/components/Timelapse";
 import { Badge } from "@/components/ui/badge";
-import { PANEL_WIDTH_PX } from "@/lib/constants";
-import { loadZone } from "@/lib/data";
-import type { CellProperties, Zone, ZoneSummary } from "@/lib/schemas";
+import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS, PANEL_WIDTH_PX } from "@/lib/constants";
+import { fetchSkyglow, loadZone } from "@/lib/data";
+import type { CellProperties, Skyglow, Zone, ZoneSummary } from "@/lib/schemas";
 
 interface ZonePanelProps {
   cityId: string;
@@ -26,6 +27,18 @@ type PanelState =
   | { status: "unanalyzed" }
   | { status: "error"; message: string };
 
+type SkyglowState =
+  | { status: "loading" }
+  | { status: "loaded"; skyglow: Skyglow }
+  | { status: "error"; message: string };
+
+function fmt(n: number, digits = NUMBER_MAX_DECIMALS): string {
+  return n.toLocaleString(NUMBER_LOCALE, {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: 0,
+  });
+}
+
 export default function ZonePanel({
   cityId,
   cell,
@@ -33,6 +46,9 @@ export default function ZonePanel({
   onClose,
 }: ZonePanelProps) {
   const [state, setState] = useState<PanelState>({ status: "loading" });
+  const [skyglow, setSkyglow] = useState<SkyglowState>({ status: "loading" });
+
+  const [lng, lat] = cell.center;
 
   const summary: ZoneSummary =
     topZones.find((z) => z.id === cell.id) ?? {
@@ -68,6 +84,29 @@ export default function ZonePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- summary derives from cell.id
   }, [cityId, cell.id]);
 
+  useEffect(() => {
+    let cancelled = false;
+    setSkyglow({ status: "loading" });
+    fetchSkyglow(lat, lng)
+      .then((result) => {
+        if (cancelled) return;
+        setSkyglow({ status: "loaded", skyglow: result });
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setSkyglow({
+          status: "error",
+          message:
+            err instanceof Error
+              ? err.message
+              : "Duriscoe skyglow request failed",
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lat, lng]);
+
   return (
     <aside
       className="glass-strong absolute inset-y-0 right-0 z-20 overflow-y-auto p-6 animate-in slide-in-from-right duration-300"
@@ -81,10 +120,13 @@ export default function ZonePanel({
               #{summary.rank}
             </Badge>
             <span className="num text-xs text-muted-foreground">
-              tier {summary.tier} · Bortle {summary.bortle}
-              {summary.growth_pct_yr !== undefined &&
-                ` · ${summary.growth_pct_yr > 0 ? "▲" : "▼"} ${Math.abs(summary.growth_pct_yr)}%/yr`}
+              {lat.toFixed(5)}°N, {Math.abs(lng).toFixed(5)}°W
             </span>
+          </div>
+          <div className="num mt-1 text-xs text-muted-foreground">
+            VNL {fmt(cell.severity)} nW
+            {cell.growth_pct_yr !== undefined &&
+              ` · ${cell.growth_pct_yr > 0 ? "▲" : "▼"} ${Math.abs(cell.growth_pct_yr)}%/yr`}
           </div>
         </div>
         <button
@@ -97,12 +139,14 @@ export default function ZonePanel({
         </button>
       </div>
 
+      <SkyglowBlock state={skyglow} />
+
       {state.status === "loading" && (
-        <p className="text-sm text-muted-foreground">Loading zone…</p>
+        <p className="mt-6 text-sm text-muted-foreground">Loading zone…</p>
       )}
 
       {state.status === "unanalyzed" && (
-        <p className="text-sm text-muted-foreground">
+        <p className="mt-6 text-sm text-muted-foreground">
           No street-level analysis for this cell yet — the top {topZones.length}{" "}
           zones have full fixture, savings, and imagery data. Click one from the
           list or the brightest cells on the map.
@@ -110,7 +154,7 @@ export default function ZonePanel({
       )}
 
       {state.status === "error" && (
-        <p className="text-sm text-destructive">{state.message}</p>
+        <p className="mt-6 text-sm text-destructive">{state.message}</p>
       )}
 
       {state.status === "loaded" && <ZoneContent zone={state.zone} />}
@@ -118,10 +162,74 @@ export default function ZonePanel({
   );
 }
 
+function SkyglowBlock({ state }: { state: SkyglowState }) {
+  return (
+    <section className="space-y-3 rounded-lg border border-border/60 bg-secondary/30 p-4">
+      <div>
+        <h3 className="text-sm font-medium">Duriscoe sky glow</h3>
+        <p className="text-xs text-muted-foreground">
+          EOG VNL annual → Duriscoe 2018 (3 km neighborhood)
+        </p>
+      </div>
+
+      {state.status === "loading" && (
+        <p className="text-sm text-muted-foreground">Computing from EOG VNL…</p>
+      )}
+
+      {state.status === "error" && (
+        <p className="text-sm text-destructive">
+          {state.message}
+          <span className="mt-1 block text-xs text-muted-foreground">
+            Start the API:{" "}
+            <code className="num">python -m viirs_duriscoe.server</code>
+          </span>
+        </p>
+      )}
+
+      {state.status === "loaded" && (
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+          <Metric label="ALR" value={fmt(state.skyglow.alr, 2)} />
+          <Metric label="Class" value={state.skyglow.class} />
+          <Metric label="μ all-sky" value={`${fmt(state.skyglow.mu_allsky, 2)} mag/″²`} />
+          <Metric label="NELM" value={fmt(state.skyglow.nelm_crumey, 2)} />
+          <Metric label="Bortle" value={state.skyglow.bortle_class} />
+          <Metric
+            label="ASLa"
+            value={`${fmt(state.skyglow.asl_artificial_ucd_m2, 0)} μcd/m²`}
+          />
+          {state.skyglow.place && (
+            <div className="col-span-2">
+              <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                Place
+              </dt>
+              <dd className="text-sm">{state.skyglow.place}</dd>
+            </div>
+          )}
+          {state.skyglow.source && (
+            <Metric label="Radiance" value={state.skyglow.source} />
+          )}
+          <Metric label="Radius" value={`${fmt(state.skyglow.radius_km, 0)} km`} />
+        </dl>
+      )}
+    </section>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="num text-sm">{value}</dd>
+    </div>
+  );
+}
+
 function ZoneContent({ zone }: { zone: Zone }) {
   const { fixtures, savings, diagnosis, media } = zone;
   return (
-    <div className="space-y-6">
+    <div className="mt-6 space-y-6">
       {media.streetview.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-sm font-medium">Street View samples</h3>

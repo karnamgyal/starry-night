@@ -1,1 +1,142 @@
-[{"id":"toronto-12513","name":"Islington\u2013Etobicoke Centre","rank":1,"tier":1,"severity":58.023,"bortle":8,"stars_visible":80,"center":[-79.61602,43.68819],"growth_pct_yr":1.38},{"id":"toronto-14954","name":"Bay Street Corridor","rank":2,"tier":1,"severity":57.987,"bortle":8,"stars_visible":80,"center":[-79.38323,43.65675],"growth_pct_yr":-1.36},{"id":"toronto-14953","name":"Yonge\u2013Dundas","rank":3,"tier":1,"severity":57.797,"bortle":8,"stars_visible":80,"center":[-79.38633,43.65675],"growth_pct_yr":-0.62},{"id":"toronto-12512","name":"Weston","rank":4,"tier":1,"severity":57.749,"bortle":8,"stars_visible":80,"center":[-79.61912,43.68819],"growth_pct_yr":0.71},{"id":"toronto-15123","name":"Financial District","rank":5,"tier":1,"severity":57.645,"bortle":8,"stars_visible":80,"center":[-79.38323,43.6545],"growth_pct_yr":-0.84},{"id":"toronto-15122","name":"Entertainment District","rank":6,"tier":1,"severity":57.413,"bortle":8,"stars_visible":80,"center":[-79.38633,43.6545],"growth_pct_yr":-0.36},{"id":"toronto-12514","name":"Downsview","rank":7,"tier":1,"severity":57.096,"bortle":8,"stars_visible":80,"center":[-79.61292,43.68819],"growth_pct_yr":0.96},{"id":"toronto-14785","name":"Church\u2013Wellesley","rank":8,"tier":1,"severity":57.096,"bortle":8,"stars_visible":80,"center":[-79.38323,43.65899],"growth_pct_yr":-1.37},{"id":"toronto-12344","name":"High Park","rank":9,"tier":1,"severity":57.035,"bortle":8,"stars_visible":80,"center":[-79.61602,43.69044],"growth_pct_yr":2.31},{"id":"toronto-14784","name":"Yorkville","rank":10,"tier":1,"severity":56.902,"bortle":8,"stars_visible":80,"center":[-79.38633,43.65899],"growth_pct_yr":-0.61}]
+[
+  {
+    "id": "toronto-15800",
+    "rank": 1,
+    "tier": 1,
+    "severity": 229.132,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.38012,
+      43.64552
+    ],
+    "name": "Financial District",
+    "growth_pct_yr": 3.75
+  },
+  {
+    "id": "toronto-15801",
+    "rank": 2,
+    "tier": 1,
+    "severity": 223.705,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.37702,
+      43.64552
+    ],
+    "name": "St. Lawrence",
+    "growth_pct_yr": 3.7
+  },
+  {
+    "id": "toronto-16801",
+    "rank": 3,
+    "tier": 1,
+    "severity": 221.548,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.42047,
+      43.63205
+    ],
+    "name": "Liberty Village",
+    "growth_pct_yr": 2.92
+  },
+  {
+    "id": "toronto-16632",
+    "rank": 4,
+    "tier": 1,
+    "severity": 220.495,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.42047,
+      43.63429
+    ],
+    "name": "Parkdale",
+    "growth_pct_yr": 2.81
+  },
+  {
+    "id": "toronto-15799",
+    "rank": 5,
+    "tier": 1,
+    "severity": 216.654,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.38323,
+      43.64552
+    ],
+    "name": "Entertainment District",
+    "growth_pct_yr": 2.97
+  },
+  {
+    "id": "toronto-16802",
+    "rank": 6,
+    "tier": 1,
+    "severity": 214.815,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.41737,
+      43.63205
+    ],
+    "name": "Fashion District",
+    "growth_pct_yr": 3.93
+  },
+  {
+    "id": "toronto-16463",
+    "rank": 7,
+    "tier": 1,
+    "severity": 214.438,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.42047,
+      43.63654
+    ],
+    "name": "Kensington\u2013Chinatown",
+    "growth_pct_yr": 2.21
+  },
+  {
+    "id": "toronto-16633",
+    "rank": 8,
+    "tier": 1,
+    "severity": 212.24,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.41737,
+      43.63429
+    ],
+    "name": "Harbourfront",
+    "growth_pct_yr": 3.61
+  },
+  {
+    "id": "toronto-15631",
+    "rank": 9,
+    "tier": 1,
+    "severity": 208.439,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.38012,
+      43.64777
+    ],
+    "name": "Yonge\u2013Dundas",
+    "growth_pct_yr": 2.7
+  },
+  {
+    "id": "toronto-15632",
+    "rank": 10,
+    "tier": 1,
+    "severity": 204.572,
+    "bortle": 9,
+    "stars_visible": 35,
+    "center": [
+      -79.37702,
+      43.64777
+    ],
+    "name": "Bay Street Corridor",
+    "growth_pct_yr": 2.58
+  }
+]

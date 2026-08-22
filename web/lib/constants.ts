@@ -37,7 +37,7 @@ export const DEFAULT_CITY_ID = "toronto";
 export const GLOBAL_ID = "global";
 // Rank-1 cell whose folder is fully populated. Not special-cased anywhere:
 // every top-10 zone gets the same treatment (SPEC §5 rule 2).
-export const DEMO_ZONE_ID = "toronto-12513"; // Islington–Etobicoke Centre (rank 1)
+export const DEMO_ZONE_ID = "toronto-11007"; // Weston (rank 1 after VIIRS recolor)
 
 // ── Visual direction (SPEC §8) ──────────────────────────────────────────────
 // Mirrored as CSS variables in app/globals.css — change both together.
@@ -66,15 +66,31 @@ export const GROWTH_RAMP: Array<[number, string]> = [
   [8, "#6d28d9"],
 ];
 
-// Radiance ramp for the year time-lapse (VIIRS nW/cm²/sr; downtown Toronto
-// peaks ~135): classic YlOrRd heat ramp for the light basemap.
+// Bortle from Duriscoe ALR: dark = easier stars (low class), light = washed
+// sky (high class). Used for the default city fill.
+export const BORTLE_COLORS: Record<number, string> = {
+  1: "#050814",
+  2: "#0b1229",
+  3: "#121a3a",
+  4: "#1a2744",
+  5: "#2a3366",
+  6: "#3b2f8c",
+  7: "#6b4ea8",
+  8: "#e4c35a",
+  9: "#fff6d8",
+};
+
+// EOG VNL annual radiance (nW cm^-2 sr^-1) for the static map.
+// Dark = less upward light, light = more. Stops fit Toronto VNL 2024
+// (median ~44, core peaks ~150–230).
 export const RADIANCE_RAMP: Array<[number, string]> = [
-  [0, "#ffffcc"],
-  [10, "#fed976"],
-  [30, "#fd8d3c"],
-  [60, "#f03b20"],
-  [95, "#bd0026"],
-  [135, "#800026"],
+  [15, "#050814"],
+  [30, "#121a3a"],
+  [45, "#2a3366"],
+  [65, "#5c4d9a"],
+  [90, "#e8c547"],
+  [140, "#f5e6a8"],
+  [220, "#fffdf5"],
 ];
 
 export const FIXTURE_COLORS: Record<FixtureLabel, string> = {
@@ -109,6 +125,11 @@ export const TOOLTIP_OFFSET_PX = 12; // 12 px spacing grid (SPEC §8)
 
 // ── Time-lapse playback (SPEC §10.3) ────────────────────────────────────────
 export const YEAR_FRAME_MS = 300;
+
+// Duriscoe skyglow API (EOG VNL → Duriscoe, default 3 km).
+export const SKYGLOW_URL =
+  process.env.NEXT_PUBLIC_SKYGLOW_URL ?? "http://localhost:8000";
+export const SKYGLOW_RADIUS_KM = 3;
 
 // ── Zone panel (SPEC §8 state 3) ────────────────────────────────────────────
 export const PANEL_WIDTH_PX = 420;

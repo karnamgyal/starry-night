@@ -96,7 +96,11 @@ function fillColorExpression(layer: MapLayer, year: number | null): Expression {
     return rampExpression(
       ["coalesce", ["get", String(year), ["get", bucket]], 0], RADIANCE_RAMP);
   }
-  return tierMatch();
+  // Default: local VIIRS radiance — dark = less upward light, light = more.
+  return rampExpression(
+    ["coalesce", ["get", "radiance"], ["get", "severity"], 0],
+    RADIANCE_RAMP,
+  );
 }
 
 const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
@@ -298,10 +302,10 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
           style={{ left: hovered.x + TOOLTIP_OFFSET_PX, top: hovered.y + TOOLTIP_OFFSET_PX }}
         >
           <div className="num text-xs text-muted-foreground">
-            tier {hovered.cell.tier} · Bortle {hovered.cell.bortle}
+            tier {hovered.cell.tier}
           </div>
           <div className="num text-sm">
-            {hovered.cell.stars_visible.toLocaleString()} stars visible
+            {hovered.cell.severity.toFixed(1)} nW radiance
           </div>
         </div>
       )}

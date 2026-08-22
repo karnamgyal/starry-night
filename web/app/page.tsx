@@ -13,9 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import {
   DEFAULT_CITY_ID,
   GROWTH_RAMP,
+  RADIANCE_RAMP,
   TIER_COLORS,
-  TIER_MAX,
-  TIER_MIN,
 } from "@/lib/constants";
 import {
   loadCells,
@@ -156,22 +155,21 @@ export default function Home() {
             <LayerToggle layer={layer} onLayerChange={setLayer} />
             <div className="mt-3 space-y-1">
               <div className="num text-[10px] uppercase tracking-wide text-muted-foreground">
-                {layer === "severity" ? "Severity (tier 1 = worst)" : "Growth %/yr"}
+                {layer === "severity"
+                  ? "EOG VNL 2024 · dark = less light up"
+                  : "Growth %/yr"}
               </div>
               {layer === "severity" ? (
                 <>
-                  <div className="flex h-2 overflow-hidden rounded-lg">
-                    {tierRange().map((tier) => (
-                      <div
-                        key={tier}
-                        className="flex-1"
-                        style={{ backgroundColor: TIER_COLORS[tier] }}
-                      />
-                    ))}
-                  </div>
+                  <div
+                    className="h-2 rounded-lg"
+                    style={{
+                      background: `linear-gradient(to right, ${RADIANCE_RAMP.map(([, c]) => c).join(", ")})`,
+                    }}
+                  />
                   <div className="num flex justify-between text-[10px] text-muted-foreground">
-                    <span>worst</span>
-                    <span>least</span>
+                    <span>easy stars</span>
+                    <span>hard</span>
                   </div>
                 </>
               ) : (
@@ -255,8 +253,4 @@ export default function Home() {
       )}
     </main>
   );
-}
-
-function tierRange(): number[] {
-  return Array.from({ length: TIER_MAX - TIER_MIN + 1 }, (_, i) => TIER_MIN + i);
 }

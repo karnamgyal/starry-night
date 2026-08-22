@@ -13,7 +13,7 @@ export default function LayerToggle({ layer, onLayerChange }: LayerToggleProps) 
     <Tabs value={layer} onValueChange={(v) => onLayerChange(v as MapLayer)}>
       <TabsList className="w-full">
         <TabsTrigger value="severity" className="flex-1">
-          Severity
+          VNL
         </TabsTrigger>
         <TabsTrigger value="growth" className="flex-1">
           Growth

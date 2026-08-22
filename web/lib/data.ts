@@ -4,6 +4,8 @@
 import {
   CITIES_PATH,
   GLOBAL_ID,
+  SKYGLOW_RADIUS_KM,
+  SKYGLOW_URL,
   cityCellsPath,
   cityTopPath,
   zoneDir,
@@ -14,10 +16,12 @@ import {
   DiagnosisSchema,
   FixturesSchema,
   SavingsSchema,
+  SkyglowSchema,
   TopZonesSchema,
   ZoneSchema,
   type CellsGeoJSON,
   type City,
+  type Skyglow,
   type Zone,
   type ZoneSummary,
 } from "./schemas";
@@ -107,4 +111,23 @@ export async function loadZone(
       timelapse,
     },
   });
+}
+
+/** Live Duriscoe product for one lat/lon via viirs_duriscoe.server (EOG VNL). */
+export async function fetchSkyglow(
+  lat: number,
+  lon: number,
+  radiusKm = SKYGLOW_RADIUS_KM,
+): Promise<Skyglow> {
+  const url = new URL("/skyglow", SKYGLOW_URL);
+  url.searchParams.set("lat", String(lat));
+  url.searchParams.set("lon", String(lon));
+  url.searchParams.set("radius_km", String(radiusKm));
+  url.searchParams.set("source", "eog_vnl");
+  const res = await fetch(url.toString());
+  if (!res.ok) {
+    const detail = await res.text().catch(() => res.statusText);
+    throw new Error(`skyglow ${res.status}: ${detail}`);
+  }
+  return SkyglowSchema.parse(await res.json());
 }
