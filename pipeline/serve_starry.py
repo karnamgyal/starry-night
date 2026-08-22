@@ -2,6 +2,7 @@
 
   python serve_starry.py [--port 8787]
   GET /starry?lat=43.6545&lng=-79.3832   -> JSON summary + image URLs
+  GET /detect?pano=/data/...&/pano.jpg   -> fixture boxes from our detector
   GET /health                            -> {"ok": true}
 
 WHY A SEPARATE SERVER AND NOT A NEXT.JS ROUTE. next.config.ts sets
@@ -27,7 +28,7 @@ import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from common import PIPELINE_DIR
+from common import DATA_DIR, PIPELINE_DIR
 
 # One generation at a time. The work is API-bound and a demo audience clicking
 # repeatedly should queue rather than fire off several paid pipelines at once.
@@ -59,6 +60,9 @@ class Handler(BaseHTTPRequestHandler):
 
         if url.path == "/health":
             self._send(200, {"ok": True})
+            return
+        if url.path == "/detect":
+            self._detect(query)
             return
         if url.path != "/starry":
             self._send(404, {"ok": False, "error": "not found"})
@@ -107,6 +111,26 @@ class Handler(BaseHTTPRequestHandler):
             summary["pano_url"] = f"{base}/pano.jpg"
             summary["night_url"] = f"{base}/night.jpg"
         self._send(200 if summary.get("ok") else 422, summary)
+
+    def _detect(self, query: dict) -> None:
+        """Fixture boxes for a rendered pano: our fine-tuned YOLO over the
+        equirect image, cached next to it. `pano` is the site URL of the image
+        (must resolve inside web/public/data — no path escapes)."""
+        from detect_pano import detect_equirect
+
+        pano_url = (query.get("pano") or [""])[0]
+        rel = pano_url.removeprefix("/data/").lstrip("/")
+        pano_path = (DATA_DIR / rel).resolve()
+        if not pano_path.is_relative_to(DATA_DIR.resolve()) or not pano_path.is_file():
+            self._send(404, {"ok": False, "error": "pano not found"})
+            return
+        try:
+            with _lock:  # detection shares the one-at-a-time queue
+                payload = detect_equirect(pano_path)
+        except Exception as err:  # surface, don't crash the server
+            self._send(500, {"ok": False, "error": f"detection failed: {err}"})
+            return
+        self._send(200, {"ok": True, **payload})
 
     def log_message(self, fmt: str, *args) -> None:
         sys.stderr.write("  %s\n" % (fmt % args))

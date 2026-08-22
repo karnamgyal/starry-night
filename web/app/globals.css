@@ -225,3 +225,20 @@
     .orbit-slow, .orbit-slower, .orbit-reverse { animation: none; }
   }
 }
+
+/* Export one-pager (ZonePanel window.print()): only the panel prints, as a
+   full-width document. Tailwind print: variants handle per-element swaps. */
+@media print {
+  main > *:not(aside.zone-panel) {
+    display: none !important;
+  }
+  aside.zone-panel {
+    position: static !important;
+    width: 100% !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+    background: white !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
+}

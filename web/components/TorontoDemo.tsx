@@ -55,6 +55,10 @@ export default function TorontoDemo({
   const [streetlights, setStreetlights] = useState<StreetlightsGeoJSON | null>(null);
   const [coverage, setCoverage] = useState<CoverageGeoJSON | null>(null);
   const [showCells, setShowCells] = useState(true);
+  // Lite fallback for weak machines and screen recording: 3D buildings and the
+  // lamp models off. Lives here rather than in page.tsx because this is where
+  // the map and its controls are mounted.
+  const [threeD, setThreeD] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [layer, setLayer] = useState<MapLayer>("vnl");
@@ -127,6 +131,7 @@ export default function TorontoDemo({
         streetlights={streetlights}
         coverage={coverage}
         showCells={showCells}
+        threeD={threeD}
         layer={layer}
         year={year}
         selectedId={selectedCell?.id ?? null}
@@ -162,6 +167,8 @@ export default function TorontoDemo({
               layer={layer}
               onLayerChange={setLayer}
               showCells={showCells}
+              threeD={threeD}
+              onThreeDChange={setThreeD}
               onShowCellsChange={setShowCells}
             />
             {showCells && (

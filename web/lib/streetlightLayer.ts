@@ -38,6 +38,8 @@ export type LampPoint = [number, number, number];
 
 export interface StreetlightModelLayer extends CustomLayerInterface {
   setLights: (lamps: LampPoint[]) => void;
+  /** Lite mode: skip the 3D models + particles (and their repaint loop). */
+  setEnabled: (on: boolean) => void;
 }
 
 // Coarse spatial index cell size in degrees (~500 m E–W in Toronto). Purely an
@@ -104,6 +106,7 @@ export function createStreetlightModelLayer(id: string): StreetlightModelLayer {
   const camera = new THREE.Camera();
 
   let lamps: LampPoint[] = [];
+  let enabled = true;
   const buckets = new Map<string, number[]>();
   let origin: mapboxgl.MercatorCoordinate | null = null;
   let meterScale = 1;
@@ -261,6 +264,11 @@ export function createStreetlightModelLayer(id: string): StreetlightModelLayer {
       map?.triggerRepaint();
     },
 
+    setEnabled(on) {
+      enabled = on;
+      map?.triggerRepaint();
+    },
+
     onAdd(m, gl) {
       map = m;
       renderer = new THREE.WebGLRenderer({
@@ -279,7 +287,7 @@ export function createStreetlightModelLayer(id: string): StreetlightModelLayer {
     },
 
     render(_gl, projectionMatrix) {
-      if (!map || !renderer) return;
+      if (!map || !renderer || !enabled) return;
       if (map.getZoom() < STREETLIGHT_MODEL_MIN_ZOOM) return;
 
       const b = map.getBounds();

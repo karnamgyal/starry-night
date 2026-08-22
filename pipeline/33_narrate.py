@@ -28,6 +28,7 @@ import argparse
 import base64
 import glob
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -47,9 +48,8 @@ except ImportError:
                     os.environ.setdefault(k.strip(), v.split("#")[0].strip())
 
 ELEVEN_URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps"
-# Pinned so re-runs do not silently change who is speaking. "Rachel", the
-# long-standing default voice on the free tier.
-DEFAULT_VOICE = "21m00Tcm4TlvDq8ikWAM"
+# Pinned so re-runs do not silently change who is speaking.
+DEFAULT_VOICE = "HKFOb9iktHA85uKXydRT"   # "Russ - Deep, Smooth and Articulate"
 ELEVEN_MODEL = "eleven_multilingual_v2"
 
 # How many stars the tour may point at. Long enough to teach something, short
@@ -60,9 +60,28 @@ MAX_STOPS = 7
 # Narrower than the default 65 so the star is unmistakably the subject.
 STOP_FOV = 42.0
 
+# A wider field for the street lights: they sit near the horizon and reading
+# them wants context — the road, the poles either side — not a tight crop.
+LAMP_FOV = 62.0
+
+# Nominal geometry for aiming the camera at a lamp. These position the CAMERA
+# only; the narrator is never given them, because a nominal height stated aloud
+# would sound like a measurement. Toronto's residential poles run about 7.5 m
+# and its arterial poles 9-12 m.
+POLE_HEIGHT_M = 9.0
+EYE_HEIGHT_M = 1.6
+
+# How far out to count as "around you". One short block.
+LAMP_RADIUS_M = 120.0
+
 
 class Segment(BaseModel):
     text: str = Field(description="One or two sentences, spoken aloud.")
+    lamp: int | None = Field(
+        default=None,
+        description="0-based index into lamps.visible_sample when this segment "
+                    "points at a street light, else null.",
+    )
     star: str | None = Field(
         default=None,
         description="Exact `name` of the star this segment is about, copied "
@@ -83,10 +102,92 @@ def az_alt(star: dict, pano: dict) -> tuple[float, float]:
     return az, alt
 
 
+def bearing_to(origin: tuple[float, float], target: tuple[float, float]) -> float:
+    """True bearing origin -> target, degrees clockwise from north."""
+    la1, la2 = math.radians(origin[0]), math.radians(target[0])
+    dlon = math.radians(target[1] - origin[1])
+    y = math.sin(dlon) * math.cos(la2)
+    x = math.cos(la1) * math.sin(la2) - math.sin(la1) * math.cos(la2) * math.cos(dlon)
+    return (math.degrees(math.atan2(y, x)) + 360) % 360
+
+
+def metres_between(a: tuple[float, float], b: tuple[float, float]) -> float:
+    return math.hypot((b[0] - a[0]) * 111320,
+                      (b[1] - a[1]) * 111320 * math.cos(math.radians(a[0])))
+
+
+def nearby_lamps(city_id: str, lat: float, lng: float) -> dict:
+    """The street lights around this spot, from the city's own pole census.
+
+    TWO DIFFERENT NUMBERS, and conflating them would be a lie:
+
+    * The COUNT comes from the containing cell's `fixtures`, which
+      15_streetlights.py writes from the full 220,714-pole census. It is exact.
+    * The POSITIONS come from streetlights.geojson, which is deliberately
+      DECIMATED for browser payload -- roughly a quarter of the real poles. Its
+      coordinates are real, so it is safe to point a camera at them, but its
+      features must never be counted.
+
+    So the narrator is handed the census count and a few real bearings, and is
+    told plainly which is which.
+    """
+    lights_path = DATA_DIR / city_id / "streetlights.geojson"
+    if not lights_path.exists():
+        return {}
+    with open(lights_path, encoding="utf-8") as f:
+        doc = json.load(f)
+
+    here = (lat, lng)
+    near = []
+    for feature in doc.get("features", []):
+        flng, flat = feature["geometry"]["coordinates"]
+        d = metres_between(here, (flat, flng))
+        if d <= LAMP_RADIUS_M:
+            near.append((d, flat, flng))
+    near.sort()
+
+    rise = POLE_HEIGHT_M - EYE_HEIGHT_M
+    lamps = []
+    for d, flat, flng in near[:6]:
+        if d < 4:
+            continue                      # effectively underfoot; nothing to aim at
+        lamps.append({
+            "distance_m": round(d),
+            "compass": compass(bearing_to(here, (flat, flng))),
+            "azimuthDeg": round(bearing_to(here, (flat, flng)), 2),
+            "altitudeDeg": round(math.degrees(math.atan2(rise, d)), 2),
+        })
+    return {"visible_sample": lamps}
+
+
 def compass(az: float) -> str:
     points = ["north", "north-east", "east", "south-east",
               "south", "south-west", "west", "north-west"]
     return points[int((az + 22.5) % 360 // 45)]
+
+
+def cell_facts(zdir: Path) -> dict:
+    """This cell's measured light pollution, and its real fixture count."""
+    city_id = zdir.parent.parent.name
+    cells_path = DATA_DIR / city_id / "cells.geojson"
+    zone_id = zdir.name
+    if not cells_path.exists():
+        return {}
+    with open(cells_path, encoding="utf-8") as f:
+        cells = json.load(f)["features"]
+    match = next((c for c in cells if c["properties"].get("id") == zone_id), None)
+    if match is None:
+        return {}
+    props = match["properties"]
+    lng, lat = props["center"]
+    return {
+        "radiance_nw": props.get("radiance"),
+        "severity": props.get("severity"),
+        "growth_pct_per_year": props.get("growth_pct_yr"),
+        "street_lights_in_this_cell": props.get("fixtures"),
+        "cell_size_m": 350,
+        "lamps": nearby_lamps(city_id, lat, lng),
+    }
 
 
 def gather_facts(zdir: Path) -> dict | None:
@@ -127,9 +228,11 @@ def gather_facts(zdir: Path) -> dict | None:
         if c:
             counts[c] = counts.get(c, 0) + 1
 
+    cell = cell_facts(zdir)
     return {
         "place": field.get("name", zdir.name),
         "bortle_class": field.get("bortle"),
+        **cell,
         "date_utc": field.get("date"),
         "stars_visible_tonight": field["skies"]["now"]["drawn"],
         "stars_visible_if_shielded": field["skies"]["restored"]["drawn"],
@@ -286,6 +389,21 @@ def build(zdir: Path, args) -> dict | None:
             "startMs": round((begin or 0) * 1000),
             "endMs": round((finish or 0) * 1000),
         }
+        lamps = (facts.get("lamps") or {}).get("visible_sample") or []
+        if seg.lamp is not None and 0 <= seg.lamp < len(lamps):
+            lamp = lamps[seg.lamp]
+            entry["lamp"] = lamp
+            entry["star"] = {"name": f"street light, {lamp['distance_m']} m {lamp['compass']}",
+                             "magnitude": 0,
+                             "azimuthDeg": lamp["azimuthDeg"],
+                             "altitudeDeg": lamp["altitudeDeg"]}
+            # Wider than a star stop: a lamp is read in context — the road, the
+            # poles either side — not as a point.
+            entry["look"] = {"azimuthDeg": lamp["azimuthDeg"],
+                             "altitudeDeg": lamp["altitudeDeg"],
+                             "fovDeg": LAMP_FOV}
+            entry["highlightMs"] = entry["startMs"] + 700
+
         star = facts["star_index"].get(seg.star or "")
         if star:
             az, alt = az_alt(star, pano)

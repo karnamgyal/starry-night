@@ -1,0 +1,12 @@
+# Per-fixture detection (Stage 1 zero-shot + Stage 2 fine-tune).
+# Install into pipeline/.venv (torch/torchvision/geopandas already there):
+#   pipeline/.venv/bin/pip install -r model/detect/requirements.txt
+ultralytics>=8.3
+torch>=2.2
+pillow>=10
+numpy>=1.26
+pandas>=2
+requests>=2.31
+pyyaml>=6
+geopandas>=0.14
+shapely>=2

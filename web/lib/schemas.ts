@@ -187,6 +187,18 @@ export type ZoneSummary = z.infer<typeof ZoneSummarySchema>;
 
 // ── zones/<id>/fixtures.json (SPEC §7: 40_classify.py) ──────────────────────
 
+// 45_detect.py: individual fixtures found by the zero-shot detector, each
+// classified by the shielding model. `label` collapses partial → unshielded;
+// `label3` keeps the raw 3-class prediction.
+export const DetectedBoxSchema = z.object({
+  xyxy: z.tuple([z.number(), z.number(), z.number(), z.number()]), // px
+  label: z.enum(FIXTURE_LABELS), // collapsed: never "partial"
+  label3: z.enum(FIXTURE_LABELS),
+  confidence: z.number().min(0).max(1), // classifier confidence on the crop
+  det_confidence: z.number().min(0).max(1).optional(),
+});
+export type DetectedBox = z.infer<typeof DetectedBoxSchema>;
+
 export const FixturesSchema = z.object({
   n_images: z.number().int().nonnegative(),
   counts: z.object({
@@ -202,6 +214,10 @@ export const FixturesSchema = z.object({
       confidence: z.number().min(0).max(1),
     }),
   ),
+  // Present once 45_detect.py has run; the UI draws nothing without it.
+  boxes: z
+    .array(z.object({ file: z.string().min(1), boxes: z.array(DetectedBoxSchema) }))
+    .optional(),
 });
 export type Fixtures = z.infer<typeof FixturesSchema>;
 

@@ -125,6 +125,7 @@ interface WorldMapProps {
   year: number | null;
   selectedId: string | null;
   showCells: boolean; // the VNL/growth grid can be switched off entirely
+  threeD: boolean; // lite fallback: 3D buildings + lamp models off
   interactive: boolean; // false while in space: clicks/hovers are city-only
   onSelectCell: (cell: CellProperties) => void;
 }
@@ -230,7 +231,7 @@ function fillColorExpression(layer: MapLayer, year: number | null): Expression {
 const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
   {
     city, globalCells, cells, streetlights, coverage, layer, year, selectedId, showCells,
-    interactive, onSelectCell,
+    threeD, interactive, onSelectCell,
   },
   ref,
 ) {
@@ -657,6 +658,17 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
       ]),
     );
   }, [mapReady, litStreetlights]);
+
+  // Lite fallback: drop the 3D buildings and the lamp models/particles when
+  // the machine can't hold frame rate (e.g. while screen-recording).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    for (const key of ["show3dObjects", "show3dBuildings", "show3dLandmarks", "show3dFacades"]) {
+      map.setConfigProperty("basemap", key, threeD);
+    }
+    modelLayerRef.current?.setEnabled(threeD);
+  }, [mapReady, threeD]);
 
   // Grid visibility. Hiding it also disables its hover/click targets below, so
   // a hidden grid cannot be selected by accident.

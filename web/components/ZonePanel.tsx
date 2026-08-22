@@ -4,13 +4,22 @@
 // analysis still comes from loadZone(); Duriscoe metrics are computed live
 // from the cell center via viirs_duriscoe.server.
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import BeforeAfter from "@/components/BeforeAfter";
 import StreetSky from "@/components/StreetSky";
 import FixtureBreakdown from "@/components/FixtureBreakdown";
 import SavingsCard from "@/components/SavingsCard";
 import Timelapse from "@/components/Timelapse";
 import { Badge } from "@/components/ui/badge";
 import { DURISCOE_SOURCES, NELM_SOURCE, SAVINGS_SOURCES } from "@/lib/sources";
-import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS, OBSERVED_YEAR_END, PANEL_WIDTH_PX } from "@/lib/constants";
+import {
+  BOX_STROKE_SHIELDED,
+  BOX_STROKE_UNSHIELDED,
+  NUMBER_LOCALE,
+  NUMBER_MAX_DECIMALS,
+  PANEL_WIDTH_PX,
+  SV_IMG_SIZE_PX,
+} from "@/lib/constants";
 import { fetchSkyglow, loadZone } from "@/lib/data";
 import { liveDiagnosisCopy } from "@/lib/diagnosisLive";
 import { estimateCellPoleCount } from "@/lib/lampIntensity";
@@ -127,7 +136,7 @@ export default function ZonePanel({
 
   return (
     <aside
-      className="panel-edge absolute inset-y-0 right-0 z-20 overflow-y-auto p-7 animate-in slide-in-from-right duration-300"
+      className="zone-panel panel-edge absolute inset-y-0 right-0 z-20 overflow-y-auto p-7 animate-in slide-in-from-right duration-300"
       style={{ width: PANEL_WIDTH_PX }}
     >
       <div className="mb-6 flex items-start justify-between gap-3">
@@ -157,14 +166,23 @@ export default function ZonePanel({
             )}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close panel"
-          className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-        >
-          ✕
-        </button>
+        <div className="flex items-center gap-1 print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+          >
+            Export one-pager
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close panel"
+            className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+          >
+            ✕
+          </button>
+        </div>
       </div>
 
       {/* Available for ANY clicked point, not just the pre-rendered zones:
@@ -210,150 +228,65 @@ export default function ZonePanel({
   );
 }
 
-const DURISCOE_GLOSSARY: Array<{ term: string; meaning: string }> = [
-  {
-    term: "ALR",
-    meaning: "Artificial Light Ratio — how much of the sky glow is man-made vs natural.",
-  },
-  {
-    term: "Table 3 class",
-    meaning: "Duriscoe sky-quality label (Excellent → Severe) from ALR bands in the 2018 paper.",
-  },
-  {
-    term: "ASLa",
-    meaning: "Artificial all-sky luminance in μcd/m² — brighter = more washed-out sky.",
-  },
-  {
-    term: "μ all-sky",
-    meaning: "All-sky surface brightness in mag/arcsec² — higher number = darker sky.",
-  },
-  {
-    term: "NELM",
-    meaning: "Naked-Eye Limiting Magnitude — faintest star you can see; higher is better.",
-  },
-  {
-    term: "Bortle",
-    meaning: "1–9 sky darkness scale. 1 = pristine dark; 8–9 = bright city sky.",
-  },
-  {
-    term: "Table 3 NELM",
-    meaning: "Expected NELM range for this Table 3 class in Duriscoe’s calibration table.",
-  },
-  {
-    term: "Radius",
-    meaning: "Neighborhood radius (km) of VIIRS cells summed into the Duriscoe integral.",
-  },
-];
-
-function SkyglowBlock({
-  state,
-  year,
+function Lightbox({
+  url,
+  label,
+  boxes,
+  onClose,
 }: {
-  state: SkyglowState;
-  year: number | null;
+  url: string;
+  label: string;
+  boxes: Array<{ xyxy: [number, number, number, number]; label: string; label3: string; confidence: number }>;
+  onClose: () => void;
 }) {
-  const [showInfo, setShowInfo] = useState(false);
-  const yearLabel = year ?? OBSERVED_YEAR_END;
-  return (
-    <section className="space-y-3 rounded-lg border border-border/60 bg-secondary/30 p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-base font-medium">Duriscoe sky glow</h3>
-          <p className="text-sm text-muted-foreground">
-            {yearLabel <= OBSERVED_YEAR_END ? "Observed" : "Forecast"} {yearLabel}{" "}
-            VNL → Duriscoe (3 km)
-          </p>
-        </div>
-        {state.status === "loaded" && (
-          <button
-            type="button"
-            onClick={() => setShowInfo((v) => !v)}
-            aria-expanded={showInfo}
-            className="shrink-0 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            {showInfo ? "Hide info" : "What is this?"}
-          </button>
-        )}
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 grid cursor-zoom-out place-items-center bg-black/85 p-6"
+      onClick={onClose}
+    >
+      <div
+        className="relative max-h-[90vh] max-w-[90vh] cursor-default"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- local static image */}
+        <img src={url} alt={label} className="max-h-[85vh] w-auto rounded-lg" />
+        {boxes.map((box, j) => {
+          const [x1, y1, x2, y2] = box.xyxy;
+          const stroke =
+            box.label === "unshielded" ? BOX_STROKE_UNSHIELDED : BOX_STROKE_SHIELDED;
+          return (
+            <div
+              key={j}
+              className="pointer-events-none absolute rounded-sm border-2"
+              style={{
+                left: `${(x1 / SV_IMG_SIZE_PX) * 100}%`,
+                top: `${(y1 / SV_IMG_SIZE_PX) * 100}%`,
+                width: `${((x2 - x1) / SV_IMG_SIZE_PX) * 100}%`,
+                height: `${((y2 - y1) / SV_IMG_SIZE_PX) * 100}%`,
+                borderColor: stroke,
+              }}
+            >
+              <span
+                className="num absolute -top-5 left-0 whitespace-nowrap text-xs"
+                style={{ color: stroke }}
+              >
+                {box.label3} {(box.confidence * 100).toFixed(0)}%
+              </span>
+            </div>
+          );
+        })}
+        <p className="num mt-2 text-center text-xs text-white/70">{label}</p>
       </div>
-
-      {state.status === "loading" && (
-        <p className="text-sm text-muted-foreground">
-          Recomputing Duriscoe for {yearLabel}…
-        </p>
-      )}
-
-      {state.status === "error" && (
-        <p className="text-sm text-destructive">
-          {state.message}
-          <span className="mt-1 block text-sm text-muted-foreground">
-            Start the API:{" "}
-            <code className="num">python -m viirs_duriscoe.server</code>
-          </span>
-        </p>
-      )}
-
-      {state.status === "loaded" && (
-        <>
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-3 text-base">
-            <Metric label="ALR" value={fmt(state.skyglow.alr, 2)} />
-            <Metric label="Table 3 class" value={state.skyglow.class} />
-            <Metric
-              label="ASLa"
-              value={`${fmt(state.skyglow.asl_artificial_ucd_m2, 0)} μcd/m²`}
-            />
-            <Metric label="μ all-sky" value={`${fmt(state.skyglow.mu_allsky, 2)} mag/″²`} />
-            <Metric label="NELM" value={fmt(state.skyglow.nelm_crumey, 2)} />
-            <Metric label="Bortle" value={state.skyglow.bortle_class} />
-            {state.skyglow.table3_nelm_lo != null &&
-              state.skyglow.table3_nelm_hi != null && (
-                <Metric
-                  label="Table 3 NELM"
-                  value={`${fmt(state.skyglow.table3_nelm_lo, 1)}–${fmt(state.skyglow.table3_nelm_hi, 1)}`}
-                />
-              )}
-            <Metric label="Radius" value={`${fmt(state.skyglow.radius_km, 0)} km`} />
-            {state.skyglow.place && (
-              <div className="col-span-2">
-                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Place
-                </dt>
-                <dd className="text-base">{state.skyglow.place}</dd>
-              </div>
-            )}
-          </dl>
-
-          {showInfo && (
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-border/60 text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">Metric</th>
-                  <th className="py-2 font-medium">Meaning</th>
-                </tr>
-              </thead>
-              <tbody>
-                {DURISCOE_GLOSSARY.map((row) => (
-                  <tr key={row.term} className="border-b border-border/40 align-top">
-                    <td className="num whitespace-nowrap py-2 pr-3 font-medium">{row.term}</td>
-                    <td className="py-2 text-muted-foreground">{row.meaning}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="num text-base">{value}</dd>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -375,6 +308,8 @@ function ZoneContent({
   skyglow: Skyglow | null;
 }) {
   const { fixtures, media } = zone;
+  const [expanded, setExpanded] = useState<number | null>(null);
+
 
   const poleCount = city
     ? estimateCellPoleCount(cell, city, streetlights)
@@ -392,20 +327,89 @@ function ZoneContent({
 
   return (
     <div className="mt-6 space-y-6">
+      {/* Team call (merge of street-sky): keep the Gemini slider alongside
+          the StreetSky panorama above — compare, then delete one later. */}
+      {media.before && media.after && (
+        <>
+          <div className="print:hidden">
+            <BeforeAfter beforeUrl={media.before} afterUrl={media.after} />
+          </div>
+          <div className="hidden grid-cols-2 gap-2 print:grid">
+            {/* eslint-disable-next-line @next/next/no-img-element -- print layout */}
+            <img src={media.before} alt="Tonight" className="w-full rounded" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- print layout */}
+            <img src={media.after} alt="After shielding" className="w-full rounded" />
+          </div>
+        </>
+      )}
 
       {media.streetview.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-base font-medium">Street View samples</h3>
           <div className="grid grid-cols-5 gap-2">
-            {media.streetview.map((url, i) => (
-              // eslint-disable-next-line @next/next/no-img-element -- local static thumbs
-              <img
-                key={url}
-                src={url}
-                alt={`Street View sample ${i + 1}: ${fixtures.per_image[i]?.label ?? ""}`}
-                title={fixtures.per_image[i]?.label}
-                className="aspect-square rounded-lg object-cover"
-              />
+            {media.streetview.map((url, i) => {
+              const detected =
+                fixtures.boxes?.find((b) => url.endsWith(`/${b.file}`))?.boxes ?? [];
+              return (
+                <button
+                  key={url}
+                  type="button"
+                  onClick={() => setExpanded(i)}
+                  className="relative aspect-square cursor-zoom-in overflow-hidden rounded-lg"
+                  aria-label={`Expand Street View sample ${i + 1}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local static thumbs */}
+                  <img
+                    src={url}
+                    alt={`Street View sample ${i + 1}: ${fixtures.per_image[i]?.label ?? ""}`}
+                    title={fixtures.per_image[i]?.label}
+                    className="h-full w-full object-cover"
+                  />
+                  {detected.map((box, j) => {
+                    const [x1, y1, x2, y2] = box.xyxy;
+                    const stroke =
+                      box.label === "unshielded" ? BOX_STROKE_UNSHIELDED : BOX_STROKE_SHIELDED;
+                    return (
+                      <div
+                        key={j}
+                        className="pointer-events-none absolute rounded-sm border"
+                        style={{
+                          left: `${(x1 / SV_IMG_SIZE_PX) * 100}%`,
+                          top: `${(y1 / SV_IMG_SIZE_PX) * 100}%`,
+                          width: `${((x2 - x1) / SV_IMG_SIZE_PX) * 100}%`,
+                          height: `${((y2 - y1) / SV_IMG_SIZE_PX) * 100}%`,
+                          borderColor: stroke,
+                        }}
+                        title={`${box.label3} ${(box.confidence * 100).toFixed(0)}%`}
+                      >
+                        <span
+                          className="num absolute -top-3 left-0 text-[7px] leading-3"
+                          style={{ color: stroke }}
+                        >
+                          {(box.confidence * 100).toFixed(0)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </button>
+              );
+            })}
+          </div>
+          {expanded !== null && media.streetview[expanded] && (
+            <Lightbox
+              url={media.streetview[expanded]}
+              label={`${name} — sample ${expanded + 1} of ${media.streetview.length}`}
+              boxes={
+                fixtures.boxes?.find((b) =>
+                  media.streetview[expanded].endsWith(`/${b.file}`),
+                )?.boxes ?? []
+              }
+              onClose={() => setExpanded(null)}
+            />
+          )}
+          <div className="num flex justify-between text-[10px] text-muted-foreground">
+            {fixtures.per_image.map((p) => (
+              <span key={p.file}>{p.label.slice(0, 6)}</span>
             ))}
           </div>
         </div>
@@ -445,7 +449,20 @@ function ZoneContent({
         </p>
       </div>
 
-      {media.timelapse && <Timelapse src={media.timelapse} />}
+      {media.timelapse && (
+        <div className="print:hidden">
+          <Timelapse src={media.timelapse} />
+        </div>
+      )}
+
+      <footer className="hidden border-t pt-3 text-[10px] leading-4 text-muted-foreground print:block">
+        Sources: EOG VIIRS VNL 2013–2024 (radiance) · Falchi et al. 2016 atlas
+        (severity/Bortle) · City of Toronto pole census (fixture counts) ·
+        Google Street View (fixture photos; detector boxes from our fine-tuned
+        YOLOv11n) · savings are arithmetic from sourced constants
+        (pipeline/constants.yaml). Before/after images are AI renders of a real
+        photo and feed no numbers. starry-night · Ignition Hacks 2026.
+      </footer>
     </div>
   );
 }

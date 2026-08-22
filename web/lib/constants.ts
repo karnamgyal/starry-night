@@ -60,7 +60,7 @@ export const COLORS = {
   ground: "#ffffff",
   panel: "#ffffff",
   text: "#272b33",
-  accent: "#1a74e9", // selected zone outline, slider handle — map-facing
+  accent: "#1a74e9", // selected zone outline, slider handle, fixture box — map-facing
 } as const;
 
 // Interface chrome only. Kept separate from COLORS above, which the map layers
@@ -411,6 +411,11 @@ export const YEAR_FRAME_MS = 300;
 export const SKYGLOW_URL =
   process.env.NEXT_PUBLIC_SKYGLOW_URL ?? "http://localhost:8000";
 export const SKYGLOW_RADIUS_KM = 3;
+
+// ── Fixture box overlay (45_detect.py boxes on Street View thumbs) ──────────
+export const SV_IMG_SIZE_PX = 640; // Street View Static request size (square)
+export const BOX_STROKE_UNSHIELDED = COLORS.accent; // flagged fixture
+export const BOX_STROKE_SHIELDED = "#9ca3af"; // neutral: nothing to fix
 
 // ── Zone panel (SPEC §8 state 3) ────────────────────────────────────────────
 export const PANEL_WIDTH_PX = 460;

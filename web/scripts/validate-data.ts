@@ -28,13 +28,13 @@ const RULES: Array<{ pattern: RegExp; schema: ZodType | "media" | "docs" }> = [
   { pattern: /^[^/]+\/zones\/[^/]+\/fixtures\.json$/, schema: FixturesSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/savings\.json$/, schema: SavingsSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/diagnosis\.json$/, schema: DiagnosisSchema },
-  { pattern: /^[^/]+\/zones\/[^/]+\/(sv_\d+|before|after)\.jpg$/, schema: "media" },
+  { pattern: /^[^/]+\/zones\/[^/]+\/(sv_\d+|sv_aim_\d+|before|after)\.jpg$/, schema: "media" },
   { pattern: /^[^/]+\/zones\/[^/]+\/timelapse\.mp4$/, schema: "media" },
   { pattern: /^stars\/catalog\.json$/, schema: "media" },
   // Street-sky renders: the stitched panorama, its geometry manifest, the
   // relit night frame, and the two skies composited from it.
   { pattern: /^[^/]+\/zones\/[^/]+\/(pano|night|starry_now|starry_restored)\.jpg$/, schema: "media" },
-  { pattern: /^[^/]+\/zones\/[^/]+\/(pano|starfield|narration)\.json$/, schema: "media" },
+  { pattern: /^[^/]+\/zones\/[^/]+\/(pano|starfield|narration|pano_boxes)\.json$/, schema: "media" },
   // Spoken tour: Claude writes the script from measured values, ElevenLabs
   // speaks it, and the character alignment drives the star highlights.
   { pattern: /^[^/]+\/zones\/[^/]+\/narration\.mp3$/, schema: "media" },
@@ -46,7 +46,7 @@ const RULES: Array<{ pattern: RegExp; schema: ZodType | "media" | "docs" }> = [
   // shipped data: it is gitignored and rebuilt on demand, so it is skipped
   // rather than schema-checked.
   { pattern: /^[^/]+\/live\//, schema: "media" },
-  { pattern: /^(README|PLACEHOLDER)\.md$/, schema: "docs" },
+  { pattern: /^(README|DATA)\.md$/, schema: "docs" },
 ];
 
 function walk(dir: string): string[] {

@@ -213,11 +213,32 @@ class PerImagePrediction(StrictModel):
     confidence: float = Field(ge=0, le=1)
 
 
+# 45_detect.py: individual fixtures found by the zero-shot detector, each
+# classified by the shielding model. `label` collapses partial -> unshielded;
+# `label3` keeps the raw 3-class prediction.
+
+
+class DetectedBox(StrictModel):
+    xyxy: tuple[float, float, float, float]  # pixels in the source image
+    label: FixtureLabel  # collapsed: never "partial"
+    label3: FixtureLabel
+    confidence: float = Field(ge=0, le=1)  # classifier confidence on the crop
+    det_confidence: Optional[float] = Field(default=None, ge=0, le=1)
+
+
+class ImageBoxes(StrictModel):
+    file: str = Field(min_length=1)
+    boxes: list[DetectedBox]
+
+
 class Fixtures(StrictModel):
     n_images: int = Field(ge=0)
     counts: FixtureCounts
     pct_unshielded: float = Field(ge=0, le=1)
     per_image: list[PerImagePrediction]
+    # Optional: present once 45_detect.py has run (absent for 40_classify.py
+    # output, and the UI draws nothing without it).
+    boxes: Optional[list[ImageBoxes]] = None
 
 
 # -- zones/<id>/savings.json (SPEC section 9: all intermediate terms) ----------
