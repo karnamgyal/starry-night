@@ -10,6 +10,7 @@ import {
   DiagnosisSchema,
   FixturesSchema,
   SavingsSchema,
+  StreetlightsGeoJSONSchema,
   TopZonesSchema,
 } from "../lib/schemas";
 
@@ -21,6 +22,7 @@ const RULES: Array<{ pattern: RegExp; schema: ZodType | "media" | "docs" }> = [
   { pattern: /^cities\.json$/, schema: CitiesSchema },
   { pattern: /^[^/]+\/cells\.geojson$/, schema: CellsGeoJSONSchema },
   { pattern: /^[^/]+\/top\.json$/, schema: TopZonesSchema },
+  { pattern: /^[^/]+\/streetlights\.geojson$/, schema: StreetlightsGeoJSONSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/fixtures\.json$/, schema: FixturesSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/savings\.json$/, schema: SavingsSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/diagnosis\.json$/, schema: DiagnosisSchema },
@@ -40,6 +42,7 @@ let ok = 0;
 const failures: string[] = [];
 
 for (const path of walk(DATA_DIR)) {
+  // node:path.relative() returns backslashes on Windows; normalize before RULES match.
   const rel = relative(DATA_DIR, path).split(sep).join("/");
   const rule = RULES.find((r) => r.pattern.test(rel));
 

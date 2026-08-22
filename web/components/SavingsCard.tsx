@@ -16,7 +16,12 @@ export default function SavingsCard({ savings }: SavingsCardProps) {
     { label: "kWh / yr", value: fmt(savings.wasted_kwh_yr) },
     { label: "CAD / yr", value: `$${fmt(savings.dollars_yr)}` },
     { label: "t CO2 / yr", value: fmt(savings.co2_t_yr) },
-    { label: "payback yrs", value: fmt(savings.payback_years) },
+    // "n/a", not "0" — see the schema note. A zone with no unshielded stock has
+    // no payback period, which is a different statement from an instant one.
+    {
+      label: "payback yrs",
+      value: savings.payback_years === null ? "n/a" : fmt(savings.payback_years),
+    },
   ];
 
   return (

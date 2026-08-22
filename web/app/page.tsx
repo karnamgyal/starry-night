@@ -20,12 +20,14 @@ import {
   loadCells,
   loadCities,
   loadGlobalCells,
+  loadStreetlights,
   loadTopZones,
 } from "@/lib/data";
 import type {
   CellProperties,
   CellsGeoJSON,
   City,
+  StreetlightsGeoJSON,
   ZoneSummary,
 } from "@/lib/schemas";
 
@@ -41,6 +43,8 @@ export default function Home() {
   const [cityId, setCityId] = useState(DEFAULT_CITY_ID);
   const [cells, setCells] = useState<CellsGeoJSON | null>(null);
   const [topZones, setTopZones] = useState<ZoneSummary[]>([]);
+  const [streetlights, setStreetlights] = useState<StreetlightsGeoJSON | null>(null);
+  const [showCells, setShowCells] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [layer, setLayer] = useState<MapLayer>("severity");
@@ -65,6 +69,10 @@ export default function Home() {
   useEffect(() => {
     setCells(null);
     setTopZones([]);
+    setStreetlights(null);
+    // Lamps are optional per city: a city without the 15_streetlights.py step
+    // still works, it just has no light sources (SPEC §5 rule 6).
+    loadStreetlights(cityId).then(setStreetlights).catch(() => setStreetlights(null));
     Promise.all([loadCells(cityId), loadTopZones(cityId)])
       .then(([loadedCells, loadedTop]) => {
         setCells(loadedCells);
@@ -98,6 +106,8 @@ export default function Home() {
         ref={mapRef}
         globalCells={globalCells}
         cells={cells}
+        streetlights={streetlights}
+        showCells={showCells}
         layer={layer}
         year={year}
         selectedId={selectedCell?.id ?? null}
@@ -152,7 +162,12 @@ export default function Home() {
                 ← Globe
               </button>
             </div>
-            <LayerToggle layer={layer} onLayerChange={setLayer} />
+            <LayerToggle
+              layer={layer}
+              onLayerChange={setLayer}
+              showCells={showCells}
+              onShowCellsChange={setShowCells}
+            />
             <div className="mt-3 space-y-1">
               <div className="num text-[10px] uppercase tracking-wide text-muted-foreground">
                 {layer === "severity"
