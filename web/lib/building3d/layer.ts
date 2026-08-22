@@ -248,6 +248,10 @@ export function createLitBuildingsLayer(opts: LitBuildingsOptions): CustomLayerI
   let unsupported = false;
   let vertexCount = 0;
 
+  // Built by the debounce, uploaded by the next render(). See `ensureGpu` for
+  // why no GL call in this file may happen outside render().
+  let pendingMesh: BuildingMesh | null = null;
+
   // The cache. `lastKey` null means "nothing valid on the GPU yet".
   let lastKey: string | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -280,9 +284,80 @@ export function createLitBuildingsLayer(opts: LitBuildingsOptions): CustomLayerI
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
   }
 
-  function upload(mesh: BuildingMesh): void {
-    if (!gpu) return;
-    const { gl, buffers } = gpu;
+  /**
+   * Create the program, buffers and VAO. Deliberately lazy — this runs on the
+   * first render(), NOT in onAdd().
+   *
+   * Mapbox's `Context` caches every GL binding it owns (`bindVertexBuffer`,
+   * `bindVertexArrayOES`, ...) and skips the real call whenever the cached value
+   * already matches what is being asked for. onAdd() runs BETWEEN frames, so a
+   * `bindBuffer` there desyncs that cache from the driver: mapbox goes on
+   * believing buffer B is bound while ARRAY_BUFFER is really 0, and the next
+   * `VertexArrayObject.freshBind()` then records the wrong buffer into one of
+   * ITS vertex arrays — permanently corrupt basemap geometry, from code that
+   * reads as completely innocent.
+   *
+   * The same calls are safe inside render(), because `drawCustom` runs
+   * `context.setDirty()` the instant we return, which marks every cached binding
+   * stale and forces it to be re-issued. So every GL call in this file is made
+   * from render() and nowhere else.
+   */
+  function ensureGpu(gl: WebGL2RenderingContext): Gpu | null {
+    if (gpu || unsupported) return gpu;
+
+    if (!isWebGL2(gl)) {
+      unsupported = true;
+      warnOnce("WebGL2 unavailable — lit windows need '#version 300 es'; layer disabled");
+      return null;
+    }
+
+    const program = link(gl);
+    if (!program) {
+      unsupported = true; // link() already logged the info log
+      return null;
+    }
+
+    const attribs = {} as Record<AttribName, number>;
+    for (const name of ATTRIBUTE_NAMES) {
+      attribs[name] = gl.getAttribLocation(program, name);
+    }
+    const uniforms = {} as Record<UniformName, WebGLUniformLocation | null>;
+    for (const name of UNIFORM_NAMES) {
+      uniforms[name] = gl.getUniformLocation(program, name);
+    }
+
+    const buffers = {} as Record<AttribName, WebGLBuffer>;
+    for (const name of ATTRIBUTE_NAMES) {
+      const buffer = gl.createBuffer();
+      if (!buffer) {
+        unsupported = true;
+        warnOnce("could not create vertex buffer");
+        for (const created of ATTRIBUTE_NAMES) {
+          if (buffers[created]) gl.deleteBuffer(buffers[created]);
+        }
+        gl.deleteProgram(program);
+        return null;
+      }
+      buffers[name] = buffer;
+    }
+
+    // Attribute layout is fixed for the life of the layer — locations come from
+    // one program and the buffer objects are reused across rebuilds (only their
+    // contents change) — so the VAO is configured once here and costs one bind
+    // per frame from then on.
+    const vao = gl.createVertexArray();
+    const state: Gpu = { gl, program, vao, buffers, attribs, uniforms };
+    if (vao) {
+      gl.bindVertexArray(vao);
+      bindAttributes(state);
+      gl.bindVertexArray(null);
+    }
+    gpu = state;
+    return state;
+  }
+
+  function upload(state: Gpu, mesh: BuildingMesh): void {
+    const { gl, buffers } = state;
     const data: Record<AttribName, Float32Array> = {
       a_pos: mesh.positions,
       a_normal: mesh.normals,
@@ -301,7 +376,7 @@ export function createLitBuildingsLayer(opts: LitBuildingsOptions): CustomLayerI
 
   /** The expensive path. Guarded by the debounce above and the hash below. */
   function rebuild(): void {
-    if (!map || !gpu || unsupported) return;
+    if (!map || unsupported) return;
     // Below the layer's own min zoom nothing is drawn, so nothing is worth
     // querying either. The mesh already on the GPU is left alone: zoom back in
     // on the same view and the key still matches, so it is reused as-is.
@@ -324,8 +399,9 @@ export function createLitBuildingsLayer(opts: LitBuildingsOptions): CustomLayerI
     if (key === lastKey) return; // the whole point of this file
     lastKey = key;
 
-    const mesh = buildMesh(features);
-    upload(mesh);
+    // Built here, uploaded in render(). This function runs on a timer, i.e.
+    // between frames, where a bindBuffer would poison Mapbox's state cache.
+    pendingMesh = buildMesh(features);
     map.triggerRepaint();
   }
 
@@ -365,6 +441,33 @@ export function createLitBuildingsLayer(opts: LitBuildingsOptions): CustomLayerI
 
   const onMoveEnd = (): void => schedule();
 
+  /** Drop everything that is not a GL object. Safe to call twice. */
+  function teardown(): void {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    pendingSince = 0;
+    pendingMesh = null;
+    map = null;
+    vertexCount = 0;
+    lastKey = null;
+  }
+
+  /**
+   * `map.remove()` does NOT call a custom layer's onRemove — Style._remove()
+   * only unhooks evented parents, and `layer.onRemove(this.map)` is reached
+   * exclusively through `map.removeLayer(id)`. Without this listener the
+   * debounce timer outlives the map: it fires up to REBUILD_MAX_WAIT_MS after
+   * teardown, keeps the map (and its GL context) reachable until then, and its
+   * querySourceFeatures call lands on a style that no longer exists. The GL
+   * objects die with the context here, so they are dropped, not deleted.
+   */
+  const onMapRemove = (): void => {
+    gpu = null;
+    teardown();
+  };
+
   const layer: LitBuildingsLayer = {
     id: options.id,
     type: "custom",
@@ -373,65 +476,31 @@ export function createLitBuildingsLayer(opts: LitBuildingsOptions): CustomLayerI
     // basemap) instead of on top of everything.
     ...(options.slot ? { slot: options.slot } : {}),
 
-    onAdd(mapInstance: MapboxMap, gl: WebGL2RenderingContext) {
+    // No GL work here on purpose — see ensureGpu(). onAdd runs between frames,
+    // where touching a binding desyncs Mapbox's own state cache.
+    onAdd(mapInstance: MapboxMap) {
       map = mapInstance;
-
-      if (!isWebGL2(gl)) {
-        unsupported = true;
-        warnOnce(
-          "WebGL2 unavailable — lit windows need '#version 300 es'; layer disabled",
-        );
-        return;
-      }
-
-      const program = link(gl);
-      if (!program) {
-        unsupported = true; // link() already logged the info log
-        return;
-      }
-
-      const attribs = {} as Record<AttribName, number>;
-      for (const name of ATTRIBUTE_NAMES) {
-        attribs[name] = gl.getAttribLocation(program, name);
-      }
-      const uniforms = {} as Record<UniformName, WebGLUniformLocation | null>;
-      for (const name of UNIFORM_NAMES) {
-        uniforms[name] = gl.getUniformLocation(program, name);
-      }
-
-      const buffers = {} as Record<AttribName, WebGLBuffer>;
-      for (const name of ATTRIBUTE_NAMES) {
-        const buffer = gl.createBuffer();
-        if (!buffer) {
-          unsupported = true;
-          warnOnce("could not create vertex buffer");
-          gl.deleteProgram(program);
-          return;
-        }
-        buffers[name] = buffer;
-      }
-
-      // Attribute layout is fixed for the life of the layer — locations come
-      // from one program and the buffer objects are reused across rebuilds
-      // (only their contents change) — so the VAO is configured once here and
-      // costs one bind per frame from then on.
-      const vao = gl.createVertexArray();
-      gpu = { gl, program, vao, buffers, attribs, uniforms };
-      if (vao) {
-        gl.bindVertexArray(vao);
-        bindAttributes(gpu);
-        gl.bindVertexArray(null);
-      }
-
       mapInstance.on("sourcedata", onSourceData);
       mapInstance.on("moveend", onMoveEnd);
+      mapInstance.on("remove", onMapRemove);
       // The source may already be loaded when we are added mid-session, in
       // which case no further sourcedata event is coming for it.
       schedule();
     },
 
     render(gl: WebGL2RenderingContext, args: unknown) {
-      if (unsupported || !gpu || !map || vertexCount === 0) return;
+      if (unsupported || !map) return;
+      const state = ensureGpu(gl);
+      if (!state) return;
+
+      // The one safe moment to touch GL buffers: drawCustom() calls
+      // context.setDirty() as soon as we return.
+      if (pendingMesh) {
+        upload(state, pendingMesh);
+        pendingMesh = null;
+      }
+
+      if (vertexCount === 0) return;
       if (map.getZoom() < minzoom()) return;
 
       const source = resolveMatrix(args);
@@ -441,7 +510,7 @@ export function createLitBuildingsLayer(opts: LitBuildingsOptions): CustomLayerI
       }
       matrix.set(source, 0);
 
-      const { program, vao, uniforms } = gpu;
+      const { program, vao, uniforms } = state;
       gl.useProgram(program);
 
       // Positions are raw mercator, so the map's own custom-layer matrix is the
@@ -480,7 +549,7 @@ export function createLitBuildingsLayer(opts: LitBuildingsOptions): CustomLayerI
       if (vao) {
         gl.bindVertexArray(vao);
       } else {
-        bindAttributes(gpu);
+        bindAttributes(state);
       }
       gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
       if (vao) gl.bindVertexArray(null);
@@ -489,19 +558,16 @@ export function createLitBuildingsLayer(opts: LitBuildingsOptions): CustomLayerI
     onRemove(mapInstance: MapboxMap, gl: WebGL2RenderingContext) {
       mapInstance.off("sourcedata", onSourceData);
       mapInstance.off("moveend", onMoveEnd);
-      if (timer !== null) {
-        clearTimeout(timer);
-        timer = null;
-      }
+      mapInstance.off("remove", onMapRemove);
+      // Reached only via map.removeLayer(), where the context is still alive —
+      // map.remove() lands on onMapRemove instead.
       if (gpu) {
         if (gpu.vao) gl.deleteVertexArray(gpu.vao);
         for (const name of ATTRIBUTE_NAMES) gl.deleteBuffer(gpu.buffers[name]);
         gl.deleteProgram(gpu.program);
         gpu = null;
       }
-      map = null;
-      vertexCount = 0;
-      lastKey = null;
+      teardown();
     },
 
     setOptions(patch: Partial<LitBuildingsOptions>) {
