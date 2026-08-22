@@ -106,12 +106,19 @@ export const FIXTURE_COLORS: Record<FixtureLabel, string> = {
 // ── Continuous globe→street camera (one MapLibre map, globe projection) ─────
 // The night texture drapes the globe in space and fades into the light
 // basemap as the camera descends; global cells hand off to city cells.
-export const NIGHT_TEXTURE_PATH = "/textures/earth-night-mercator.jpg";
+// Gamma-lifted copy of the NASA night-lights mercator texture (city glows out
+// of the JPEG's dark end, space stays black) — the raw asset reads near-black
+// from orbit. Regenerate with the PIL one-liner in the repo README if the base
+// texture changes.
+export const NIGHT_TEXTURE_PATH = "/textures/earth-night-mercator-bright.jpg";
 export const MERCATOR_MAX_LAT = 85.05112878; // image-overlay corner latitude
 export const SPACE_ZOOM = 1.4; // starting altitude
 export const SPIN_DEG_PER_SEC = 3; // idle auto-rotation in space
 export const FLY_TO_CITY_MS = 4500; // cinematic descent
 export const NIGHT_FADE_ZOOM: [number, number] = [3, 5.5]; // night → basemap
+// Punch the NASA night-lights texture so city glows read from orbit — the
+// raw JPEG is calibrated dim, and the light-pollution story starts here.
+export const NIGHT_TEXTURE_CONTRAST = 0.15;
 export const GLOBAL_CELLS_FADE_ZOOM: [number, number] = [5, 6.5]; // hand-off out
 export const CITY_CELLS_FADE_ZOOM: [number, number] = [6.5, 8.5]; // hand-off in
 export const GLOBAL_CELL_OPACITY = 0.65;
@@ -251,6 +258,58 @@ export const LIGHT_CORE_OPACITY = 1.0;
 // Floor so the dimmest lamps still register as lamps rather than vanishing.
 // Kept low so low-VNL tiles read clearly dimmer than downtown cores.
 export const LIGHT_MIN_SCALE = 0.25;
+
+// ── Streetlight glow circles (uniform bright amber, team-preferred look) ────
+// Two stacked circles per lamp — soft amber halo under a warm-white core —
+// at full strength regardless of cell VNL: every fixture reads as a light.
+// Self-lit (emissive) so the basemap's scene lighting can't dim them.
+export const STREETLIGHT_FADE_ZOOM: [number, number] = [12, 13.5];
+export const STREETLIGHT_SIZE_ZOOM: [number, number] = [13, 17.5];
+export const STREETLIGHT_CORE_RADIUS_PX: [number, number] = [1.5, 5];
+export const STREETLIGHT_HALO_RADIUS_PX: [number, number] = [4, 16];
+export const STREETLIGHT_CORE_COLOR = "#fff3c4"; // warm white core
+export const STREETLIGHT_HALO_COLOR = "#ff9d2e"; // sodium-amber glow
+export const STREETLIGHT_CORE_OPACITY = 1;
+export const STREETLIGHT_HALO_OPACITY = 0.7;
+export const STREETLIGHT_HALO_BLUR = 1; // full soft-edge blur
+export const OVERLAY_EMISSIVE_STRENGTH = 1;
+// Per-lamp measured intensity `i` scales the glow, floored high so even the
+// dimmest fixture reads as clearly lit amber (never the murky gray the old
+// 0.25 floor produced).
+export const STREETLIGHT_INTENSITY_FLOOR = 0.45;
+
+// ── 3D lamp posts (three.js custom layer, streetlightLayer.ts) ──────────────
+// Past this zoom each rendered lamp also gets an instanced 3D model: a pole
+// with a glowing head casting a translucent downward light cone. The circle
+// glow above stays as the ground light pool; the model adds the fixture
+// itself. Head/cone brightness scales with the lamp's measured intensity `i`
+// (same value that drives the circle color), floored like LIGHT_MIN_SCALE so
+// dim lamps stay visible. Dimensions are metres of a typical cobra-head
+// installation.
+export const STREETLIGHT_MODEL_MIN_ZOOM = 15.5;
+export const STREETLIGHT_MODEL_MAX_INSTANCES = 4000; // per-viewport cap
+export const LAMP_HEIGHT_M = 8;
+export const LAMP_POLE_RADIUS_M = 0.14;
+export const LAMP_HEAD_RADIUS_M = 0.45;
+export const LAMP_CONE_RADIUS_M = 7; // light-pool radius on the ground
+export const LAMP_POLE_COLOR = "#3a3f45";
+export const LAMP_HEAD_COLOR = "#fff3c4"; // warm white, same family as LAMP_GLOW_COLOR
+// Measured intensity scales head + particle brightness, floored like the
+// circle glow so dim lamps stay visibly lit.
+export const LAMP_MODEL_INTENSITY_FLOOR = 0.45;
+
+// ── Lamp light particles (GPU points falling through the beam volume) ───────
+// Instead of a solid cone, each lamp emits drifting light motes that spawn at
+// the head and fall to the ground, spreading to LAMP_CONE_RADIUS_M — the
+// beam's shape drawn as light itself. Seeded deterministically per particle
+// (visual only, never data). Brightness follows the lamp's measured `i`.
+export const LAMP_PARTICLES_PER_LAMP = 36;
+export const LAMP_PARTICLE_SIZE_PX = 5;
+export const LAMP_PARTICLE_COLOR = LAMP_GLOW_COLOR; // amber by the ground
+export const LAMP_PARTICLE_HOT_COLOR = "#fff6d8"; // near-white at the head
+export const LAMP_PARTICLE_OPACITY = 1;
+export const LAMP_PARTICLE_FALL_SPEED = 0.35; // full head→ground cycles per second
+export const LAMP_PARTICLE_TWINKLE = 0.4; // 0 = steady, 1 = full on/off flicker
 
 // ── Time-lapse playback (SPEC §10.3) ────────────────────────────────────────
 export const YEAR_FRAME_MS = 300;
