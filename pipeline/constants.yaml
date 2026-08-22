@@ -85,6 +85,8 @@ fixtures:
                           # https://darksky.org/resources/what-is-light-pollution/
   fixtures_per_km_road: 33  # ~160k streetlights / ~4,900 km road network, Toronto
                             # https://www.toronto.ca/services-payments/streets-parking-transportation/
+  road_density_km_per_km2: 7.8  # ~4,900 km roads / ~630 km2 city area, Toronto
+                                # https://www.toronto.ca/city-government/data-research-maps/
 
 energy:
   price_per_kwh_cad: 0.13   # Toronto Hydro average rate (SPEC section 9)

@@ -1,0 +1,35 @@
+{
+  "architecture": "MobileNetV3-Large, ImageNet pretrained, fine-tuned",
+  "n_images": 551,
+  "n_train": 441,
+  "n_val": 110,
+  "val_accuracy": 0.7636,
+  "per_class_recall": {
+    "partial": 0.6667,
+    "shielded": 0.75,
+    "unshielded": 0.8333
+  },
+  "confusion_matrix_rows_true": [
+    [
+      20,
+      4,
+      6
+    ],
+    [
+      6,
+      24,
+      2
+    ],
+    [
+      4,
+      4,
+      40
+    ]
+  ],
+  "classes": [
+    "partial",
+    "shielded",
+    "unshielded"
+  ],
+  "label_source": "weakly labeled by Wikimedia Commons search phrase (see fetch_dataset.py)"
+}

@@ -1,18 +1,26 @@
 # model/
 
-Fixture shielding classifier: MobileNetV3-Large fine-tuned on 620 web images,
-3 classes (shielded / partial / unshielded). Val accuracy 75.8%, unshielded
-recall 0.90. TorchScript, CPU inference ~30 ms. See SPEC §11.
-
-Expected contents (owned by the model track — copy in from the training run):
+Fixture shielding classifier: MobileNetV3-Large (ImageNet pretrained)
+fine-tuned on ~550 Wikimedia Commons images in 3 classes
+(shielded / partial / unshielded). See `metrics.json` for the honest held-out
+numbers (val accuracy ≈ 0.76, unshielded recall ≈ 0.83 at last training).
 
 ```
-train.py               # fine-tuning script
-predict.py             # inference: image path(s) -> {label, confidence}
-shield_classifier.pt   # TorchScript weights
-labels.json            # class index -> name
-metrics.json           # val accuracy, per-class recall (cite in Devpost)
+fetch_dataset.py       build model/data/<class>/ from Commons search (no key)
+train.py               fine-tune + TorchScript export, writes metrics.json
+predict.py             CPU inference: predict(paths) -> [{file, label, confidence}]
+shield_classifier.pt   TorchScript weights (regenerate with train.py)
+labels.json            class index -> name
+metrics.json           held-out metrics, cite in Devpost
 ```
 
-`pipeline/40_classify.py` imports `predict.py` from here. If time allows: add
-~50 Toronto Street View crops and retrain (10 min on GPU).
+Honesty notes (for the README/video):
+- Labels are **weak**: each image's class comes from its Commons search phrase
+  (e.g. globe/acorn lamps are unshielded by construction). Metrics measure
+  agreement with those labels on a held-out split.
+- Domain gap: training images are mostly fixture close-ups; the pipeline runs
+  on wide Street View scenes. Per-image thumbnails with labels are shown in
+  the UI so judges can eyeball the calls.
+
+`pipeline/40_classify.py` imports `predict.py`; predictions below the
+confidence threshold in `pipeline/constants.yaml` are dropped.

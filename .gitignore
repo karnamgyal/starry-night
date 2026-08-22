@@ -17,3 +17,6 @@ pipeline/raw/*
 
 # transient pipeline logs
 pipeline/*.log
+
+# training data + weights artifacts stay local
+model/data/

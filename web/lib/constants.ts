@@ -37,7 +37,7 @@ export const DEFAULT_CITY_ID = "toronto";
 export const GLOBAL_ID = "global";
 // Rank-1 cell whose folder is fully populated. Not special-cased anywhere:
 // every top-10 zone gets the same treatment (SPEC §5 rule 2).
-export const DEMO_ZONE_ID = "toronto-049";
+export const DEMO_ZONE_ID = "toronto-3736"; // Bay Street Corridor
 
 // ── Visual direction (SPEC §8) ──────────────────────────────────────────────
 // Mirrored as CSS variables in app/globals.css — change both together.
