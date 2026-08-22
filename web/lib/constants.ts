@@ -410,6 +410,19 @@ export const YEAR_FRAME_MS = 300;
 // Duriscoe skyglow API (EOG VNL → Duriscoe, default 3 km).
 export const SKYGLOW_URL =
   process.env.NEXT_PUBLIC_SKYGLOW_URL ?? "http://localhost:8000";
+
+/**
+ * Whether to call the Duriscoe API at all.
+ *
+ * Same rule as STARRY_SERVICE_ENABLED: the fallback points at localhost, which
+ * on a visitor's machine is THEIR computer, and an https page cannot make a
+ * plain-http request anyway. If the deploy forgets the variable the panel
+ * should say the metrics are unavailable, not spend every cell click on a
+ * request the browser blocks before it leaves.
+ */
+export const SKYGLOW_ENABLED =
+  Boolean(process.env.NEXT_PUBLIC_SKYGLOW_URL) ||
+  process.env.NODE_ENV === "development";
 export const SKYGLOW_RADIUS_KM = 3;
 
 // ── Fixture box overlay (45_detect.py boxes on Street View thumbs) ──────────

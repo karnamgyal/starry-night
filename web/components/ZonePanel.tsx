@@ -17,6 +17,8 @@ import {
   BOX_STROKE_UNSHIELDED,
   NUMBER_LOCALE,
   NUMBER_MAX_DECIMALS,
+  OBSERVED_YEAR_END,
+  SKYGLOW_ENABLED,
   PANEL_WIDTH_PX,
   SV_IMG_SIZE_PX,
 } from "@/lib/constants";
@@ -121,6 +123,10 @@ export default function ZonePanel({
 
   useEffect(() => {
     let cancelled = false;
+    if (!SKYGLOW_ENABLED) {
+      setSkyglow({ status: "error", message: "live metrics not configured" });
+      return;
+    }
     setSkyglow({ status: "loading" });
     fetchSkyglow(lat, lng, undefined, year)
       .then((result) => {
@@ -192,6 +198,8 @@ export default function ZonePanel({
           </button>
         </div>
       </div>
+
+      <SkyglowBlock state={skyglow} year={year} />
 
       {/* Available for ANY clicked point, not just the pre-rendered zones:
           the panorama and the star field are generated on demand. */}
@@ -295,6 +303,174 @@ function Lightbox({
       </div>
     </div>,
     document.body,
+  );
+}
+
+const DURISCOE_GLOSSARY: Array<{ term: string; meaning: string }> = [
+  {
+    term: "ALR",
+    meaning: "Artificial Light Ratio — how much of the sky glow is man-made vs natural.",
+  },
+  {
+    term: "Table 3 class",
+    meaning: "Duriscoe sky-quality label (Excellent → Severe) from ALR bands in the 2018 paper.",
+  },
+  {
+    term: "ASLa",
+    meaning: "Artificial all-sky luminance in μcd/m² — brighter = more washed-out sky.",
+  },
+  {
+    term: "μ all-sky",
+    meaning: "All-sky surface brightness in mag/arcsec² — higher number = darker sky.",
+  },
+  {
+    term: "NELM",
+    meaning: "Naked-Eye Limiting Magnitude — faintest star you can see; higher is better.",
+  },
+  {
+    term: "Bortle",
+    meaning: "1–9 sky darkness scale. 1 = pristine dark; 8–9 = bright city sky.",
+  },
+  {
+    term: "Table 3 NELM",
+    meaning: "Expected NELM range for this Table 3 class in Duriscoe’s calibration table.",
+  },
+  {
+    term: "Radius",
+    meaning: "Neighborhood radius (km) of VIIRS cells summed into the Duriscoe integral.",
+  },
+];
+
+
+/**
+ * The measured sky over this cell, with its jargon explained on demand.
+ *
+ * Every row is a term someone would otherwise have to look up — ALR, ASLa,
+ * Table 3 class — so the panel carries its own glossary rather than assuming
+ * the reader already speaks Duriscoe. Collapsed by default: the numbers are
+ * the point, the definitions are there when they are not.
+ */
+function SkyglowBlock({
+  state,
+  year,
+}: {
+  state: SkyglowState;
+  year: number | null;
+}) {
+  const [showInfo, setShowInfo] = useState(false);
+  const yearLabel = year ?? OBSERVED_YEAR_END;
+
+  return (
+    <section className="panel-inset space-y-4 rounded-sm p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-medium text-foreground">Duriscoe sky glow</h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {yearLabel <= OBSERVED_YEAR_END ? "Observed" : "Forecast"} {yearLabel}{" "}
+            VNL → Duriscoe (3 km)
+          </p>
+        </div>
+        {state.status === "loaded" && (
+          <button
+            type="button"
+            onClick={() => setShowInfo((v) => !v)}
+            aria-expanded={showInfo}
+            className="shrink-0 rounded-sm border border-[var(--border)] px-2.5 py-1
+                       text-[11px] text-muted-foreground transition-colors
+                       hover:border-[var(--line-firm)] hover:text-foreground"
+          >
+            {showInfo ? "Hide info" : "What is this?"}
+          </button>
+        )}
+      </div>
+
+      {state.status === "loading" && (
+        <p className="text-xs text-muted-foreground">
+          Recomputing Duriscoe for {yearLabel}…
+        </p>
+      )}
+
+      {/* The API is optional. A visitor cannot start it, so the developer hint
+          stays behind NODE_ENV — same rule as the panorama generator. */}
+      {state.status === "error" && (
+        <p className="text-xs text-muted-foreground">
+          Live metrics unavailable for this cell.
+          {process.env.NODE_ENV === "development" && (
+            <span className="mt-1 block">
+              Start the API: <code className="num">python -m viirs_duriscoe.server</code>
+            </span>
+          )}
+        </p>
+      )}
+
+      {state.status === "loaded" && (
+        <>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+            <Metric label="ALR" value={fmt(state.skyglow.alr, 2)} />
+            <Metric label="Table 3 class" value={state.skyglow.class} />
+            <Metric
+              label="ASLa"
+              value={`${fmt(state.skyglow.asl_artificial_ucd_m2, 0)} μcd/m²`}
+            />
+            <Metric label="μ all-sky" value={`${fmt(state.skyglow.mu_allsky, 2)} mag/″²`} />
+            <Metric label="NELM" value={fmt(state.skyglow.nelm_crumey, 2)} />
+            <Metric label="Bortle" value={String(state.skyglow.bortle_class)} />
+            {state.skyglow.table3_nelm_lo != null &&
+              state.skyglow.table3_nelm_hi != null && (
+                <Metric
+                  label="Table 3 NELM"
+                  value={`${fmt(state.skyglow.table3_nelm_lo, 1)}–${fmt(state.skyglow.table3_nelm_hi, 1)}`}
+                />
+              )}
+            <Metric label="Radius" value={`${fmt(state.skyglow.radius_km, 0)} km`} />
+            {state.skyglow.place && (
+              <div className="col-span-2">
+                <dt className="meta">Place</dt>
+                <dd className="mt-1.5 text-sm text-foreground">{state.skyglow.place}</dd>
+              </div>
+            )}
+          </dl>
+
+          {showInfo && (
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr>
+                  <th className="meta border-b border-[var(--border)] py-2 pr-4 font-normal">
+                    Metric
+                  </th>
+                  <th className="meta border-b border-[var(--border)] py-2 font-normal">
+                    Meaning
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {DURISCOE_GLOSSARY.map((row) => (
+                  <tr key={row.term} className="align-top">
+                    <td className="num whitespace-nowrap border-b border-[var(--border)]
+                                   py-2.5 pr-4 text-xs text-foreground">
+                      {row.term}
+                    </td>
+                    <td className="border-b border-[var(--border)] py-2.5 text-xs
+                                   leading-relaxed text-muted-foreground">
+                      {row.meaning}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="meta">{label}</dt>
+      <dd className="num mt-1.5 text-sm text-foreground">{value}</dd>
+    </div>
   );
 }
 

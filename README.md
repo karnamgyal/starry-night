@@ -117,16 +117,73 @@ never feed any number. The per-file table lives in
 | OpenStreetMap `highway=street_lamp` | lamp fallback for cities without a census | ODbL 1.0 |
 | Google Street View Static | fixture photos (displayed under Google's terms) | API |
 
-## Setup
+## Running it locally
 
-```
-cd web && npm install && npm run dev        # runs on committed data
-cp web/.env.example web/.env.local          # add a free Mapbox public token for the map
+The site works on committed data with nothing else running. Two optional
+services add live behaviour; each one degrades to a message rather than an
+error when it is absent.
+
+### 1. The site (required)
+
+```bash
+cd web
+npm install
+cp .env.example .env.local     # add a free Mapbox public token, or the map stays blank
+npm run dev                    # http://localhost:3000
 ```
 
-Pipeline (optional, to regenerate data): see [pipeline/README.md](pipeline/README.md)
-and `pipeline/.env.example`. Validate any data change with
-`npm run validate:data` (zod) or `python pipeline/validate.py` (pydantic).
+That alone gives you the landing, the map, the timelapse, and the six surveyed
+corners with their panoramas, narration and detected fixtures — all from
+committed data.
+
+### 2. Duriscoe sky glow (optional)
+
+Computes ALR, NELM and Bortle live for whatever cell you click, instead of the
+values baked into the grid.
+
+```bash
+pip install -r viirs_duriscoe/requirements.txt
+python -m viirs_duriscoe.server        # http://localhost:8000
+```
+
+Without it the panel says the live metrics are unavailable and the rest of the
+cell data still shows.
+
+### 3. On-demand sky generator (optional)
+
+Lets you click ANY cell — not just the six surveyed ones — and build a 360°
+night panorama for it.
+
+```bash
+pip install -r pipeline/requirements-service.txt
+cp pipeline/.env.example pipeline/.env  # needs GOOGLE_MAPS_API_KEY + GEMINI_API_KEY
+python pipeline/serve_starry.py         # http://localhost:8787
+```
+
+A cold generation takes about 40 seconds and costs ~37 Street View requests
+plus one Gemini image generation; the result is cached by location. Without it
+the panel says the sky has not been built for that corner yet.
+
+### Which variable turns which service on
+
+Both default to localhost, and both are skipped entirely unless the variable is
+set or you are in development — otherwise a deployed page would spend every
+click on a request to the *visitor's* own machine, which an https page blocks
+before it is even sent.
+
+| Service | Set this on the site | Frontend flag |
+|---|---|---|
+| Duriscoe sky glow | `NEXT_PUBLIC_SKYGLOW_URL` | `SKYGLOW_ENABLED` |
+| Sky generator | `NEXT_PUBLIC_STARRY_SERVICE_URL` | `STARRY_SERVICE_ENABLED` |
+
+Deploying either as a web service: see [pipeline/README-DEPLOY.md](pipeline/README-DEPLOY.md).
+
+### Regenerating data
+
+Pipeline steps are optional and documented in [pipeline/README.md](pipeline/README.md).
+Validate any data change with `npm run validate:data` (zod) or
+`python pipeline/validate.py` (pydantic) — they are mirrors and must agree.
+Star positions have their own check: `npm run verify:stars`.
 
 ## Team
 
