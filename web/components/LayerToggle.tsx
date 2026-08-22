@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { MapLayer } from "@/components/CityMap";
+import type { MapLayer } from "@/components/WorldMap";
 
 interface LayerToggleProps {
   layer: MapLayer;

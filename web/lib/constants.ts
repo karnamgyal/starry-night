@@ -83,19 +83,19 @@ export const FIXTURE_COLORS: Record<FixtureLabel, string> = {
   unshielded: TIER_COLORS[1], // red = bad
 };
 
-// ── Globe (SPEC §8 state 1) ─────────────────────────────────────────────────
-export const GLOBE_TEXTURE_PATH = "/textures/earth-night.jpg";
-export const GLOBE_AUTO_ROTATE_SPEED = 0.35;
-export const GLOBE_INITIAL_ALTITUDE = 2.2;
-export const GLOBE_CITY_ALTITUDE = 0.25; // where the fly-to ends before crossfade
-export const GLOBE_FLY_MS = 1500;
-export const GLOBE_ATMOSPHERE_ALTITUDE = 0.12;
-export const GLOBE_BACKGROUND = "rgba(0,0,0,0)"; // transparent, page ground shows
+// ── Continuous globe→street camera (one MapLibre map, globe projection) ─────
+// The night texture drapes the globe in space and fades into the light
+// basemap as the camera descends; global cells hand off to city cells.
+export const NIGHT_TEXTURE_PATH = "/textures/earth-night-mercator.jpg";
+export const MERCATOR_MAX_LAT = 85.05112878; // image-overlay corner latitude
+export const SPACE_ZOOM = 1.4; // starting altitude
+export const SPIN_DEG_PER_SEC = 3; // idle auto-rotation in space
+export const FLY_TO_CITY_MS = 4500; // cinematic descent
+export const NIGHT_FADE_ZOOM: [number, number] = [3, 5.5]; // night → basemap
+export const GLOBAL_CELLS_FADE_ZOOM: [number, number] = [5, 6.5]; // hand-off out
+export const CITY_CELLS_FADE_ZOOM: [number, number] = [6.5, 8.5]; // hand-off in
+export const GLOBAL_CELL_OPACITY = 0.65;
 export const MAX_DEVICE_PIXEL_RATIO = 1.5; // keep recording smooth (SPEC §14)
-// Global hotspot cells drawn on the globe, colored by tier.
-export const GLOBE_CELL_OPACITY = 0.6;
-export const GLOBE_CELL_ALTITUDE = 0.006; // just above the texture
-export const GLOBE_MAX_CELLS = 5000; // display cap by rank; real global file is large
 
 // ── City map (SPEC §8 state 2) ──────────────────────────────────────────────
 export const BASEMAP_STYLE_URL =
