@@ -77,6 +77,10 @@ export default function ZonePanel({
   const [lng, lat] = cell.center;
   const vnl = radianceForYear(cell, year);
 
+  // Whether this cell is one of the surveyed zones. Everything street-level —
+  // fixtures, savings, panorama, narration — exists only for those.
+  const surveyed = topZones.some((z) => z.id === cell.id);
+
   const summary: ZoneSummary =
     topZones.find((z) => z.id === cell.id) ?? {
       id: cell.id,
@@ -92,6 +96,10 @@ export default function ZonePanel({
 
   useEffect(() => {
     let cancelled = false;
+    if (!surveyed) {
+      setState({ status: "unanalyzed" });
+      return;
+    }
     setState({ status: "loading" });
     loadZone(cityId, summary)
       .then((zone) => {
@@ -109,7 +117,7 @@ export default function ZonePanel({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- summary derives from cell.id
-  }, [cityId, cell.id]);
+  }, [cityId, cell.id, surveyed]);
 
   useEffect(() => {
     let cancelled = false;
@@ -192,7 +200,7 @@ export default function ZonePanel({
           lat={lat}
           lng={lng}
           cityId={cityId}
-          zoneId={cell.id}
+          zoneId={surveyed ? cell.id : undefined}
           label={summary.name}
         />
       </div>

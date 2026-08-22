@@ -74,9 +74,9 @@ export default function LandingScreen({ exiting, onExplore }: LandingScreenProps
                           exiting ? "translate-y-3 opacity-0" : "translate-y-0 opacity-100"
                         }`}
           >
-            STARRY
+            STAR
             <br />
-            NIGHT
+            GLAZERS
           </h1>
 
           <p
@@ -136,7 +136,7 @@ function Nav({ exiting }: { exiting: boolean }) {
                     exiting ? "opacity-0" : "opacity-100"
                   }`}
     >
-      <span className="meta text-foreground">Starry Night</span>
+      <span className="meta text-foreground">Star Glazers</span>
       <div className="hidden items-center gap-10 sm:flex">
         <span className="meta">Survey</span>
         <span className="meta">Method</span>

@@ -15,7 +15,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Starry Night",
+  title: "Star Glazers",
   description:
     "From space to the streetlight: where the night is disappearing, and what fixing it saves.",
 };
