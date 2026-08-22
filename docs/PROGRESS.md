@@ -111,6 +111,13 @@ static site is unaffected by its absence.
 Requires `pipeline/.env` (gitignored) with `GOOGLE_MAPS_API_KEY` and
 `GEMINI_API_KEY`.
 
+## Not started
+
+Audio narration of the sky, with the named star highlighting as it is spoken
+(ElevenLabs). Specced in `RESEARCH_TODOS.md` §2.6 — the star names, magnitudes,
+altitudes and both visibility counts are already on disk, so the script can be
+built entirely from measured values. Needs an `ELEVENLABS_API_KEY`.
+
 ## Known-stale
 
 The committed `starry_restored.jpg` files were generated **before** the

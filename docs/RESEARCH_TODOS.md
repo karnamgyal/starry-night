@@ -106,7 +106,69 @@ the horizon. **These disagree by about 10×** and both are on screen. A judge
 could notice. This is a science call — which source wins — so it was flagged
 rather than changed.
 
-### 2.6 Traps not yet hit, but real — **[CITED]**
+### 2.6 Narrated night sky with synced star highlights (ElevenLabs) — not started
+
+High demo value: someone looking at the panorama hears what they are looking at,
+and the star being named lights up as it is spoken.
+
+**The rule that makes it worth doing: narrate MEASURED facts, not atmosphere.**
+Every sentence should be derivable from data already on disk. The moment the
+script says something the pipeline cannot back up, it becomes the same problem
+as an invented star.
+
+Material already available, no new computation needed. `emit-pano-stars.ts`
+writes, per star: `name`, `constellation`, `mag` (after atmospheric extinction),
+and `x`/`y` on the panorama. `starfield.json` carries `bortle`, both limiting
+magnitudes, and the visible/occluded counts. So a script can say, truthfully:
+
+> "Sirius, magnitude −0.96, twenty-four degrees above the southern horizon.
+>  Tonight it is one of twenty-three stars visible from this corner. With the
+>  street lighting shielded, it would be one of two thousand three hundred."
+
+**Sync mechanism.** ElevenLabs has a timestamps endpoint —
+`POST /v1/text-to-speech/{voice_id}/with-timestamps` — which returns
+character-level alignment alongside the audio. Match each star name's character
+range to its `x`/`y` and you know exactly when to highlight it. That is far more
+robust than guessing durations, and it is the reason to use this endpoint rather
+than the plain one. **[UNVERIFIED]** — confirm the response shape against their
+current docs before building on it.
+
+**Suggested shape**
+
+- `pipeline/33_narrate.py`
+  - Build the script from `stars.json` + `starfield.json`. Pick highlights by a
+    rule, not by taste: brightest few, any named constellation with 3+ stars
+    above the horizon, and at least one star that is visible ONLY in the
+    restored sky — that last one is the whole argument in a single sentence.
+  - `POST .../with-timestamps`, `xi-api-key` header.
+  - Write `narration.mp3` + `narration.json` (segments with `startMs`, `endMs`,
+    `text`, optional `starIndex`) next to `pano.jpg`.
+  - Pre-bake per zone. Do not call this live: it costs credits and adds latency
+    to a click that is already ~40 s cold.
+- `PanoramaViewer.tsx`
+  - `<audio>` element; on `timeupdate` find the active segment.
+  - Highlight = a ring plus label drawn at that star's direction. The direction
+    is already known — convert `x`/`y` back through `directionAtPixel()` rather
+    than storing a second copy.
+  - Optionally ease the camera toward the named star. Keep it optional and
+    slow; yanking the view is unpleasant and steals control from the user.
+  - Must be mutable: a caption track for anyone who cannot hear it, and a mute
+    that persists.
+- Register `narration.mp3` / `narration.json` in **both** validators, or
+  `npm run validate:data` will fail on them (see §2.3 for how that bites).
+
+**Blockers**
+
+- **No API key yet.** Nothing else in `pipeline/.env` covers this; it needs an
+  `ELEVENLABS_API_KEY`.
+- Pick a voice id deliberately and pin it, so re-runs do not silently change
+  the narrator.
+- **[CITED, stale]** The original mobile prototype was described as having
+  "very good ElevenLabs configuration" in the `jarvis` repo. That repo was
+  inspected during this project and **contains no ElevenLabs integration at
+  all** — do not go looking for it, there is nothing there to copy.
+
+### 2.7 Traps not yet hit, but real — **[CITED]**
 
 Worth knowing before anyone changes the capture code:
 
@@ -124,7 +186,7 @@ Worth knowing before anyone changes the capture code:
 - **A 6-face cubemap tiles the sphere exactly** (0 gaps, 0 overlap) if anyone
   wants a cheaper full-sphere plan than overlapping rows.
 
-### 2.7 Licence-clean imagery, if the sponsor permission ever lapses — **[CITED, partly VERIFIED]**
+### 2.8 Licence-clean imagery, if the sponsor permission ever lapses — **[CITED, partly VERIFIED]**
 
 Not needed now (Google sponsors the hackathon and permission was granted), but
 recorded because it was researched and the option is strictly better technically:
