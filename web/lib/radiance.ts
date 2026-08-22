@@ -5,14 +5,14 @@ import {
 } from "@/lib/constants";
 import type { CellProperties } from "@/lib/schemas";
 
-/** EOG VNL radiance for the scrubber year, or the cell’s default severity. */
+/** EOG VNL radiance for the scrubber year, or the cell default VNL field. */
 export function radianceForYear(
   cell: CellProperties,
   year: number | null,
 ): { value: number; label: string } {
   if (year === null) {
     return {
-      value: cell.severity,
+      value: cell.radiance ?? cell.severity,
       label: "VNL",
     };
   }
@@ -27,5 +27,5 @@ export function radianceForYear(
       return { value: v, label: `Predicted ${year}` };
     }
   }
-  return { value: cell.severity, label: `VNL (${year})` };
+  return { value: cell.radiance ?? cell.severity, label: `VNL (${year})` };
 }

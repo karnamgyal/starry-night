@@ -7,17 +7,31 @@ import { useEffect, useState } from "react";
 import BeforeAfter from "@/components/BeforeAfter";
 import FixtureBreakdown from "@/components/FixtureBreakdown";
 import SavingsCard from "@/components/SavingsCard";
-import StarsCounter from "@/components/StarsCounter";
 import Timelapse from "@/components/Timelapse";
 import { Badge } from "@/components/ui/badge";
 import { NUMBER_LOCALE, NUMBER_MAX_DECIMALS, OBSERVED_YEAR_END, PANEL_WIDTH_PX } from "@/lib/constants";
 import { fetchSkyglow, loadZone } from "@/lib/data";
+import { liveDiagnosisCopy } from "@/lib/diagnosisLive";
+import { estimateCellPoleCount } from "@/lib/lampIntensity";
 import { radianceForYear } from "@/lib/radiance";
-import type { CellProperties, Skyglow, Zone, ZoneSummary } from "@/lib/schemas";
+import {
+  computeSavings,
+  parseBortleClass,
+} from "@/lib/savings";
+import type {
+  CellProperties,
+  City,
+  Skyglow,
+  StreetlightsGeoJSON,
+  Zone,
+  ZoneSummary,
+} from "@/lib/schemas";
 
 interface ZonePanelProps {
   cityId: string;
+  city: City | null;
   cell: CellProperties;
+  streetlights: StreetlightsGeoJSON | null;
   topZones: ZoneSummary[];
   year: number | null;
   onClose: () => void;
@@ -43,7 +57,9 @@ function fmt(n: number, digits = NUMBER_MAX_DECIMALS): string {
 
 export default function ZonePanel({
   cityId,
+  city,
   cell,
+  streetlights,
   topZones,
   year,
   onClose,
@@ -128,9 +144,19 @@ export default function ZonePanel({
             </span>
           </div>
           <div className="num mt-1 text-xs text-muted-foreground">
-            {vnl.label} {fmt(vnl.value)} nW
-            {cell.growth_pct_yr !== undefined &&
-              ` · ${cell.growth_pct_yr > 0 ? "▲" : "▼"} ${Math.abs(cell.growth_pct_yr)}%/yr`}
+            {skyglow.status === "loaded" ? (
+              <>
+                Duriscoe ALR {fmt(skyglow.skyglow.alr, 2)}
+                {" · "}Bortle {skyglow.skyglow.bortle_class}
+                {" · "}NELM {fmt(skyglow.skyglow.nelm_crumey, 2)}
+              </>
+            ) : (
+              <>
+                {vnl.label} {fmt(vnl.value)} nW
+                {cell.growth_pct_yr !== undefined &&
+                  ` · ${cell.growth_pct_yr > 0 ? "▲" : "▼"} ${Math.abs(cell.growth_pct_yr)}%/yr`}
+              </>
+            )}
           </div>
         </div>
         <button
@@ -161,7 +187,17 @@ export default function ZonePanel({
         <p className="mt-6 text-sm text-destructive">{state.message}</p>
       )}
 
-      {state.status === "loaded" && <ZoneContent zone={state.zone} />}
+      {state.status === "loaded" && (
+        <ZoneContent
+          zone={state.zone}
+          cell={cell}
+          city={city}
+          streetlights={streetlights}
+          name={summary.name}
+          vnl={vnl}
+          skyglow={skyglow.status === "loaded" ? skyglow.skyglow : null}
+        />
+      )}
     </aside>
   );
 }
@@ -203,14 +239,22 @@ function SkyglowBlock({
       {state.status === "loaded" && (
         <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
           <Metric label="ALR" value={fmt(state.skyglow.alr, 2)} />
-          <Metric label="Class" value={state.skyglow.class} />
-          <Metric label="μ all-sky" value={`${fmt(state.skyglow.mu_allsky, 2)} mag/″²`} />
-          <Metric label="NELM" value={fmt(state.skyglow.nelm_crumey, 2)} />
-          <Metric label="Bortle" value={state.skyglow.bortle_class} />
+          <Metric label="Table 3 class" value={state.skyglow.class} />
           <Metric
             label="ASLa"
             value={`${fmt(state.skyglow.asl_artificial_ucd_m2, 0)} μcd/m²`}
           />
+          <Metric label="μ all-sky" value={`${fmt(state.skyglow.mu_allsky, 2)} mag/″²`} />
+          <Metric label="NELM" value={fmt(state.skyglow.nelm_crumey, 2)} />
+          <Metric label="Bortle" value={state.skyglow.bortle_class} />
+          {state.skyglow.table3_nelm_lo != null &&
+            state.skyglow.table3_nelm_hi != null && (
+              <Metric
+                label="Table 3 NELM"
+                value={`${fmt(state.skyglow.table3_nelm_lo, 1)}–${fmt(state.skyglow.table3_nelm_hi, 1)}`}
+              />
+            )}
+          <Metric label="Radius" value={`${fmt(state.skyglow.radius_km, 0)} km`} />
           {state.skyglow.place && (
             <div className="col-span-2">
               <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">
@@ -219,10 +263,6 @@ function SkyglowBlock({
               <dd className="text-sm">{state.skyglow.place}</dd>
             </div>
           )}
-          {state.skyglow.source && (
-            <Metric label="Radiance" value={state.skyglow.source} />
-          )}
-          <Metric label="Radius" value={`${fmt(state.skyglow.radius_km, 0)} km`} />
         </dl>
       )}
     </section>
@@ -240,10 +280,62 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-function ZoneContent({ zone }: { zone: Zone }) {
-  const { fixtures, savings, diagnosis, media } = zone;
+function ZoneContent({
+  zone,
+  cell,
+  city,
+  streetlights,
+  name,
+  vnl,
+  skyglow,
+}: {
+  zone: Zone;
+  cell: CellProperties;
+  city: City | null;
+  streetlights: StreetlightsGeoJSON | null;
+  name: string;
+  vnl: { value: number; label: string };
+  skyglow: Skyglow | null;
+}) {
+  const { fixtures, diagnosis, media } = zone;
+
+  const bortle = skyglow
+    ? parseBortleClass(skyglow.bortle_class)
+    : cell.bortle;
+
+  const poleCount = city
+    ? estimateCellPoleCount(cell, city, streetlights)
+    : cell.fixtures ?? null;
+
+  const savings = computeSavings({
+    fixtures,
+    cellFixtures: poleCount,
+    bortle,
+    vnl: vnl.value,
+    skyglow,
+  });
+
+  const { headline, fix } = liveDiagnosisCopy({
+    name,
+    growthPctYr: cell.growth_pct_yr,
+    skyglow,
+    fixtures,
+    savings,
+    bortle,
+  });
+
+  const zerosAreReal = savings.wasteMode === "none";
+  const spillNote =
+    savings.wasteMode === "skyglow-spill"
+      ? `SV sample all shielded — $ from Duriscoe/VNL spill share (${Math.round(savings.wasteShare * 100)}% of ~${poleCount ?? "est."} poles)`
+      : null;
+
   return (
     <div className="mt-6 space-y-6">
+      {media.before && media.after && (
+        <BeforeAfter beforeUrl={media.before} afterUrl={media.after} />
+      )}
+
       {media.streetview.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-sm font-medium">Street View samples</h3>
@@ -267,22 +359,27 @@ function ZoneContent({ zone }: { zone: Zone }) {
         </div>
       )}
 
-      <FixtureBreakdown fixtures={fixtures} />
-      <SavingsCard savings={savings} />
+      <FixtureBreakdown fixtures={fixtures} poleCount={poleCount} />
+      <SavingsCard
+        savings={savings}
+        sourceNote={
+          spillNote ??
+          (zerosAreReal
+            ? `No survey waste and modest sky glow — retrofit $ stays $0.`
+            : skyglow
+              ? `Poles ${poleCount ?? "est."} × survey waste · Duriscoe Bortle ${skyglow.bortle_class} · ALR ${fmt(skyglow.alr, 2)}`
+              : `Poles ${poleCount ?? "est."} × survey waste · Bortle ${bortle}`)
+        }
+      />
 
       <div className="space-y-2">
-        <h3 className="text-base">{diagnosis.headline}</h3>
+        <h3 className="text-base">{headline}</h3>
         <p className="text-sm text-muted-foreground">{diagnosis.cause}</p>
-        <p className="text-sm">{diagnosis.fix}</p>
+        <p className="text-sm">{fix}</p>
         <p className="text-xs italic text-muted-foreground">{diagnosis.caveat}</p>
       </div>
 
-      {media.before && media.after && (
-        <BeforeAfter beforeUrl={media.before} afterUrl={media.after} />
-      )}
       {media.timelapse && <Timelapse src={media.timelapse} />}
-
-      <StarsCounter before={savings.stars_before} after={savings.stars_after} />
     </div>
   );
 }

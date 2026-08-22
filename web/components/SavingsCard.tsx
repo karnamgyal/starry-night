@@ -6,12 +6,14 @@ import type { Savings } from "@/lib/schemas";
 
 interface SavingsCardProps {
   savings: Savings;
+  /** Short provenance line (e.g. poles × survey × Duriscoe Bortle). */
+  sourceNote?: string;
 }
 
 const fmt = (n: number) =>
   n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: NUMBER_MAX_DECIMALS });
 
-export default function SavingsCard({ savings }: SavingsCardProps) {
+export default function SavingsCard({ savings, sourceNote }: SavingsCardProps) {
   const tiles: Array<{ label: string; value: string }> = [
     { label: "kWh / yr", value: fmt(savings.wasted_kwh_yr) },
     { label: "CAD / yr", value: `$${fmt(savings.dollars_yr)}` },
@@ -41,6 +43,9 @@ export default function SavingsCard({ savings }: SavingsCardProps) {
         {fmt(savings.unshielded_est)} of ~{fmt(savings.fixtures_est)} fixtures
         unshielded · retrofit ${fmt(savings.retrofit_cost)}
       </p>
+      {sourceNote && (
+        <p className="text-[10px] text-muted-foreground">{sourceNote}</p>
+      )}
     </div>
   );
 }

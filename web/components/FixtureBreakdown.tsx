@@ -1,14 +1,16 @@
 "use client";
 
 // Stacked bar of shielded / partial / unshielded with counts (SPEC §8).
-import { FIXTURE_COLORS, FIXTURE_LABELS } from "@/lib/constants";
+import { FIXTURE_COLORS, FIXTURE_LABELS, NUMBER_LOCALE } from "@/lib/constants";
 import type { Fixtures } from "@/lib/schemas";
 
 interface FixtureBreakdownProps {
   fixtures: Fixtures;
+  /** Counted light-emitting poles in this cell (15_streetlights.py). */
+  poleCount?: number | null;
 }
 
-export default function FixtureBreakdown({ fixtures }: FixtureBreakdownProps) {
+export default function FixtureBreakdown({ fixtures, poleCount }: FixtureBreakdownProps) {
   const total = FIXTURE_LABELS.reduce(
     (sum, label) => sum + fixtures.counts[label],
     0,
@@ -16,12 +18,18 @@ export default function FixtureBreakdown({ fixtures }: FixtureBreakdownProps) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-medium">Fixtures</h3>
         <span className="num text-sm text-primary">
           {Math.round(fixtures.pct_unshielded * 100)}% unshielded
         </span>
       </div>
+      {poleCount != null && (
+        <p className="num text-xs text-muted-foreground">
+          {poleCount.toLocaleString(NUMBER_LOCALE)} light poles in this cell
+          (census) · sample labels below
+        </p>
+      )}
       {total > 0 && (
         <div className="flex h-3 w-full overflow-hidden rounded-lg">
           {FIXTURE_LABELS.map((label) => (

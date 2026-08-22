@@ -53,7 +53,9 @@ export type City = z.infer<typeof CitySchema>;
 
 export const CellPropertiesSchema = z.object({
   id: z.string().min(1),
-  severity: z.number().nonnegative(), // artificial/natural sky-brightness ratio
+  // Legacy name; for Toronto EOG rebuild this holds VNL radiance (nW).
+  severity: z.number().nonnegative(),
+  radiance: z.number().nonnegative().optional(),
   tier: Tier, // 1 = worst (quantiles)
   rank: z.number().int().positive(),
   bortle: Bortle,
