@@ -1,0 +1,162 @@
+{
+  "zone": "toronto-14953",
+  "place": "College\u2013University",
+  "voice": "21m00Tcm4TlvDq8ikWAM",
+  "model": "claude-opus-5",
+  "audio": "narration.mp3",
+  "timing": "measured",
+  "durationMs": 80097,
+  "segments": [
+    {
+      "text": "You're standing at College and University, and tonight there are twelve stars above you.",
+      "startMs": 0,
+      "endMs": 5724
+    },
+    {
+      "text": "Start low in the south-east, about a quarter of the way up the sky. That's Sirius, at magnitude minus zero point nine six, the brightest star over this corner tonight.",
+      "startMs": 5898,
+      "endMs": 18692,
+      "star": {
+        "name": "Sirius",
+        "constellation": "CMa",
+        "magnitude": -0.96,
+        "x": 2140.51,
+        "y": 932.51,
+        "azimuthDeg": 150.5,
+        "altitudeDeg": 24.41
+      },
+      "look": {
+        "azimuthDeg": 150.5,
+        "altitudeDeg": 24.41,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 11656
+    },
+    {
+      "text": "Now lean your head right back. Capella sits eighty-five degrees up toward the north-east, almost straight overhead.",
+      "startMs": 18867,
+      "endMs": 26878,
+      "star": {
+        "name": "Capella",
+        "constellation": "Aur",
+        "magnitude": 0.28,
+        "x": 835.62,
+        "y": 69.15,
+        "azimuthDeg": 58.75,
+        "altitudeDeg": 85.14
+      },
+      "look": {
+        "azimuthDeg": 58.75,
+        "altitudeDeg": 85.14,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 20887
+    },
+    {
+      "text": "Look south, a little under halfway up. Rigel is there, at magnitude zero point five.",
+      "startMs": 27121,
+      "endMs": 34087,
+      "star": {
+        "name": "Rigel",
+        "constellation": "Ori",
+        "magnitude": 0.5,
+        "x": 2465.55,
+        "y": 740.05,
+        "azimuthDeg": 173.36,
+        "altitudeDeg": 37.95
+      },
+      "look": {
+        "azimuthDeg": 173.36,
+        "altitudeDeg": 37.95,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 30523
+    },
+    {
+      "text": "Higher in the south-east, fifty-one degrees up, is Betelgeuse. It belongs to the same constellation as Rigel, Orion.",
+      "startMs": 34261,
+      "endMs": 42376,
+      "star": {
+        "name": "Betelgeuse",
+        "constellation": "Ori",
+        "magnitude": 0.71,
+        "x": 2203.71,
+        "y": 550.21,
+        "azimuthDeg": 154.95,
+        "altitudeDeg": 51.3
+      },
+      "look": {
+        "azimuthDeg": 154.95,
+        "altitudeDeg": 51.3,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 37744
+    },
+    {
+      "text": "Back toward the south-east and lower again, thirty-seven degrees up, you'll find Procyon at magnitude zero point seven three.",
+      "startMs": 42527,
+      "endMs": 50213,
+      "star": {
+        "name": "Procyon",
+        "constellation": "CMi",
+        "magnitude": 0.73,
+        "x": 1767.37,
+        "y": 753.65,
+        "azimuthDeg": 124.27,
+        "altitudeDeg": 36.99
+      },
+      "look": {
+        "azimuthDeg": 124.27,
+        "altitudeDeg": 36.99,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 47299
+    },
+    {
+      "text": "Aldebaran is due south, sixty-three degrees above you, at magnitude one point one.",
+      "startMs": 50329,
+      "endMs": 56076,
+      "star": {
+        "name": "Aldebaran",
+        "constellation": "Tau",
+        "magnitude": 1.1,
+        "x": 2688.28,
+        "y": 388.71,
+        "azimuthDeg": 189.02,
+        "altitudeDeg": 62.66
+      },
+      "look": {
+        "azimuthDeg": 189.02,
+        "altitudeDeg": 62.66,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 50329
+    },
+    {
+      "text": "Now something you won't see. Wezen is out there in the south-east, only thirteen degrees up, at magnitude two point six eight. It's above the horizon right now, and the street lighting is what's hiding it.",
+      "startMs": 56192,
+      "endMs": 70786,
+      "star": {
+        "name": "Wezen",
+        "constellation": "CMa",
+        "magnitude": 2.68,
+        "x": 2123.2,
+        "y": 1089.19,
+        "azimuthDeg": 149.29,
+        "altitudeDeg": 13.39
+      },
+      "look": {
+        "azimuthDeg": 149.29,
+        "altitudeDeg": 13.39,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 58038
+    },
+    {
+      "text": "Twelve stars tonight. If the lights around you were shielded and pointed down, it would be one thousand four hundred and fifteen.",
+      "startMs": 70937,
+      "endMs": 80097
+    }
+  ],
+  "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."
+}

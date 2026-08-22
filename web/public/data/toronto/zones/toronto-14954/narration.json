@@ -1,0 +1,162 @@
+{
+  "zone": "toronto-14954",
+  "place": "Carlton\u2013Yonge",
+  "voice": "21m00Tcm4TlvDq8ikWAM",
+  "model": "claude-opus-5",
+  "audio": "narration.mp3",
+  "timing": "measured",
+  "durationMs": 74223,
+  "segments": [
+    {
+      "text": "You're standing at Carlton\u2013Yonge. Tonight, nine stars are bright enough to reach you here.",
+      "startMs": 0,
+      "endMs": 6490
+    },
+    {
+      "text": "Start low in the south-east, about a quarter of the way up the sky. That's Sirius, at 24 degrees, and at magnitude -0.96 it is the brightest star on this whole list.",
+      "startMs": 6571,
+      "endMs": 19667,
+      "star": {
+        "name": "Sirius",
+        "constellation": "CMa",
+        "magnitude": -0.96,
+        "x": 2140.55,
+        "y": 932.49,
+        "azimuthDeg": 150.51,
+        "altitudeDeg": 24.42
+      },
+      "look": {
+        "azimuthDeg": 150.51,
+        "altitudeDeg": 24.42,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 11192
+    },
+    {
+      "text": "Now tip your head right back. Capella sits 85 degrees up toward the north-east, almost directly overhead, at magnitude 0.28.",
+      "startMs": 19841,
+      "endMs": 29571,
+      "star": {
+        "name": "Capella",
+        "constellation": "Aur",
+        "magnitude": 0.28,
+        "x": 835.44,
+        "y": 69.12,
+        "azimuthDeg": 58.74,
+        "altitudeDeg": 85.14
+      },
+      "look": {
+        "azimuthDeg": 58.74,
+        "altitudeDeg": 85.14,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 22047
+    },
+    {
+      "text": "Look south, a little over a third of the way up. Rigel is there at 38 degrees, magnitude 0.5.",
+      "startMs": 29745,
+      "endMs": 36479,
+      "star": {
+        "name": "Rigel",
+        "constellation": "Ori",
+        "magnitude": 0.5,
+        "x": 2465.61,
+        "y": 740.04,
+        "azimuthDeg": 173.36,
+        "altitudeDeg": 37.95
+      },
+      "look": {
+        "azimuthDeg": 173.36,
+        "altitudeDeg": 37.95,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 32554
+    },
+    {
+      "text": "Swing back to the south-east and higher, to 51 degrees. That's Betelgeuse, magnitude 0.71.",
+      "startMs": 36653,
+      "endMs": 43155,
+      "star": {
+        "name": "Betelgeuse",
+        "constellation": "Ori",
+        "magnitude": 0.71,
+        "x": 2203.78,
+        "y": 550.19,
+        "azimuthDeg": 154.95,
+        "altitudeDeg": 51.3
+      },
+      "look": {
+        "azimuthDeg": 154.95,
+        "altitudeDeg": 51.3,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 40693
+    },
+    {
+      "text": "Still in the south-east, lower down at 37 degrees, is Procyon, magnitude 0.73.",
+      "startMs": 43363,
+      "endMs": 49900,
+      "star": {
+        "name": "Procyon",
+        "constellation": "CMi",
+        "magnitude": 0.73,
+        "x": 1767.41,
+        "y": 753.62,
+        "azimuthDeg": 124.27,
+        "altitudeDeg": 37.0
+      },
+      "look": {
+        "azimuthDeg": 124.27,
+        "altitudeDeg": 37.0,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 47322
+    },
+    {
+      "text": "Then due south, well up at 63 degrees, Aldebaran, magnitude 1.1.",
+      "startMs": 50144,
+      "endMs": 55542,
+      "star": {
+        "name": "Aldebaran",
+        "constellation": "Tau",
+        "magnitude": 1.1,
+        "x": 2688.37,
+        "y": 388.71,
+        "azimuthDeg": 189.03,
+        "altitudeDeg": 62.66
+      },
+      "look": {
+        "azimuthDeg": 189.03,
+        "altitudeDeg": 62.66,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 53209
+    },
+    {
+      "text": "There's one more in the south-east I can point at but you won't find. Wezen sits 13 degrees up at magnitude 2.68, and tonight the street lighting is simply washing it out.",
+      "startMs": 55786,
+      "endMs": 67315,
+      "star": {
+        "name": "Wezen",
+        "constellation": "CMa",
+        "magnitude": 2.68,
+        "x": 2123.24,
+        "y": 1089.17,
+        "azimuthDeg": 149.29,
+        "altitudeDeg": 13.4
+      },
+      "look": {
+        "azimuthDeg": 149.29,
+        "altitudeDeg": 13.4,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 60059
+    },
+    {
+      "text": "Nine stars tonight. If the lights around you were shielded and aimed down, it would be eleven hundred.",
+      "startMs": 67489,
+      "endMs": 74223
+    }
+  ],
+  "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."
+}

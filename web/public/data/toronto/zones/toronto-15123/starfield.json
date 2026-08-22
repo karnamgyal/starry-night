@@ -7,22 +7,22 @@
     "global_shift_px": 0,
     "applied_roll_px": 0,
     "residual_px": 0,
-    "worst_before_dewarp_px": 2,
+    "worst_before_dewarp_px": 1,
     "worst_local_px": 1,
     "worst_local_deg": 0.176,
-    "dewarped": true,
+    "dewarped": false,
     "warped": false
   },
   "skies": {
     "now": {
       "limiting_mag": 2.61,
-      "drawn": 23,
-      "hidden": 12
+      "drawn": 16,
+      "hidden": 19
     },
     "restored": {
       "limiting_mag": 7.0,
-      "drawn": 2251,
-      "hidden": 2143
+      "drawn": 1698,
+      "hidden": 2696
     }
   },
   "catalog": "HYG Database v4.1 (astronexus) \u2014 Hipparcos + Yale BSC + Gliese",

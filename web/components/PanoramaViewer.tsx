@@ -20,6 +20,29 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
 
+export interface NarrationSegment {
+  text: string;
+  startMs: number;
+  endMs: number;
+  highlightMs?: number;
+  star?: {
+    name: string;
+    constellation?: string;
+    magnitude: number;
+    azimuthDeg: number;
+    altitudeDeg: number;
+  };
+  look?: { azimuthDeg: number; altitudeDeg: number; fovDeg: number };
+}
+
+export interface Narration {
+  place?: string;
+  audio?: string | null;
+  timing?: "measured" | "estimated";
+  durationMs: number;
+  segments: NarrationSegment[];
+}
+
 export interface PanoramaBand {
   centerAltDeg: number;
   vFovDeg: number;
@@ -34,6 +57,10 @@ interface PanoramaViewerProps {
   restoredStars: number;
   label: string;
   attribution?: string;
+  /** Guided tour, if one has been generated for this spot. */
+  narration?: Narration | null;
+  /** Base URL of the zone folder, for resolving the audio file. */
+  assetBase?: string;
   onClose: () => void;
 }
 
@@ -49,6 +76,8 @@ export default function PanoramaViewer({
   restoredStars,
   label,
   attribution,
+  narration,
+  assetBase,
   onClose,
 }: PanoramaViewerProps) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -56,6 +85,20 @@ export default function PanoramaViewer({
   const texturesRef = useRef<Record<string, THREE.Texture>>({});
   const [fixed, setFixed] = useState(true);
   const [ready, setReady] = useState(false);
+
+  // The tour drives the camera by writing targets here; the render loop eases
+  // toward them. Kept in a ref rather than state so a 60 fps ease never
+  // re-renders React.
+  const tourRef = useRef({
+    active: false,
+    yaw: 0,
+    pitch: 0,
+    fov: 65,
+    highlight: null as { azimuthDeg: number; altitudeDeg: number } | null,
+  });
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [current, setCurrent] = useState(-1);
 
   // Escape closes, which is what anyone expects from something full-screen.
   useEffect(() => {
@@ -139,6 +182,25 @@ export default function PanoramaViewer({
       });
     }
 
+    // The marker the tour points with: a ring drawn to a canvas, so it needs
+    // no asset and stays crisp at any zoom.
+    const ringCanvas = document.createElement("canvas");
+    ringCanvas.width = ringCanvas.height = 128;
+    const rc = ringCanvas.getContext("2d")!;
+    rc.strokeStyle = "rgba(150, 210, 255, 0.95)";
+    rc.lineWidth = 5;
+    rc.beginPath();
+    rc.arc(64, 64, 46, 0, Math.PI * 2);
+    rc.stroke();
+    const ringTex = new THREE.CanvasTexture(ringCanvas);
+    const ringMat = new THREE.SpriteMaterial({
+      map: ringTex, transparent: true, depthTest: false, opacity: 0,
+    });
+    const ring = new THREE.Sprite(ringMat);
+    ring.scale.setScalar(RADIUS * 0.075);
+    ring.renderOrder = 10;
+    scene.add(ring);
+
     // Look slightly upward to start (toward horizon + sky), facing north.
     let yaw = 0;
     let pitch = 20 * DEG;
@@ -147,6 +209,9 @@ export default function PanoramaViewer({
     let lastY = 0;
 
     const onDown = (e: PointerEvent) => {
+      // Taking hold of the view ends the tour's control of it. Fighting the
+      // user for the camera is worse than losing the choreography.
+      tourRef.current.active = false;
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -192,6 +257,36 @@ export default function PanoramaViewer({
     let frame = 0;
     const tick = () => {
       frame = requestAnimationFrame(tick);
+      const tour = tourRef.current;
+
+      if (tour.active) {
+        // Ease, never jump. A cut to a new heading is disorienting inside a
+        // sphere; a slow turn reads as someone pointing.
+        const shortest = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+        yaw += shortest(tour.yaw - yaw) * 0.045;
+        pitch += (tour.pitch - pitch) * 0.045;
+        if (Math.abs(camera.fov - tour.fov) > 0.05) {
+          camera.fov += (tour.fov - camera.fov) * 0.045;
+          camera.updateProjectionMatrix();
+        }
+      }
+
+      const spot = tour.highlight;
+      if (spot) {
+        const a = spot.azimuthDeg * DEG;
+        const t = spot.altitudeDeg * DEG;
+        ring.position.set(
+          Math.sin(a) * Math.cos(t) * RADIUS * 0.9,
+          Math.sin(t) * RADIUS * 0.9,
+          -Math.cos(a) * Math.cos(t) * RADIUS * 0.9,
+        );
+        // Keep the ring the same size on screen however far the view is zoomed.
+        ring.scale.setScalar(RADIUS * 0.075 * (camera.fov / 65));
+        ringMat.opacity = Math.min(1, ringMat.opacity + 0.06);
+      } else {
+        ringMat.opacity = Math.max(0, ringMat.opacity - 0.06);
+      }
+
       const target = new THREE.Vector3(
         Math.sin(yaw) * Math.cos(pitch),
         Math.sin(pitch),
@@ -215,10 +310,76 @@ export default function PanoramaViewer({
       material.dispose();
       floorGeo.dispose();
       floorMat.dispose();
+      ringTex.dispose();
+      ringMat.dispose();
       renderer.dispose();
       if (el.parentNode === mount) mount.removeChild(el);
     };
   }, [nowUrl, restoredUrl, band]);
+
+  // Drive the tour off a clock. When there is audio the clock IS the audio,
+  // so captions and highlights cannot drift from the voice; without audio a
+  // requestAnimationFrame timer stands in, using the estimated timings.
+  useEffect(() => {
+    if (!playing || !narration?.segments.length) return;
+    const audio = audioRef.current;
+    let frame = 0;
+    const started = performance.now();
+
+    const step = () => {
+      frame = requestAnimationFrame(step);
+      const ms = audio && !audio.paused
+        ? audio.currentTime * 1000
+        : performance.now() - started;
+
+      const i = narration.segments.findIndex(
+        (seg) => ms >= seg.startMs && ms < seg.endMs);
+      setCurrent(i);
+
+      const seg = narration.segments[i];
+      const tour = tourRef.current;
+      if (seg?.look) {
+        // Only steer while the tour still owns the camera; a drag releases it.
+        if (tour.active) {
+          tour.yaw = seg.look.azimuthDeg * DEG;
+          tour.pitch = seg.look.altitudeDeg * DEG;
+          tour.fov = seg.look.fovDeg;
+        }
+      }
+      tour.highlight =
+        seg?.star && ms >= (seg.highlightMs ?? seg.startMs) ? seg.star : null;
+
+      if (ms > narration.durationMs + 400) {
+        setPlaying(false);
+        setCurrent(-1);
+        tour.highlight = null;
+        tour.active = false;
+      }
+    };
+    step();
+    return () => cancelAnimationFrame(frame);
+  }, [playing, narration]);
+
+  const startTour = () => {
+    const tour = tourRef.current;
+    tour.active = true;
+    setPlaying(true);
+    const audio = audioRef.current;
+    if (audio) {
+      audio.currentTime = 0;
+      void audio.play().catch(() => {
+        // Autoplay refused: the captions and camera still run on the timer.
+      });
+    }
+  };
+
+  const stopTour = () => {
+    setPlaying(false);
+    setCurrent(-1);
+    tourRef.current.highlight = null;
+    tourRef.current.active = false;
+    audioRef.current?.pause();
+  };
 
   // The toggle. Swapping one texture is the entire difference between the two
   // skies, which is exactly the point being made.
@@ -258,6 +419,26 @@ export default function PanoramaViewer({
         </button>
       </div>
 
+      {narration?.audio && assetBase && (
+        <audio
+          ref={audioRef}
+          src={`${assetBase}/${narration.audio}`}
+          preload="auto"
+          onEnded={stopTour}
+        />
+      )}
+
+      {/* Caption. Always present when a segment is active, so the tour works
+          with the sound off or for anyone who cannot hear it. */}
+      {playing && current >= 0 && narration?.segments[current] && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-32 flex justify-center px-6">
+          <p className="max-w-2xl rounded-lg bg-black/65 px-4 py-2 text-center
+                        text-sm text-white/95 backdrop-blur">
+            {narration.segments[current].text}
+          </p>
+        </div>
+      )}
+
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col
                       items-center gap-3 p-6">
         <div className="pointer-events-auto flex overflow-hidden rounded-full
@@ -279,6 +460,16 @@ export default function PanoramaViewer({
             If the lights were fixed
           </button>
         </div>
+        {narration?.segments.length ? (
+          <button
+            onClick={playing ? stopTour : startTour}
+            className="pointer-events-auto rounded-full bg-white/10 px-4 py-1.5 text-xs
+                       text-white/90 backdrop-blur hover:bg-white/20"
+          >
+            {playing ? "■ Stop the tour" : "▶ Show me what I'm looking at"}
+          </button>
+        ) : null}
+
         <p className="text-[10px] text-white/50">
           Drag to look around · scroll to zoom · same camera, same moment, real star
           positions{attribution ? ` · imagery ${attribution}` : ""}

@@ -70,7 +70,8 @@ def cell_at(city_id: str, lat: float, lng: float) -> dict | None:
 
 
 def run(lat: float, lng: float, out_dir, date: str, restored_mag: float,
-        width: int, attempts: int, city_id: str) -> dict:
+        width: int | None, attempts: int, city_id: str,
+        tile_fov: float = pano31.DEFAULT_TILE_FOV) -> dict:
     key_sv = os.environ.get("GOOGLE_MAPS_API_KEY")
     key_gem = os.environ.get("GEMINI_API_KEY")
     if not key_sv or not key_gem:
@@ -80,7 +81,7 @@ def run(lat: float, lng: float, out_dir, date: str, restored_mag: float,
     started = time.time()
 
     # 1. panorama
-    result, err = pano31.build(lat, lng, key_sv, width)
+    result, err = pano31.build(lat, lng, key_sv, width, tile_fov=tile_fov)
     if result is None:
         return {"ok": False, "error": f"no Street View imagery here ({err})"}
     pano_img, manifest = result
@@ -90,22 +91,34 @@ def run(lat: float, lng: float, out_dir, date: str, restored_mag: float,
     original = np.asarray(pano_img.convert("RGB"), np.float32)
     h, w = original.shape[:2]
 
-    # 2. night, retried until the geometry survives
-    night = report = None
+    # 2. night, relit at a manageable size and retried until the geometry
+    #    survives. Gemini's output resolution is the ceiling regardless of what
+    #    it is fed, so it gets a downscaled copy and the original's detail is
+    #    restored afterwards at full size.
+    gw = min(w, night32.GEMINI_MAX_WIDTH)
+    gh = max(1, round(h * gw / w))
+    small = pano_img.resize((gw, gh), Image.LANCZOS) if gw != w else pano_img
+    small_arr = np.asarray(small, np.float32)
+
+    night_small = report = None
     for _ in range(attempts):
-        cand = np.asarray(night32.gemini_night(pano_img, key_gem)
-                          .resize((w, h), Image.LANCZOS), np.float32)
-        cand, rep = night32.align(original, cand)
+        cand = np.asarray(night32.gemini_night(small, key_gem)
+                          .resize((gw, gh), Image.LANCZOS), np.float32)
+        cand, rep = night32.align(small_arr, cand)
         if report is None or rep["worst_local_px"] < report["worst_local_px"]:
-            night, report = cand, rep
+            night_small, report = cand, rep
         if not rep["warped"]:
             break
     if report["warped"]:
         return {"ok": False, "error": "the night render moved the geometry; "
                                       "stars would not match the photograph",
                 "alignment": report}
-    Image.fromarray(np.clip(night, 0, 255).astype(np.uint8)).save(
+    Image.fromarray(np.clip(night_small, 0, 255).astype(np.uint8)).save(
         out_dir / "night.jpg", quality=92)
+
+    night = (np.asarray(Image.fromarray(np.clip(night_small, 0, 255).astype(np.uint8))
+                        .resize((w, h), Image.LANCZOS), np.float32)
+             if gw != w else night_small)
 
     # 3. this address's own sky
     props = cell_at(city_id, lat, lng) or {}
@@ -115,6 +128,7 @@ def run(lat: float, lng: float, out_dir, date: str, restored_mag: float,
     target = table.get(int(bortle)) if bortle else None
 
     mask = night32.sky_mask(night)
+    night = night32.restore_detail(original, night, mask)
     pano_path = out_dir / "pano.json"
 
     # Turn the published naked-eye count for this Bortle class back into a
@@ -163,7 +177,10 @@ def main() -> None:
     ap.add_argument("--city", default="toronto")
     ap.add_argument("--date", default=night32.DEFAULT_DATE)
     ap.add_argument("--restored-mag", type=float, default=7.0)
-    ap.add_argument("--width", type=int, default=2048)
+    ap.add_argument("--tile-fov", type=float, default=45.0,
+                    help="degrees per Street View frame; matches the baked zones")
+    ap.add_argument("--width", type=int, default=None,
+                    help="panorama width (default: the plan's native resolution)")
     ap.add_argument("--attempts", type=int, default=3)
     ap.add_argument("--out", help="output directory (default: a cache keyed by location)")
     args = ap.parse_args()
@@ -177,7 +194,8 @@ def main() -> None:
         # Round to ~11 m before hashing: clicking almost the same spot twice
         # should hit the cache rather than pay for another panorama.
         stamp = hashlib.sha1(
-            f"{args.lat:.4f},{args.lng:.4f},{args.date},{args.restored_mag}"
+            f"{args.lat:.4f},{args.lng:.4f},{args.date},{args.restored_mag},"
+            f"{args.tile_fov}"
             .encode()).hexdigest()[:12]
         out_dir = DATA_DIR / args.city / "live" / stamp
 
@@ -200,7 +218,7 @@ def main() -> None:
         return
 
     summary = run(args.lat, args.lng, out_dir, args.date, args.restored_mag,
-                  args.width, args.attempts, args.city)
+                  args.width, args.attempts, args.city, tile_fov=args.tile_fov)
     summary["dir"] = str(out_dir.relative_to(DATA_DIR.parent)) \
         if str(out_dir).startswith(str(DATA_DIR.parent)) else str(out_dir)
     if summary.get("ok"):

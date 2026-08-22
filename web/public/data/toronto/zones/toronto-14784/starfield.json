@@ -1,0 +1,30 @@
+{
+  "zone": "toronto-14784",
+  "name": "Yorkville",
+  "bortle": 9,
+  "date": "2026-01-16T02:30:00Z",
+  "alignment": {
+    "global_shift_px": 0,
+    "applied_roll_px": 0,
+    "residual_px": 0,
+    "worst_before_dewarp_px": 5,
+    "worst_local_px": 5,
+    "worst_local_deg": 0.879,
+    "dewarped": false,
+    "warped": false
+  },
+  "skies": {
+    "now": {
+      "limiting_mag": 2.61,
+      "drawn": 17,
+      "hidden": 18
+    },
+    "restored": {
+      "limiting_mag": 7.0,
+      "drawn": 1891,
+      "hidden": 2503
+    }
+  },
+  "catalog": "HYG Database v4.1 (astronexus) \u2014 Hipparcos + Yale BSC + Gliese",
+  "note": "Both images share one camera, one moment and one catalogue; only the limiting magnitude differs."
+}

@@ -1,0 +1,142 @@
+{
+  "zone": "toronto-15123",
+  "place": "Downtown Yonge",
+  "voice": "21m00Tcm4TlvDq8ikWAM",
+  "model": "claude-opus-5",
+  "audio": "narration.mp3",
+  "timing": "measured",
+  "durationMs": 68012,
+  "segments": [
+    {
+      "text": "You're standing at Downtown Yonge, and tonight sixteen stars are bright enough to reach you here.",
+      "startMs": 0,
+      "endMs": 6780
+    },
+    {
+      "text": "Start low in the south-east, about a quarter of the way up the sky. That's Sirius, at magnitude minus zero point nine six, the brightest star above you tonight.",
+      "startMs": 6827,
+      "endMs": 18657,
+      "star": {
+        "name": "Sirius",
+        "constellation": "CMa",
+        "magnitude": -0.96,
+        "x": 2140.55,
+        "y": 932.47,
+        "azimuthDeg": 150.51,
+        "altitudeDeg": 24.42
+      },
+      "look": {
+        "azimuthDeg": 150.51,
+        "altitudeDeg": 24.42,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 11703
+    },
+    {
+      "text": "Now tip your head all the way back, just off north-east. Capella sits eighty-five degrees up, almost directly overhead.",
+      "startMs": 18831,
+      "endMs": 27178,
+      "star": {
+        "name": "Capella",
+        "constellation": "Aur",
+        "magnitude": 0.28,
+        "x": 835.12,
+        "y": 69.13,
+        "azimuthDeg": 58.72,
+        "altitudeDeg": 85.14
+      },
+      "look": {
+        "azimuthDeg": 58.72,
+        "altitudeDeg": 85.14,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 22976
+    },
+    {
+      "text": "Look south, a little under halfway up. Rigel is there, in Orion, at magnitude zero point five.",
+      "startMs": 27353,
+      "endMs": 33994,
+      "star": {
+        "name": "Rigel",
+        "constellation": "Ori",
+        "magnitude": 0.5,
+        "x": 2465.61,
+        "y": 740.01,
+        "azimuthDeg": 173.36,
+        "altitudeDeg": 37.95
+      },
+      "look": {
+        "azimuthDeg": 173.36,
+        "altitudeDeg": 37.95,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 29744
+    },
+    {
+      "text": "Higher and to the south-east, fifty-one degrees above the horizon, is Betelgeuse. It's also part of Orion.",
+      "startMs": 34145,
+      "endMs": 41529,
+      "star": {
+        "name": "Betelgeuse",
+        "constellation": "Ori",
+        "magnitude": 0.71,
+        "x": 2203.76,
+        "y": 550.16,
+        "azimuthDeg": 154.95,
+        "altitudeDeg": 51.31
+      },
+      "look": {
+        "azimuthDeg": 154.95,
+        "altitudeDeg": 51.31,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 39288
+    },
+    {
+      "text": "Turn to the north-east, about a third of the way up. Merak is up there right now, at magnitude two point seven, and you can't see it. Nothing is in the way but the street lighting.",
+      "startMs": 41680,
+      "endMs": 52489,
+      "star": {
+        "name": "Merak",
+        "constellation": "UMa",
+        "magnitude": 2.7,
+        "x": 597.69,
+        "y": 796.82,
+        "azimuthDeg": 42.03,
+        "altitudeDeg": 33.96
+      },
+      "look": {
+        "azimuthDeg": 42.03,
+        "altitudeDeg": 33.96,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 44536
+    },
+    {
+      "text": "Face due north instead, forty-four degrees up, and you'll find Polaris at magnitude two point two six.",
+      "startMs": 52617,
+      "endMs": 58781,
+      "star": {
+        "name": "Polaris",
+        "constellation": "UMi",
+        "magnitude": 2.26,
+        "x": 5114.3,
+        "y": 651.05,
+        "azimuthDeg": 359.6,
+        "altitudeDeg": 44.21
+      },
+      "look": {
+        "azimuthDeg": 359.6,
+        "altitudeDeg": 44.21,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 56343
+    },
+    {
+      "text": "Sixteen stars tonight. If the lights around you were shielded, it would be one thousand six hundred and ninety-eight.",
+      "startMs": 58956,
+      "endMs": 68012
+    }
+  ],
+  "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."
+}

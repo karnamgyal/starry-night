@@ -34,7 +34,12 @@ RULES: list[tuple[str, TypeAdapter | None]] = [
     # Street-sky renders: stitched panorama, its geometry manifest, the relit
     # night frame, and the two skies composited from it.
     (r"^[^/]+/zones/[^/]+/(pano|night|starry_now|starry_restored)\.jpg$", None),
-    (r"^[^/]+/zones/[^/]+/(pano|starfield)\.json$", None),
+    (r"^[^/]+/zones/[^/]+/(pano|starfield|narration)\.json$", None),
+    # Spoken tour: script from measured values, audio + character alignment.
+    (r"^[^/]+/zones/[^/]+/narration\.mp3$", None),
+    # Star lists per limiting magnitude: consumed by the compositor and again
+    # by 33_narrate.py for the narrator's fact table.
+    (r"^[^/]+/zones/[^/]+/stars_mag[\d.]+\.json$", None),
     # On-demand renders for arbitrary map points: a runtime CACHE, gitignored
     # and rebuilt on demand, so skipped rather than schema-checked.
     (r"^[^/]+/live/", None),

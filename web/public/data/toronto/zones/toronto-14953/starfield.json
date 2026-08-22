@@ -1,0 +1,30 @@
+{
+  "zone": "toronto-14953",
+  "name": "College\u2013University",
+  "bortle": 9,
+  "date": "2026-01-16T02:30:00Z",
+  "alignment": {
+    "global_shift_px": 0,
+    "applied_roll_px": 0,
+    "residual_px": 0,
+    "worst_before_dewarp_px": 1,
+    "worst_local_px": 1,
+    "worst_local_deg": 0.176,
+    "dewarped": false,
+    "warped": false
+  },
+  "skies": {
+    "now": {
+      "limiting_mag": 2.61,
+      "drawn": 12,
+      "hidden": 23
+    },
+    "restored": {
+      "limiting_mag": 7.0,
+      "drawn": 1415,
+      "hidden": 2979
+    }
+  },
+  "catalog": "HYG Database v4.1 (astronexus) \u2014 Hipparcos + Yale BSC + Gliese",
+  "note": "Both images share one camera, one moment and one catalogue; only the limiting magnitude differs."
+}

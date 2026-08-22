@@ -1,0 +1,142 @@
+{
+  "zone": "toronto-14785",
+  "place": "Bloor\u2013Yonge",
+  "voice": "21m00Tcm4TlvDq8ikWAM",
+  "model": "claude-opus-5",
+  "audio": "narration.mp3",
+  "timing": "measured",
+  "durationMs": 62102,
+  "segments": [
+    {
+      "text": "You're standing at Bloor\u2013Yonge. Forty stars are over this corner right now.",
+      "startMs": 0,
+      "endMs": 4296
+    },
+    {
+      "text": "Start in the south-east, about a quarter of the way up the sky. That's Sirius, at magnitude -0.96, the brightest star above you tonight.",
+      "startMs": 4505,
+      "endMs": 14803,
+      "star": {
+        "name": "Sirius",
+        "constellation": "CMa",
+        "magnitude": -0.96,
+        "x": 2140.56,
+        "y": 932.52,
+        "azimuthDeg": 150.51,
+        "altitudeDeg": 24.41
+      },
+      "look": {
+        "azimuthDeg": 150.51,
+        "altitudeDeg": 24.41,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 8893
+    },
+    {
+      "text": "Now tip your head right back toward the north-east. Capella is 85 degrees up, almost directly overhead.",
+      "startMs": 14954,
+      "endMs": 21130,
+      "star": {
+        "name": "Capella",
+        "constellation": "Aur",
+        "magnitude": 0.28,
+        "x": 835.76,
+        "y": 69.1,
+        "azimuthDeg": 58.76,
+        "altitudeDeg": 85.14
+      },
+      "look": {
+        "azimuthDeg": 58.76,
+        "altitudeDeg": 85.14,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 17705
+    },
+    {
+      "text": "Face south and drop to about 38 degrees. Rigel is there, in Orion, at magnitude 0.5.",
+      "startMs": 21246,
+      "endMs": 27724,
+      "star": {
+        "name": "Rigel",
+        "constellation": "Ori",
+        "magnitude": 0.5,
+        "x": 2465.62,
+        "y": 740.08,
+        "azimuthDeg": 173.36,
+        "altitudeDeg": 37.95
+      },
+      "look": {
+        "azimuthDeg": 173.36,
+        "altitudeDeg": 37.95,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 24102
+    },
+    {
+      "text": "Back to the south-east, higher up, 51 degrees. Betelgeuse, magnitude 0.71.",
+      "startMs": 27875,
+      "endMs": 34052,
+      "star": {
+        "name": "Betelgeuse",
+        "constellation": "Ori",
+        "magnitude": 0.71,
+        "x": 2203.8,
+        "y": 550.22,
+        "azimuthDeg": 154.95,
+        "altitudeDeg": 51.3
+      },
+      "look": {
+        "azimuthDeg": 154.95,
+        "altitudeDeg": 51.3,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 31312
+    },
+    {
+      "text": "Due south and well up, 63 degrees, sits Aldebaran, in Taurus, at magnitude 1.1.",
+      "startMs": 34261,
+      "endMs": 40298,
+      "star": {
+        "name": "Aldebaran",
+        "constellation": "Tau",
+        "magnitude": 1.1,
+        "x": 2688.36,
+        "y": 388.75,
+        "azimuthDeg": 189.03,
+        "altitudeDeg": 62.66
+      },
+      "look": {
+        "azimuthDeg": 189.03,
+        "altitudeDeg": 62.66,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 37500
+    },
+    {
+      "text": "Low in the south-east, 13 degrees up, is Wezen. You won't find it tonight. At magnitude 2.68 it falls just past the limit of 2.61 that the street lighting here allows through.",
+      "startMs": 40542,
+      "endMs": 52733,
+      "star": {
+        "name": "Wezen",
+        "constellation": "CMa",
+        "magnitude": 2.68,
+        "x": 2123.24,
+        "y": 1089.2,
+        "azimuthDeg": 149.29,
+        "altitudeDeg": 13.39
+      },
+      "look": {
+        "azimuthDeg": 149.29,
+        "altitudeDeg": 13.39,
+        "fovDeg": 42.0
+      },
+      "highlightMs": 44129
+    },
+    {
+      "text": "Tonight, the number of these stars visible from this corner is zero. Shield the lights, and the limit drops to magnitude 7.0, and eight of them come back.",
+      "startMs": 52884,
+      "endMs": 62102
+    }
+  ],
+  "note": "Script written by Claude from measured values only; star positions are HYG catalogue entries placed by compass azimuth."
+}

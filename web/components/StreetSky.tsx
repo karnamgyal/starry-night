@@ -7,7 +7,10 @@
 // other clicked point.
 
 import { useCallback, useEffect, useState } from "react";
-import PanoramaViewer, { type PanoramaBand } from "@/components/PanoramaViewer";
+import PanoramaViewer, {
+  type Narration,
+  type PanoramaBand,
+} from "@/components/PanoramaViewer";
 import { STARRY_SERVICE_URL, zoneDir } from "@/lib/constants";
 
 interface StreetSkyProps {
@@ -28,6 +31,10 @@ type Result = {
   cell?: { bortle?: number };
   band?: PanoramaBand;
   skies?: { now: Sky; restored: Sky };
+  /** Guided tour, when one has been generated for this spot. */
+  narration?: Narration | null;
+  /** Folder the assets live in, for resolving the audio file. */
+  assetBase?: string;
 };
 
 type State =
@@ -74,9 +81,20 @@ async function loadPrecomputed(
   const pano = (await panoRes.json()) as PanoMeta;
   const stars = (await starsRes.json()) as StarfieldMeta;
 
+  // Optional: a zone without a narration file simply has no tour button.
+  let narration: Narration | null = null;
+  try {
+    const res = await fetch(`${base}/narration.json`, { cache: "force-cache" });
+    if (res.ok) narration = (await res.json()) as Narration;
+  } catch {
+    // no tour for this spot
+  }
+
   return {
     ok: true,
     cached: true,
+    narration,
+    assetBase: base,
     pano: {
       pano_id: pano.pano_id ?? zoneId,
       date: pano.date,
@@ -276,6 +294,8 @@ export default function StreetSky({
           restoredStars={done.skies.restored.visible}
           label={label}
           attribution={done.pano?.attribution}
+          narration={done.narration}
+          assetBase={done.assetBase}
           onClose={() => setOpen(false)}
         />
       )}

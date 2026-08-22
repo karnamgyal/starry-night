@@ -72,8 +72,17 @@ PROMPT = (
 DEFAULT_DATE = "2026-01-16T02:30:00Z"
 
 # Beyond this the frame is not translated but deformed, and no single shift can
-# fix it. 6 px on a 2048-wide canvas is about 1 degree of azimuth.
-MAX_WARP_PX = 6
+# fix it. Expressed in degrees so it stays meaningful as the canvas grows: at
+# 2048 wide this is 6 px, at 5120 it is 15.
+MAX_WARP_DEG = 1.05
+
+# What Gemini actually sees. It returns a SMALLER image than it is given
+# (measured 1832 px back from 2048), so feeding it a 5120 px panorama buys
+# nothing and costs upload time -- its output resolution is the ceiling either
+# way. Since the only thing we want from it is the night colour grade, which
+# lives entirely in the low frequencies, it gets a downscaled copy and the
+# original's detail is re-added afterwards at full size by restore_detail().
+GEMINI_MAX_WIDTH = 2048
 
 
 def gemini_night(img: Image.Image, key: str) -> Image.Image:
@@ -154,7 +163,7 @@ def align(original: np.ndarray, night: np.ndarray, slices: int = 16
     stretched frame and cannot invent structure to force a match.
 
     The gate stays. Whatever residual survives correction is reported, and a
-    frame still beyond MAX_WARP_PX is refused rather than composited.
+    frame still beyond MAX_WARP_DEG is refused rather than composited.
     """
     h, w = original.shape[:2]
     go = _grad(original)
@@ -211,8 +220,21 @@ def align(original: np.ndarray, night: np.ndarray, slices: int = 16
         "worst_local_px": int(worst_after),
         "worst_local_deg": round(worst_after / w * 360, 3),
         "dewarped": bool(worst_after < worst_before),
-        "warped": bool(worst_after > MAX_WARP_PX),
+        "warped": bool(worst_after / w * 360 > MAX_WARP_DEG),
     }
+
+
+# Every kernel below was tuned on a 2048-wide canvas. They are all expressed in
+# PIXELS, so raising the panorama to 5120 silently shrank them to 40% of their
+# intended angular size: texture stopped being detected, buildings were taken
+# for sky, and the sky-darkening then dimmed the whole city. Scale with width.
+MASK_REFERENCE_WIDTH = 2048
+
+
+def _scaled(base: int, width: int, minimum: int = 3) -> int:
+    """A kernel size in pixels, scaled to the canvas and forced odd."""
+    k = max(minimum, int(round(base * width / MASK_REFERENCE_WIDTH)))
+    return k if k % 2 else k + 1
 
 
 def _box_std(v: np.ndarray, k: int) -> np.ndarray:
@@ -250,7 +272,7 @@ def sky_mask(night: np.ndarray) -> np.ndarray:
     h, w = night.shape[:2]
     r, b = night[..., 0], night[..., 2]
     v = night.mean(2)
-    std = _box_std(v, 9)
+    std = _box_std(v, _scaled(9, w))
 
     # ADAPTIVE, not hard-coded blue. An earlier version required b > r, and a
     # frame where Gemini rendered the skyglow warm ORANGE (measured b - r = -27,
@@ -271,6 +293,7 @@ def sky_mask(night: np.ndarray) -> np.ndarray:
         | (v > ref_v + 45)
     )
 
+    max_gap = _scaled(3, w)          # a wire or a pole, not a roofline
     skyline = np.zeros(w, int)
     for x in range(w):
         col = notsky[:, x]
@@ -278,14 +301,14 @@ def sky_mask(night: np.ndarray) -> np.ndarray:
         while y < h:
             if col[y]:
                 gap += 1
-                if gap > 3:      # a wire or a pole, not a roofline
+                if gap > max_gap:
                     break
             else:
                 gap, last = 0, y
             y += 1
         skyline[x] = last
 
-    k = 15
+    k = _scaled(15, w)
     pad = np.pad(skyline, k // 2, mode="edge")
     skyline = np.array([np.median(pad[i:i + k]) for i in range(w)], dtype=int)
 
@@ -294,7 +317,7 @@ def sky_mask(night: np.ndarray) -> np.ndarray:
 
 
 def restore_detail(original: np.ndarray, night: np.ndarray, mask: np.ndarray,
-                   strength: float = 0.7, radius: int = 5) -> np.ndarray:
+                   strength: float = 0.7, radius: int | None = None) -> np.ndarray:
     """Put the panorama's own sharpness back into the relit frame.
 
     Gemini returns a smaller image than it is given (measured 2048 -> 1832) and
@@ -310,6 +333,9 @@ def restore_detail(original: np.ndarray, night: np.ndarray, mask: np.ndarray,
     frame is daytime cloud, and putting that back is the one thing we must not
     do -- the blank sky is the whole point of the relight.
     """
+    if radius is None:
+        radius = max(2, _scaled(5, original.shape[1]) // 2)
+
     def blur(a: np.ndarray) -> np.ndarray:
         k = radius
         pad = np.pad(a, ((k, k), (k, k), (0, 0)), mode="edge")
@@ -478,30 +504,36 @@ def main() -> None:
             print(f"  {zone['id']}: cached")
             continue
 
-        original = np.asarray(Image.open(zdir / "pano.jpg").convert("RGB"), np.float32)
+        full = Image.open(zdir / "pano.jpg").convert("RGB")
+        original = np.asarray(full, np.float32)
         h, w = original.shape[:2]
+
+        # Work the relight at a manageable size and carry the result back up.
+        gw = min(w, GEMINI_MAX_WIDTH)
+        gh = max(1, round(h * gw / w))
+        small = full.resize((gw, gh), Image.LANCZOS) if gw != w else full
+        small_arr = np.asarray(small, np.float32)
 
         night_path = zdir / "night.jpg"
         if night_path.exists() and not args.regen_night:
             # A night frame already on disk has passed the alignment gate.
-            night = np.asarray(Image.open(night_path).convert("RGB")
-                               .resize((w, h), Image.LANCZOS), np.float32)
-            night, report = align(original, night)
+            night_small = np.asarray(Image.open(night_path).convert("RGB")
+                                     .resize((gw, gh), Image.LANCZOS), np.float32)
+            night_small, report = align(small_arr, night_small)
         else:
             # Gemini's geometric fidelity varies between runs on the same input
-            # -- measured 3 px on one generation and 11 px on the next. So take
+            # -- measured 3 px on one generation and 16 px on the next. So take
             # the best of several rather than trusting one, and keep the gate.
-            night, report = None, None
-            source = Image.open(zdir / "pano.jpg").convert("RGB")
+            night_small, report = None, None
             for attempt in range(1, args.attempts + 1):
-                cand = np.asarray(gemini_night(source, key).resize((w, h), Image.LANCZOS),
+                cand = np.asarray(gemini_night(small, key).resize((gw, gh), Image.LANCZOS),
                                   np.float32)
-                cand, rep = align(original, cand)
+                cand, rep = align(small_arr, cand)
                 print(f"    attempt {attempt}: worst local {rep['worst_local_px']} px "
                       f"({rep['worst_local_deg']} deg)"
                       + ("" if rep["warped"] else "  <- accepted"))
                 if report is None or rep["worst_local_px"] < report["worst_local_px"]:
-                    night, report = cand, rep
+                    night_small, report = cand, rep
                 if not rep["warped"]:
                     break
 
@@ -514,9 +546,21 @@ def main() -> None:
             print(f"    refusing to composite after {args.attempts} attempts: "
                   "stars would not match the photograph")
             continue
-        Image.fromarray(np.clip(night, 0, 255).astype(np.uint8)).save(night_path, quality=92)
+        Image.fromarray(np.clip(night_small, 0, 255).astype(np.uint8)).save(
+            night_path, quality=92)
+
+        # Back up to full size, then put the photograph's own detail back. The
+        # upscale carries Gemini's lighting; restore_detail carries the source's
+        # structure. Without this the buildings stay as soft as the relight.
+        if gw != w:
+            night = np.asarray(
+                Image.fromarray(np.clip(night_small, 0, 255).astype(np.uint8))
+                .resize((w, h), Image.LANCZOS), np.float32)
+        else:
+            night = night_small
 
         mask = sky_mask(night)
+        night = restore_detail(original, night, mask)
 
         # Tonight's sky, from this cell's own Bortle class -- the published
         # naked-eye count for that class, turned back into a magnitude so the
