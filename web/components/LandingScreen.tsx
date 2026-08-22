@@ -27,9 +27,6 @@ export default function LandingScreen({ exiting, onExplore }: LandingScreenProps
         exiting ? "pointer-events-none scale-[1.03] opacity-0" : "scale-100 opacity-100"
       }`}
     >
-      {/* Blank cosmos until the pointer moves over it. */}
-      <CursorSky />
-
       <BackdropGeometry />
 
       {/* The planet is an anchor, not an illustration slotted into a column:
@@ -45,12 +42,18 @@ export default function LandingScreen({ exiting, onExplore }: LandingScreenProps
         <LandingGlobe />
       </div>
 
-      {/* Ground the planet reads against, so it does not float on the void. */}
+      {/* Ground the planet reads against, so it does not float on the void.
+          Softened from a solid two-thirds wash: it now only has to seat the
+          planet's edge, not blanket the half of the page the copy sits on. */}
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 w-[62%]
-                   bg-gradient-to-r from-[var(--ground)] via-[var(--ground)] to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[46%]
+                   bg-gradient-to-r from-[var(--ground)] via-[var(--ground)]/70 to-transparent"
         aria-hidden
       />
+
+      {/* Blank cosmos until the pointer moves over it. Mounted after the scrim
+          so the reveal reaches the whole frame, including behind the copy. */}
+      <CursorSky />
 
       <Nav exiting={exiting} />
 
