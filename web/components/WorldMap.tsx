@@ -85,6 +85,10 @@ import type {
   StreetlightsGeoJSON,
 } from "@/lib/schemas";
 import { buildNightLut } from "@/lib/nightLut";
+import {
+  createStreetlightModelLayer,
+  type StreetlightModelLayer,
+} from "@/lib/streetlightLayer";
 
 export type MapLayer = "vnl" | "growth";
 
@@ -210,6 +214,7 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
+  const modelLayerRef = useRef<StreetlightModelLayer | null>(null);
   const spinRef = useRef<number | null>(null);
   const interactiveRef = useRef(interactive);
   interactiveRef.current = interactive;
@@ -387,6 +392,12 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
         });
       }
 
+      // Past street zoom each lamp also gets an instanced 3D model — pole,
+      // glowing head, downward light cone — brightness-matched to its `i`.
+      const modelLayer = createStreetlightModelLayer("streetlights-3d");
+      modelLayerRef.current = modelLayer;
+      map.addLayer(modelLayer);
+
       setMapReady(true);
       startSpin();
     });
@@ -479,6 +490,13 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
     if (!map || !mapReady) return;
     (map.getSource(LIGHTS_SOURCE) as GeoJSONSource).setData(
       (litStreetlights as unknown as GeoJSON.FeatureCollection | null) ?? EMPTY_FC);
+    modelLayerRef.current?.setLights(
+      (litStreetlights?.features ?? []).map((f) => [
+        f.geometry.coordinates[0],
+        f.geometry.coordinates[1],
+        f.properties.i,
+      ]),
+    );
   }, [mapReady, litStreetlights]);
 
   // Grid visibility. Hiding it also disables its hover/click targets below, so

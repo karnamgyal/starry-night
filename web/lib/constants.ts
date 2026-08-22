@@ -252,6 +252,26 @@ export const LIGHT_CORE_OPACITY = 1.0;
 // Kept low so low-VNL tiles read clearly dimmer than downtown cores.
 export const LIGHT_MIN_SCALE = 0.25;
 
+// ── 3D lamp posts (three.js custom layer, streetlightLayer.ts) ──────────────
+// Past this zoom each rendered lamp also gets an instanced 3D model: a pole
+// with a glowing head casting a translucent downward light cone. The circle
+// glow above stays as the ground light pool; the model adds the fixture
+// itself. Head/cone brightness scales with the lamp's measured intensity `i`
+// (same value that drives the circle color), floored like LIGHT_MIN_SCALE so
+// dim lamps stay visible. Dimensions are metres of a typical cobra-head
+// installation.
+export const STREETLIGHT_MODEL_MIN_ZOOM = 15.5;
+export const STREETLIGHT_MODEL_MAX_INSTANCES = 4000; // per-viewport cap
+export const LAMP_HEIGHT_M = 8;
+export const LAMP_POLE_RADIUS_M = 0.14;
+export const LAMP_HEAD_RADIUS_M = 0.45;
+export const LAMP_CONE_RADIUS_M = 7; // light-pool radius on the ground
+export const LAMP_CONE_OPACITY = 0.22;
+export const LAMP_POLE_COLOR = "#3a3f45";
+export const LAMP_HEAD_COLOR = "#fff3c4"; // warm white, same family as LAMP_GLOW_COLOR
+export const LAMP_CONE_COLOR = LAMP_GLOW_COLOR;
+export const LAMP_MODEL_INTENSITY_FLOOR = 0.35;
+
 // ── Time-lapse playback (SPEC §10.3) ────────────────────────────────────────
 export const YEAR_FRAME_MS = 300;
 
