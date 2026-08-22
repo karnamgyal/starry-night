@@ -216,7 +216,7 @@ export default function CityMap({
       <div ref={containerRef} className="h-full w-full" />
       {hovered && (
         <div
-          className="pointer-events-none absolute z-10 rounded-lg border bg-popover px-3 py-2 text-popover-foreground shadow-md"
+          className="glass pointer-events-none absolute z-10 rounded-lg px-3 py-2 text-popover-foreground"
           style={{
             left: hovered.x + TOOLTIP_OFFSET_PX,
             top: hovered.y + TOOLTIP_OFFSET_PX,

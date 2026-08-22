@@ -70,7 +70,7 @@ export default function ZonePanel({
 
   return (
     <aside
-      className="absolute inset-y-0 right-0 z-20 overflow-y-auto border-l bg-card p-6 animate-in slide-in-from-right duration-300"
+      className="glass-strong absolute inset-y-0 right-0 z-20 overflow-y-auto p-6 animate-in slide-in-from-right duration-300"
       style={{ width: PANEL_WIDTH_PX }}
     >
       <div className="mb-6 flex items-start justify-between gap-3">
@@ -91,7 +91,7 @@ export default function ZonePanel({
           type="button"
           onClick={onClose}
           aria-label="Close panel"
-          className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+          className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
         >
           ✕
         </button>

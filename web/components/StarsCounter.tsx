@@ -26,7 +26,7 @@ export default function StarsCounter({ before, after }: StarsCounterProps) {
   }, [before, after]);
 
   return (
-    <div className="rounded-lg bg-secondary p-3 text-center">
+    <div className="rounded-lg bg-secondary/60 p-3 text-center">
       <div className="num text-3xl text-primary">{value.toLocaleString()}</div>
       <div className="num text-[10px] uppercase tracking-wide text-muted-foreground">
         stars visible after retrofit (from {before.toLocaleString()})

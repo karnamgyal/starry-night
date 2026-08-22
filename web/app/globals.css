@@ -107,3 +107,31 @@
     @apply font-mono tabular-nums;
   }
 }
+
+@layer utilities {
+  /* Liquid-glass chrome: floating panels blur the map/globe behind them.
+     Same panel hue as --card, made translucent; flat fills only (no
+     gradients, SPEC §8). Never nest .glass inside .glass — inner elements
+     use plain translucency instead. */
+  .glass {
+    background-color: rgb(23 25 52 / 0.55); /* --card at 55% */
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    border: 1px solid rgb(236 234 246 / 0.08);
+    box-shadow: 0 8px 32px rgb(15 16 32 / 0.35);
+  }
+  /* Denser variant for text-heavy surfaces (zone panel). */
+  .glass-strong {
+    background-color: rgb(23 25 52 / 0.78);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.4);
+    border-left: 1px solid rgb(236 234 246 / 0.08);
+    box-shadow: 0 8px 40px rgb(15 16 32 / 0.5);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass,
+    .glass-strong {
+      background-color: var(--card); /* opaque fallback keeps contrast */
+    }
+  }
+}

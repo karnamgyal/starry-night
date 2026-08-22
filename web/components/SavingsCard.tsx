@@ -24,7 +24,7 @@ export default function SavingsCard({ savings }: SavingsCardProps) {
       <h3 className="text-sm font-medium">Savings if retrofitted</h3>
       <div className="grid grid-cols-2 gap-3">
         {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-lg bg-secondary p-3">
+          <div key={tile.label} className="rounded-lg bg-secondary/60 p-3">
             <div className="num text-lg text-foreground">{tile.value}</div>
             <div className="num text-[10px] uppercase tracking-wide text-muted-foreground">
               {tile.label}

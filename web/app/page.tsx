@@ -103,7 +103,7 @@ export default function Home() {
             <select
               value={cityId}
               onChange={(e) => setCityId(e.target.value)}
-              className="rounded-lg border bg-card px-3 py-2 text-sm"
+              className="glass rounded-lg px-3 py-2 text-sm"
             >
               {cities.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -137,7 +137,7 @@ export default function Home() {
           />
 
           <div className="absolute inset-y-0 left-0 z-10 flex w-72 flex-col gap-3 overflow-y-auto p-3">
-            <div className="rounded-lg border bg-card p-3">
+            <div className="glass rounded-lg p-3">
               <div className="mb-3 flex items-baseline justify-between">
                 <h1 className="text-lg">{city.name}</h1>
                 <button
@@ -191,7 +191,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="rounded-lg border bg-card p-3">
+            <div className="glass rounded-lg p-3">
               <YearScrubber
                 year={year}
                 playing={playing}
@@ -200,7 +200,7 @@ export default function Home() {
               />
             </div>
 
-            <div className="rounded-lg border bg-card p-3">
+            <div className="glass rounded-lg p-3">
               <h2 className="mb-2 text-sm">Top {topZones.length} zones</h2>
               <ol className="space-y-1">
                 {topZones.map((zone) => {
@@ -212,8 +212,8 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => cell && setSelectedCell(cell.properties)}
-                        className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-sm hover:bg-secondary ${
-                          selectedCell?.id === zone.id ? "bg-secondary" : ""
+                        className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-sm hover:bg-secondary/60 ${
+                          selectedCell?.id === zone.id ? "bg-secondary/60" : ""
                         }`}
                       >
                         <span className="flex items-center gap-2">
