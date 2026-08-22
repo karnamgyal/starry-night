@@ -23,6 +23,7 @@ RULES: list[tuple[str, TypeAdapter | None]] = [
     (r"^cities\.json$", TypeAdapter(list[schemas.City])),
     (r"^[^/]+/cells\.geojson$", TypeAdapter(schemas.CellsGeoJSON)),
     (r"^[^/]+/top\.json$", TypeAdapter(list[schemas.ZoneSummary])),
+    (r"^[^/]+/streetlights\.geojson$", TypeAdapter(schemas.StreetlightsGeoJSON)),
     (r"^[^/]+/zones/[^/]+/fixtures\.json$", TypeAdapter(schemas.Fixtures)),
     (r"^[^/]+/zones/[^/]+/savings\.json$", TypeAdapter(schemas.Savings)),
     (r"^[^/]+/zones/[^/]+/diagnosis\.json$", TypeAdapter(schemas.Diagnosis)),

@@ -3,7 +3,7 @@
 // Exits 1 if any JSON fails its schema or any file is in an unexpected place,
 // so pipeline output problems surface here instead of in the demo.
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import type { ZodType } from "zod";
 import {
   CellsGeoJSONSchema,
@@ -11,6 +11,7 @@ import {
   DiagnosisSchema,
   FixturesSchema,
   SavingsSchema,
+  StreetlightsGeoJSONSchema,
   TopZonesSchema,
 } from "../lib/schemas";
 
@@ -22,6 +23,7 @@ const RULES: Array<{ pattern: RegExp; schema: ZodType | "media" | "docs" }> = [
   { pattern: /^cities\.json$/, schema: CitiesSchema },
   { pattern: /^[^/]+\/cells\.geojson$/, schema: CellsGeoJSONSchema },
   { pattern: /^[^/]+\/top\.json$/, schema: TopZonesSchema },
+  { pattern: /^[^/]+\/streetlights\.geojson$/, schema: StreetlightsGeoJSONSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/fixtures\.json$/, schema: FixturesSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/savings\.json$/, schema: SavingsSchema },
   { pattern: /^[^/]+\/zones\/[^/]+\/diagnosis\.json$/, schema: DiagnosisSchema },
@@ -41,7 +43,11 @@ let ok = 0;
 const failures: string[] = [];
 
 for (const path of walk(DATA_DIR)) {
-  const rel = relative(DATA_DIR, path);
+  // Normalise to forward slashes before matching. node:path.relative() returns
+  // backslashes on Windows, which matches none of the RULES patterns above, so
+  // every file reads as "unexpected" — 103 false failures on a clean checkout.
+  // The fresh-clone test in the README runs this, so it has to pass on Windows.
+  const rel = relative(DATA_DIR, path).split(sep).join("/");
   const rule = RULES.find((r) => r.pattern.test(rel));
 
   if (!rule) {

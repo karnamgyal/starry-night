@@ -5,6 +5,7 @@ import {
   CITIES_PATH,
   GLOBAL_ID,
   cityCellsPath,
+  cityStreetlightsPath,
   cityTopPath,
   zoneDir,
 } from "./constants";
@@ -14,10 +15,12 @@ import {
   DiagnosisSchema,
   FixturesSchema,
   SavingsSchema,
+  StreetlightsGeoJSONSchema,
   TopZonesSchema,
   ZoneSchema,
   type CellsGeoJSON,
   type City,
+  type StreetlightsGeoJSON,
   type Zone,
   type ZoneSummary,
 } from "./schemas";
@@ -67,6 +70,13 @@ export async function loadGlobalCells(): Promise<CellsGeoJSON | null> {
     throw new Error(`failed to load global cells: ${res.status} ${res.statusText}`);
   }
   return CellsGeoJSONSchema.parse(await res.json());
+}
+
+/** OSM street lamps for a city; null when the step has not been run for it. */
+export async function loadStreetlights(
+  cityId: string,
+): Promise<StreetlightsGeoJSON | null> {
+  return loadJsonIfPresent(cityStreetlightsPath(cityId), StreetlightsGeoJSONSchema);
 }
 
 export function loadTopZones(cityId: string): Promise<ZoneSummary[]> {

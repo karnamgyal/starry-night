@@ -8,6 +8,7 @@ PY=".venv/bin/python"
 
 $PY 00_download.py
 $PY 10_grid.py "$CITY"
+$PY 15_streetlights.py "$CITY"
 $PY 20_trend.py "$CITY"
 $PY 30_sample_streetview.py "$CITY"
 $PY 40_classify.py "$CITY"

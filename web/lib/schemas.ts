@@ -58,6 +58,9 @@ export const CellPropertiesSchema = z.object({
   rank: z.number().int().positive(),
   bortle: Bortle,
   stars_visible: z.number().int().nonnegative(),
+  // Real per-cell light-emitting pole count (15_streetlights.py). Optional so
+  // 10_grid.py output alone still validates before the join has run.
+  fixtures: z.number().int().nonnegative().optional(),
   center: LngLat,
   // Added by 20_trend.py — optional so 10_grid.py output alone still validates.
   growth_pct_yr: z.number().optional(),
@@ -82,6 +85,45 @@ export const CellsGeoJSONSchema = z.object({
 });
 export type CellsGeoJSON = z.infer<typeof CellsGeoJSONSchema>;
 
+// ── streetlights.geojson (15_streetlights.py) ───────────────────────────────
+// OpenStreetMap `highway=street_lamp` nodes, each joined to the grid cell that
+// contains it. Properties are terse because there are ~18k of them and the file
+// ships to the browser: `t` = tier of the containing cell, `i` = 0..1 intensity
+// derived from that cell's measured severity, `cell` = the cell id.
+
+export const StreetlightFeatureSchema = z.object({
+  type: z.literal("Feature"),
+  geometry: z.object({
+    type: z.literal("Point"),
+    coordinates: LngLat,
+  }),
+  properties: z.object({
+    t: Tier,
+    i: z.number().min(0).max(1),
+  }),
+});
+
+export const StreetlightsGeoJSONSchema = z.object({
+  type: z.literal("FeatureCollection"),
+  // Provenance travels with the data so the UI can be honest about coverage
+  // without hardcoding a caveat in a component.
+  coverage: z.object({
+    source: z.string(),
+    license: z.string(),
+    note: z.string(),
+    n_total: z.number().int().nonnegative(),
+    n_rendered: z.number().int().nonnegative(),
+    n_cells_with_fixtures: z.number().int().nonnegative(),
+    intensity_scale: z.object({
+      severity_at_0: z.number(),
+      severity_at_1: z.number(),
+      relative_to: z.string(),
+    }),
+  }),
+  features: z.array(StreetlightFeatureSchema),
+});
+export type StreetlightsGeoJSON = z.infer<typeof StreetlightsGeoJSONSchema>;
+
 // ── top.json (SPEC §7: top 10 zone ids with summary) ────────────────────────
 
 export const ZoneSummarySchema = z.object({
@@ -92,6 +134,9 @@ export const ZoneSummarySchema = z.object({
   severity: z.number().nonnegative(),
   bortle: Bortle,
   stars_visible: z.number().int().nonnegative(),
+  // Real per-cell light-emitting pole count (15_streetlights.py). Optional so
+  // 10_grid.py output alone still validates before the join has run.
+  fixtures: z.number().int().nonnegative().optional(),
   center: LngLat,
   growth_pct_yr: z.number().optional(),
 });
@@ -127,7 +172,10 @@ export const SavingsSchema = z.object({
   dollars_yr: z.number().nonnegative(),
   co2_t_yr: z.number().nonnegative(),
   retrofit_cost: z.number().nonnegative(),
-  payback_years: z.number().nonnegative(),
+  // Null when there is nothing to retrofit: retrofit_cost / dollars_yr is 0/0
+  // there, and writing 0 made the panel claim "payback: 0 years" — instant
+  // profit on a zone that saves nothing.
+  payback_years: z.number().nonnegative().nullable(),
   stars_before: z.number().int().nonnegative(),
   stars_after: z.number().int().nonnegative(),
 });
