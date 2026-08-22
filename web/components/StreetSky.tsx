@@ -14,7 +14,10 @@
 // component says so; the rest of the map is unaffected.
 
 import { useCallback, useEffect, useState } from "react";
-import PanoramaViewer, { type PanoramaBand } from "@/components/PanoramaViewer";
+import PanoramaViewer, {
+  type PanoFixtures,
+  type PanoramaBand,
+} from "@/components/PanoramaViewer";
 import { STARRY_SERVICE_URL } from "@/lib/constants";
 
 interface StreetSkyProps {
@@ -30,6 +33,7 @@ type Result = {
   error?: string;
   cached?: boolean;
   pano?: { pano_id: string; date?: string; attribution?: string };
+  pano_url?: string;
   cell?: { bortle?: number };
   band?: PanoramaBand;
   skies?: { now: Sky; restored: Sky };
@@ -46,6 +50,9 @@ type State =
 export default function StreetSky({ lat, lng, cityId, label }: StreetSkyProps) {
   const [state, setState] = useState<State>({ status: "checking" });
   const [open, setOpen] = useState(false);
+  // Fixture boxes from our detector over the day panorama — arrives after the
+  // sky does, and the viewer highlights them in 3D when it lands.
+  const [fixtures, setFixtures] = useState<PanoFixtures | null>(null);
 
   // Is the generator running at all? Checked per selection so the button never
   // promises something that cannot happen.
@@ -75,6 +82,16 @@ export default function StreetSky({ lat, lng, cityId, label }: StreetSkyProps) {
         }
         setState({ status: "done", result });
         setOpen(true); // the point of pressing the button is to look at it
+        // Kick off fixture detection on the day pano (non-blocking).
+        setFixtures(null);
+        if (result.pano_url) {
+          fetch(`${STARRY_SERVICE_URL}/detect?pano=${encodeURIComponent(result.pano_url)}`,
+            { cache: "no-store" })
+            .then((r) => r.json())
+            .then((d: PanoFixtures & { ok: boolean }) =>
+              d.ok && setFixtures({ w: d.w, h: d.h, boxes: d.boxes }))
+            .catch(() => setFixtures(null));
+        }
       })
       .catch((err: Error) => setState({ status: "error", message: err.message }));
   }, [lat, lng, cityId]);
@@ -175,6 +192,7 @@ export default function StreetSky({ lat, lng, cityId, label }: StreetSkyProps) {
           restoredStars={done.skies.restored.visible}
           label={label}
           attribution={done.pano?.attribution}
+          fixtures={fixtures}
           onClose={() => setOpen(false)}
         />
       )}

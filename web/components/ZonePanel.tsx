@@ -4,6 +4,7 @@
 // analysis still comes from loadZone(); Duriscoe metrics are computed live
 // from the cell center via viirs_duriscoe.server.
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import BeforeAfter from "@/components/BeforeAfter";
 import StreetSky from "@/components/StreetSky";
 import FixtureBreakdown from "@/components/FixtureBreakdown";
@@ -307,6 +308,71 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Click-to-expand for a Street View sample: full image + its detector boxes,
+ *  click anywhere outside (or Esc) to close. Portaled to <body> because the
+ *  panel's slide-in transform would trap position:fixed. */
+function Lightbox({
+  url,
+  label,
+  boxes,
+  onClose,
+}: {
+  url: string;
+  label: string;
+  boxes: Array<{ xyxy: [number, number, number, number]; label: string; label3: string; confidence: number }>;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 grid cursor-zoom-out place-items-center bg-black/85 p-6"
+      onClick={onClose}
+    >
+      <div
+        className="relative max-h-[90vh] max-w-[90vh] cursor-default"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- local static image */}
+        <img src={url} alt={label} className="max-h-[85vh] w-auto rounded-lg" />
+        {boxes.map((box, j) => {
+          const [x1, y1, x2, y2] = box.xyxy;
+          const stroke =
+            box.label === "unshielded" ? BOX_STROKE_UNSHIELDED : BOX_STROKE_SHIELDED;
+          return (
+            <div
+              key={j}
+              className="pointer-events-none absolute rounded-sm border-2"
+              style={{
+                left: `${(x1 / SV_IMG_SIZE_PX) * 100}%`,
+                top: `${(y1 / SV_IMG_SIZE_PX) * 100}%`,
+                width: `${((x2 - x1) / SV_IMG_SIZE_PX) * 100}%`,
+                height: `${((y2 - y1) / SV_IMG_SIZE_PX) * 100}%`,
+                borderColor: stroke,
+              }}
+            >
+              <span
+                className="num absolute -top-5 left-0 whitespace-nowrap text-xs"
+                style={{ color: stroke }}
+              >
+                {box.label3} {(box.confidence * 100).toFixed(0)}%
+              </span>
+            </div>
+          );
+        })}
+        <p className="num mt-2 text-center text-xs text-white/70">{label}</p>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function ZoneContent({
   zone,
   cell,
@@ -325,6 +391,7 @@ function ZoneContent({
   skyglow: Skyglow | null;
 }) {
   const { fixtures, diagnosis, media } = zone;
+  const [expanded, setExpanded] = useState<number | null>(null);
 
   const bortle = skyglow
     ? parseBortleClass(skyglow.bortle_class)
@@ -383,7 +450,13 @@ function ZoneContent({
               const detected =
                 fixtures.boxes?.find((b) => url.endsWith(`/${b.file}`))?.boxes ?? [];
               return (
-                <div key={url} className="relative aspect-square overflow-hidden rounded-lg">
+                <button
+                  key={url}
+                  type="button"
+                  onClick={() => setExpanded(i)}
+                  className="relative aspect-square cursor-zoom-in overflow-hidden rounded-lg"
+                  aria-label={`Expand Street View sample ${i + 1}`}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element -- local static thumbs */}
                   <img
                     src={url}
@@ -417,10 +490,22 @@ function ZoneContent({
                       </div>
                     );
                   })}
-                </div>
+                </button>
               );
             })}
           </div>
+          {expanded !== null && media.streetview[expanded] && (
+            <Lightbox
+              url={media.streetview[expanded]}
+              label={`${name} — sample ${expanded + 1} of ${media.streetview.length}`}
+              boxes={
+                fixtures.boxes?.find((b) =>
+                  media.streetview[expanded].endsWith(`/${b.file}`),
+                )?.boxes ?? []
+              }
+              onClose={() => setExpanded(null)}
+            />
+          )}
           <div className="num flex justify-between text-[10px] text-muted-foreground">
             {fixtures.per_image.map((p) => (
               <span key={p.file}>{p.label.slice(0, 6)}</span>

@@ -34,7 +34,7 @@ RULES: list[tuple[str, TypeAdapter | None]] = [
     # Street-sky renders: stitched panorama, its geometry manifest, the relit
     # night frame, and the two skies composited from it.
     (r"^[^/]+/zones/[^/]+/(pano|night|starry_now|starry_restored)\.jpg$", None),
-    (r"^[^/]+/zones/[^/]+/(pano|starfield)\.json$", None),
+    (r"^[^/]+/zones/[^/]+/(pano|starfield|pano_boxes)\.json$", None),
     # On-demand renders for arbitrary map points: a runtime CACHE, gitignored
     # and rebuilt on demand, so skipped rather than schema-checked.
     (r"^[^/]+/live/", None),

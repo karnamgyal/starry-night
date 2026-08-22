@@ -34,7 +34,7 @@ const RULES: Array<{ pattern: RegExp; schema: ZodType | "media" | "docs" }> = [
   // Street-sky renders: the stitched panorama, its geometry manifest, the
   // relit night frame, and the two skies composited from it.
   { pattern: /^[^/]+\/zones\/[^/]+\/(pano|night|starry_now|starry_restored)\.jpg$/, schema: "media" },
-  { pattern: /^[^/]+\/zones\/[^/]+\/(pano|starfield)\.json$/, schema: "media" },
+  { pattern: /^[^/]+\/zones\/[^/]+\/(pano|starfield|pano_boxes)\.json$/, schema: "media" },
   // On-demand renders for arbitrary map points. This is a runtime CACHE, not
   // shipped data: it is gitignored and rebuilt on demand, so it is skipped
   // rather than schema-checked.
