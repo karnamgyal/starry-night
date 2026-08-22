@@ -1,4 +1,5 @@
 # Starry Night
+<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/106d626e-5178-43de-93f3-8b922217577f" />
 
 From space to the streetlight: a globe of where the night is disappearing, a model that
 predicts where it's getting worse, and a fixture-level diagnosis of how to fix it and
