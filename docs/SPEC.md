@@ -10,30 +10,6 @@ Ignition Hacks 2026 · Environment track · Team of 4 · ~30 h remaining · Demo
 
 A web dashboard that opens on a spinning night-side Earth textured with real satellite night lights, flies into Toronto, shows a grid of light-pollution hotspots ranked by severity and growth, and, when you click a block, explains the cause (what kinds of fixtures are there, from Street View), the fix (shield or retrofit), the payoff (kWh, dollars, CO2 per year), and the wow: a before/after slider and a short generated time-lapse of that street at night with the stars returned.
 
-### Reference project: Eco-Pulse
-
-Our product shape is deliberately modeled on **Eco-Pulse** ("Mapping heat. Planting relief."), winner of GenAI Genesis 2026 (top 2, online). Links: [Devpost](https://devpost.com/software/eco-pulse-fpbo15) · [GitHub](https://github.com/Lushenwar/Eco-Pulse). Read both before building; the repo is small (~1,500 lines of real code) and worth an hour.
-
-What they built: a web dashboard (Vite + React + Tailwind + shadcn, FastAPI backend) showing Montreal urban-heat priority zones on a Google Map, a side panel listing the top 10 "ML risk zones," and, on click, a Gemini-generated "intervention blueprint" (planting sites, cost, annual benefit) plus a Street View photo transformed by Gemini 2.5 Flash Image into a "with trees" version, shown in a before/after slider.
-
-What actually won, and what we copy:
-
-| Eco-Pulse element | What it really was | Our version |
-|---|---|---|
-| Heatmap of priority zones | One Montreal open-data GeoJSON with a 1–5 planning score, colored red→blue | Satellite-measured light pollution (sky-brightness atlas / VIIRS) gridded to cells, 5 tiers. A measurement, not a score. |
-| "ML risk zones" (K-Means) | K-Means on the planning score plus **randomly generated** canopy and population values (`np.random.uniform` in `ml_risk_modeler.py`) | Optional K-Means on real features (radiance, growth, population). Plus a genuine trend model on 12 years of VIIRS. |
-| Top-10 zone list + click-to-analyze panel | Precomputed `top_10_ml_zones.json`; demo zone `MTL_ZONE_1` hardcoded in `main.py` ("Override for Hackathon Wow Factor") | Same pattern, but every top-10 zone is fully precomputed so no zone is special-cased (§3, §5). |
-| Cost / benefit numbers | Gemini prompt instructed to stay within $30k–$120k | Arithmetic in `50_savings.py` from public constants with source URLs (§9). |
-| Cause analysis | None; LLM prose | Our trained fixture classifier run on Street View samples (§11). |
-| Before/after slider | Street View → Gemini 2.5 Flash Image edit (add trees) | Street View → Gemini edit ×2 (current night / shielded night with stars), plus a Seedance time-lapse between them (§10). |
-| Tech stack | FastAPI, React, Tailwind, shadcn, Gemini, Google Maps/Street View | Same family: Next.js, Tailwind, shadcn, Gemini, Street View; MapLibre instead of Google Maps; static data instead of a live backend. |
-
-Why it won (and the formula we follow): real city data on a map → click a hotspot → a decision with dollars and degrees a judge can relate to → a before/after image. Technical depth was not the differentiator; a clear decision loop and one wow image were.
-
-Where we are stronger: our severity layer is a direct satellite measurement, not a planning score; our cause analysis runs a model we trained; our savings are arithmetic, not an LLM guess; we have a real 12-year observed time series to animate; and the same pipeline runs for any city on the globe.
-
-Lessons we take from their shortcuts: precompute the demo path so the live demo cannot fail (they hardcoded one zone; we cache all ten), constrain the LLM to writing prose from numbers we computed (they let it invent costs inside a range), and be honest in the README about what is measured vs. modeled vs. generated.
-
 ### The 3-minute demo, in order
 
 | Time | What's on screen | Voiceover |
@@ -157,18 +133,18 @@ starry-night/
 | Layer | Choice | Why / what it saves you |
 |---|---|---|
 | Framework | Next.js 15 + TypeScript | Vercel deploys from GitHub in one click. Static export works since data is files. |
-| UI kit | Tailwind + shadcn/ui | Same as Eco-Pulse. `npx shadcn add card tabs slider badge` gives polished primitives. |
+| UI kit | Tailwind + shadcn/ui | `npx shadcn add card tabs slider badge` gives polished primitives. |
 | UI scaffolding | v0.dev (or Lovable) | Paste the ZonePanel spec (§8) and get a shadcn React component in minutes; wire it to real data after. Layout only, not logic. |
 | Globe | react-globe.gl | Textured Three.js globe in ~40 lines; `pointOfView()` for fly-to. No API key. |
 | City map | MapLibre GL JS + Carto "dark matter" basemap | Free, no Google key for the map; data-driven fill color in one style expression; per-year layer switching is a filter change. |
 | Data contracts | zod (TS) + pydantic (Py) | Pipeline writes JSON validated by pydantic; site reads through zod. Mismatch fails at build, not in the demo. |
 | Data fetching | plain `fetch` + React state | Static files; one `loadZone(id)` function. |
-| Before/after | react-compare-image | Done in 5 minutes; matches Eco-Pulse's ImageSlider. |
+| Before/after | react-compare-image | Done in 5 minutes. |
 | Rasters | rasterio + numpy + geopandas | Clip, grid, aggregate in ~60 lines. |
 | Trend model | scikit-learn | Per-cell OLS slope on log radiance; optional GradientBoosting on neighbors. Minutes to train. |
 | Fixture model | Our MobileNetV3 (`model/`) | Already trained: 75.8% val, 0.90 recall on unshielded. CPU inference. |
 | Imagery | Google Street View Static API | `size=640x640&location=lat,lng&radius=200&source=outdoor`. ~$7 per 1,000; we need < 100. |
-| Night renders | Gemini 2.5 Flash Image ("Nano Banana") | Image *editing* model: keeps buildings/road/signs, changes lighting and sky. Same trick Eco-Pulse won with. Fallback: OpenAI gpt-image-1 edits. |
+| Night renders | Gemini 2.5 Flash Image ("Nano Banana") | Image *editing* model: keeps buildings/road/signs, changes lighting and sky. Fallback: OpenAI gpt-image-1 edits. |
 | Street time-lapse | Seedance 2.0 image-to-video on fal.ai | Accepts start image + end image + prompt; 4–15 s, 480/720/1080p; ~$0.24–0.30/s. One 8 s clip ≈ $2–2.50. |
 | Data time-lapse | MapLibre layer switching (no AI) | 12 real yearly VIIRS layers + projected years, 300 ms per frame. Free, credible, one hour of work. |
 | Diagnosis text | Claude with a JSON schema | Structured output guarantees the shape; it only writes prose from numbers we computed. |

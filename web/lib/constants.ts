@@ -47,10 +47,10 @@ export const COLORS = {
   ground: "#ffffff",
   panel: "#ffffff",
   text: "#272b33",
-  accent: "#1a74e9", // Eco-Pulse blue: selected zone, primary actions, slider handle
+  accent: "#1a74e9", // primary blue: selected zone, primary actions, slider handle
 } as const;
 
-// Severity ramp, tier 1 = worst — Eco-Pulse red→green→blue (team call,
+// Severity ramp, tier 1 = worst — red→green→blue (team call,
 // supersedes the SPEC §8 sodium ramp; red reads instantly as "worst").
 export const TIER_COLORS: Record<number, string> = {
   1: "#ef4444",

@@ -31,8 +31,8 @@ npm run dev
 ```
 
 Works with no API keys because data is committed. See
-[web/public/data/PLACEHOLDER.md](web/public/data/PLACEHOLDER.md) for what is currently
-placeholder vs. real.
+[web/public/data/DATA.md](web/public/data/DATA.md) for what is measured vs.
+modeled vs. generated.
 
 ## Validate data contracts
 

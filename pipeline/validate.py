@@ -29,7 +29,7 @@ RULES: list[tuple[str, TypeAdapter | None]] = [
     (r"^[^/]+/zones/[^/]+/diagnosis\.json$", TypeAdapter(schemas.Diagnosis)),
     (r"^[^/]+/zones/[^/]+/(sv_\d+|before|after)\.jpg$", None),
     (r"^[^/]+/zones/[^/]+/timelapse\.mp4$", None),
-    (r"^(README|PLACEHOLDER)\.md$", None),
+    (r"^(README|DATA)\.md$", None),
 ]
 
 

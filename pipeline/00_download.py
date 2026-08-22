@@ -10,12 +10,15 @@ Sources:
   2. Falchi atlas GeoTIFF (GFZ, click-through) -> raw/atlas/World_Atlas_2015.tif
   3. VIIRS annual composites (EOG login: EOG_USERNAME / EOG_PASSWORD in .env)
                                           -> raw/viirs/VNL_<year>.tif
+  4. --toronto-poles: City of Toronto street pole census (CKAN, no key)
+                                          -> raw/city/toronto-streetlight-poles.geojson
 """
 from __future__ import annotations
 
 import argparse
 import gzip
 import html
+import json
 import os
 import re
 import shutil
@@ -30,6 +33,19 @@ from common import PIPELINE_DIR
 RAW = PIPELINE_DIR / "raw"
 TEXTURE_URL = "https://eoimages.gsfc.nasa.gov/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg"
 ATLAS_DOI_PAGE = "https://doi.org/10.5880/GFZ.1.4.2016.001"
+# City of Toronto Open Data — Topographic Mapping: Poles (Open Government
+# Licence – Toronto). 305k poles; 15_streetlights.py keeps the light-emitting
+# subtypes. ~160 MB download.
+TORONTO_POLES_URL = (
+    "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/"
+    "cdf46145-7a91-4f1c-9dd1-91cd58338238/resource/"
+    "f5128b72-d21a-4377-b37a-c6d0df724ffc/download/poles-4326.geojson"
+)
+# The CKAN mirror rejects the default python-requests agent.
+TORONTO_POLES_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "Accept": "application/json",
+}
 # Newest processing version first; EOG keeps 2022+ in v22 and 2012-2021 in v21.
 EOG_ANNUAL_URLS = [
     "https://eogdata.mines.edu/nighttime_light/annual/v22/{year}/",
@@ -69,6 +85,24 @@ def atlas() -> None:
   3. unzip and place the GeoTIFF at pipeline/{dest.relative_to(PIPELINE_DIR)}
   Fallback if this stalls (SPEC section 6): lightpollutionmap.info exposes the
   same atlas as XYZ tiles — decide by hour 6.""")
+
+
+def toronto_poles() -> None:
+    """Authoritative pole census that 15_streetlights.py prefers over OSM."""
+    dest = RAW / "city" / "toronto-streetlight-poles.geojson"
+    if dest.exists():
+        return print(f"poles: {dest.relative_to(PIPELINE_DIR)} already present")
+    print("poles: fetching the Toronto pole census (~160 MB, Open Government Licence – Toronto)…")
+    resp = requests.get(TORONTO_POLES_URL, headers=TORONTO_POLES_HEADERS, timeout=300)
+    resp.raise_for_status()
+    payload = resp.json()
+    if payload.get("type") != "FeatureCollection":
+        sys.exit("poles: downloaded file is not a GeoJSON FeatureCollection")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with open(dest, "w", encoding="utf-8") as f:
+        json.dump(payload, f)
+    print(f"  saved {len(payload.get('features', [])):,} pole features "
+          f"-> {dest.relative_to(PIPELINE_DIR)}")
 
 
 def eog_session() -> requests.Session | None:
@@ -198,9 +232,15 @@ def main() -> None:
                         help="build the atlas from lightpollutionmap.info XYZ tiles "
                              "for these city ids (default: toronto) instead of "
                              "downloading sources")
+    parser.add_argument("--toronto-poles", action="store_true",
+                        help="fetch the City of Toronto street pole census into "
+                             "raw/city/ (input for 15_streetlights.py and 45_detect.py)")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     load_dotenv(PIPELINE_DIR / ".env")
+    if args.toronto_poles:
+        toronto_poles()
+        return
     if args.fallback is not None:
         fallback(args.fallback or ["toronto"], args.force)
         return
