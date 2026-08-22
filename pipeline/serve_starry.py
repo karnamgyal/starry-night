@@ -48,6 +48,18 @@ _lock = threading.Lock()
 GEN_WIDTH = int(os.environ.get("STARRY_WIDTH", 2560))
 GEN_TILE_FOV = float(os.environ.get("STARRY_TILE_FOV", 90))
 
+# Public prefix the browser should use for generated files.
+#
+# Set this when the site reaches the service through a same-origin rewrite
+# (e.g. STARRY_PUBLIC_BASE=/api/starry alongside a rewrite of /api/starry/* to
+# this service). Media urls are then same-origin too, which removes CORS from
+# the picture entirely -- and with it the whole class of failure where a 502,
+# a rate-limit page or a bot challenge reaches the browser without a CORS
+# header and is reported as "blocked by CORS policy", nowhere near the cause.
+#
+# Left unset, urls are absolute to this service, which needs CORS to work.
+PUBLIC_BASE = os.environ.get("STARRY_PUBLIC_BASE", "").rstrip("/")
+
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -178,7 +190,8 @@ class Handler(BaseHTTPRequestHandler):
         # service serves its own output and says where it is.
         if summary.get("ok") and summary.get("dir"):
             rel = summary["dir"].replace("\\", "/").removeprefix("data/")
-            base = f"{self._origin()}/media/{rel.removeprefix('/')}"
+            root = PUBLIC_BASE or self._origin()
+            base = f"{root}/media/{rel.removeprefix('/')}"
             for sky in summary.get("skies", {}).values():
                 sky["url"] = f"{base}/{sky['image']}"
             summary["pano_url"] = f"{base}/pano.jpg"

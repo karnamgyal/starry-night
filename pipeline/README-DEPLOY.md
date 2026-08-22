@@ -30,6 +30,35 @@ service's URL and rebuild. Without that variable the frontend never probes,
 which is deliberate: the default target is `127.0.0.1`, and on a visitor's
 machine that is their own computer.
 
+## Recommended: reach it same-origin
+
+Any backend failure — a 502, a rate limit, a bot challenge — reaches the
+browser without a CORS header, so it is reported as *"blocked by CORS policy"*
+regardless of what actually went wrong. That message is close to useless for
+diagnosis, and the way to stop seeing it is to remove the cross-origin call.
+
+On Render, add a **Rewrite** to the static site:
+
+| Source | Destination |
+|---|---|
+| `/api/starry/*` | `https://<your-service>.onrender.com/*` |
+
+Then set, on the static site:
+
+```
+NEXT_PUBLIC_STARRY_SERVICE_URL=/api/starry
+```
+
+and on the service:
+
+```
+STARRY_PUBLIC_BASE=/api/starry
+```
+
+The second one matters: without it the service still hands back absolute urls
+to its own host for the generated images, so the JSON arrives same-origin but
+the panorama does not.
+
 ## What to expect
 
 A cold generation is **~40 seconds** and costs roughly **37 Street View
